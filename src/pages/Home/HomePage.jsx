@@ -14,7 +14,7 @@ import ictImage from "./../../assets/images/ICT.jpg";
 
 const HomePage = () => {
   const welcome__message = [
-    "At Petal Girls Vocational Training Center, we believe in the power of education to transform lives. As a ladies-only institution attached to Petal Girls School, we are committed to providing a safe, supportive, and inspiring environment where young women can gain practical skills, confidence, and independence. ",
+    "At Petal Ladies Vocational Training Center, we believe in the power of education to transform lives. As a ladies-only institution attached to Petal Girls School, we are committed to providing a safe, supportive, and inspiring environment where young women can gain practical skills, confidence, and independence. ",
     "Our programs are designed to equip students with hands-on training in marketable fields, preparing them not only for employment but also for entrepreneurship and community leadership. We take pride in nurturing well-rounded individuals who are passionate, skilled, and ready to make a positive impact in the world. ",
     "Whether you are a prospective student, a parent, or a partner, we invite you to explore and discover how we’re shaping the future—one lady at a time.",
     "Karibu sana.",
@@ -29,7 +29,7 @@ const HomePage = () => {
         message={""}
       />
       <WelcomeSection
-        title={"Welcome to Petal Girls Vocational Training Center"}
+        title={"Welcome to Petal Ladies Vocational Training Center"}
         message={welcome__message}
         image={welcomeImage}
         img_alt={"Welcome Image"}
