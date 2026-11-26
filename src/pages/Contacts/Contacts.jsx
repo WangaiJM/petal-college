@@ -41,7 +41,7 @@ const Contacts = () => {
             <div className="contact__info">
               <h2>Get in Touch</h2>
               <div className="contact__info-item">
-                <FaPhoneAlt /> <span>+254 723 819 205</span>
+                <FaPhoneAlt /> <span>+254 768 455 739</span>
               </div>
               <div className="contact__info-item">
                 <FaEnvelope /> <span>petalvtc@gmail.com</span>

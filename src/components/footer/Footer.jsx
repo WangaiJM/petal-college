@@ -18,7 +18,7 @@ const Footer = () => {
           </div>
           <div className="footer__contacts">
             <p>
-              <strong>Phone: </strong>+254 723 819 205
+              <strong>Phone: </strong>+254 768 455 739
             </p>
             <p>
               <strong>Email: </strong>petalvtc@gmail.com
