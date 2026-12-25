@@ -126,7 +126,7 @@ All start with `/api`.
 - **Payments are cancelled with a reason, never deleted.** An invoice made by mistake can be deleted; her payments then stay as credit.
 - **Unpaid fees only warn**, at CDACC registration, and that check can be turned off. Those who see readiness see "Fees unpaid", not the amount.
 - **An applicant's link is her key.** It is sent in the `x-application-key` header and stands after the `#` in the page's address, so it isn't written in server logs. The office never sees it.
-- **Applications are closed until an admin opens them** in Application Settings. Documents have their own collection and their own space limit, like evidence.
+- **Applications are closed until an admin opens them** in Application Settings, and also while no programme is marked as offered. Documents have their own collection and their own space limit, like evidence.
 - **Admitting is claimed first**, so pressing twice can't make two trainees. Deleting that trainee's record opens the application again.
 - **The application fee is an ordinary payment** with an `application` instead of a `trainee`: it has a receipt and is in the day's takings, but never in a fee balance.
 - **M-Pesa is left out for now**: no payment type and no automatic link.

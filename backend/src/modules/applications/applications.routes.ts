@@ -190,8 +190,9 @@ router.get("/", async (req, res) => {
 });
 
 router.get("/settings", adminOnly, async (_req, res) => {
-  const [settings, used] = await Promise.all([loadSettings(), spaceUsed()]);
-  res.json({ settings, used });
+  // With no course on offer the form can't show, so the page warns about it.
+  const [settings, used, courses] = await Promise.all([loadSettings(), spaceUsed(), Programme.countDocuments({ isActive: true })]);
+  res.json({ settings, used, courses });
 });
 
 router.put("/settings", adminOnly, async (req, res) => {
