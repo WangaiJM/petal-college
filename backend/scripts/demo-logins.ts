@@ -10,6 +10,7 @@ import mongoose from "mongoose";
 import { connectDatabase } from "../src/config/db.js";
 import { isProduction } from "../src/config/env.js";
 import { Attempt } from "../src/modules/assessment/attempt.model.js";
+import { Attachment, LogEntry } from "../src/modules/attachments/attachment.model.js";
 import { Register } from "../src/modules/attendance/register.model.js";
 import { Certificate } from "../src/modules/cdacc/certificate.model.js";
 import { Entry } from "../src/modules/cdacc/entry.model.js";
@@ -54,6 +55,9 @@ if (process.argv.includes("--remove")) {
   await Verification.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
   await Invoice.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
   await Payment.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
+  const attachments = await Attachment.find({ trainee: { $in: trainees.map((t) => t._id) } }).distinct("_id");
+  await LogEntry.deleteMany({ attachment: { $in: attachments } });
+  await Attachment.deleteMany({ _id: { $in: attachments } });
   await Register.updateMany({}, { $pull: { records: { trainee: { $in: trainees.map((t) => t._id) } } } });
   await Register.deleteMany({ records: { $size: 0 } });
   await ProgressionRun.updateMany({}, { $pull: { entries: { trainee: { $in: trainees.map((t) => t._id) } } } });
@@ -84,6 +88,7 @@ const [, trainer, , guardian, traineeUser] = await Promise.all([
   addUser("Guardian", "guardian"),
   addUser("Trainee", "trainee", { admissionNo: "DEMO/001" }),
   addUser("Bursar", "staff", { position: "Bursar" }),
+  addUser("Liaison", "staff", { position: "Industrial Liaison Officer" }),
 ]);
 
 // The trainer takes the units of the first cohort that nobody trains yet.
@@ -110,6 +115,6 @@ for (const [index, name] of names.entries()) {
 
 const programme = await Programme.findById(cohort.programme);
 console.log(`\nDemo logins, all with the password  ${password}\n`);
-for (const name of ["admin", "trainer", "principal", "bursar", "trainee", "guardian"]) console.log(`  demo-${name}@example.com`);
+for (const name of ["admin", "trainer", "principal", "bursar", "liaison", "trainee", "guardian"]) console.log(`  demo-${name}@example.com`);
 console.log(`\nThe trainee can also log in as DEMO/001. The trainer teaches ${cohortName(cohort, programme?.code ?? "")}.`);
 await mongoose.disconnect();

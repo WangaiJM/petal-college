@@ -10,6 +10,8 @@ import { ApiError } from "../../utils/ApiError.js";
 import { today } from "../../utils/date.js";
 import { seesResults } from "../assessment/access.js";
 import { buildReports, findForReport } from "../assessment/report.js";
+import { Attachment } from "../attachments/attachment.model.js";
+import { attachmentRows } from "../attachments/attachmentViews.js";
 import { Certificate } from "../cdacc/certificate.model.js";
 import { Entry } from "../cdacc/entry.model.js";
 import { officialRecords } from "../cdacc/officialRecord.js";
@@ -124,10 +126,12 @@ async function runViews(runs: RunRecord[], cohortId: unknown, viewer: UserDoc) {
 // GET /api/progression/cohorts/:id — the cohort, each trainee's outstanding units, and past steps.
 router.get("/cohorts/:id", async (req, res) => {
   const { cohort, programme, name } = await openCohort(req.params.id, req.user!);
-  const [standing, runs] = await Promise.all([
+  const [standing, runs, attachments] = await Promise.all([
     loadStanding({ cohort: cohort._id, status: { $ne: "withdrawn" } }),
     ProgressionRun.find({ cohort: cohort._id }).sort({ createdAt: -1, _id: -1 }).lean() as unknown as Promise<RunRecord[]>,
+    Attachment.find({ "result.outcome": "competent" }).distinct("trainee"),
   ]);
+  const attached = new Set(attachments.map(String));
   res.json({
     today: today(),
     cohortId: cohort.id,
@@ -136,7 +140,7 @@ router.get("/cohorts/:id", async (req, res) => {
     currentModule: cohort.currentModule,
     yearOfStudy: cohort.yearOfStudy,
     isActive: cohort.isActive,
-    trainees: standing.map((s) => ({ ...withoutLogin(s), complete: isComplete(s) })),
+    trainees: standing.map((s) => ({ ...withoutLogin(s), complete: isComplete(s), attachmentDone: attached.has(s.id) })),
     runs: await runViews(runs, cohort._id, req.user!),
   });
 });
@@ -172,11 +176,12 @@ router.post("/runs/:id/undo", adminOnly, async (req, res) => {
 
 async function transcriptsOf(filter: Record<string, unknown>) {
   const trainees = await findForReport(filter);
-  const [reports, recordOf, details, programmes] = await Promise.all([
+  const [reports, recordOf, details, programmes, attachments] = await Promise.all([
     buildReports(trainees, false),
     officialRecords(trainees.map((t) => t._id), false),
     Trainee.find(filter).select("admissionDate status completedOn").lean(),
     Programme.find({ _id: { $in: trainees.map((t) => t.cohort?.programme?._id) } } as Record<string, unknown>).select("type").lean(),
+    attachmentRows({ trainee: { $in: trainees.map((t) => t._id) }, result: { $exists: true } }, today()),
   ]);
   const detailsOf = new Map(details.map((d) => [String(d._id), d]));
   const typeOf = new Map(programmes.map((p) => [String(p._id), p.type]));
@@ -189,6 +194,7 @@ async function transcriptsOf(filter: Record<string, unknown>) {
       admissionDate: own?.admissionDate ?? undefined,
       status: own?.status ?? "active",
       completedOn: own?.completedOn ?? undefined,
+      attachments: attachments.filter((a) => a.traineeId === report.traineeId).reverse(),
     };
   });
 }

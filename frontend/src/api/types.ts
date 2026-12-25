@@ -413,6 +413,7 @@ export type ProgressionTrainee = {
   unitCount: number;
   outstanding: OutstandingUnit[];
   complete: boolean; // Competent in every unit
+  attachmentDone: boolean; // has a Competent industrial attachment
 };
 // A cohort moved to its next module, or trainees marked as completed.
 export type ProgressionStep = {
@@ -662,7 +663,7 @@ export type RegisterData = {
   takenByName?: string;
   takenAt?: string;
   canTake: boolean;
-  trainees: { id: string; name: string; admissionNo: string; status?: AttendanceStatus; note: string }[];
+  trainees: { id: string; name: string; admissionNo: string; status?: AttendanceStatus; note: string; onAttachment: boolean }[];
 };
 export type CohortAttendanceData = {
   cohortId: string;
@@ -715,3 +716,78 @@ export type CalendarEvent = {
   seriesStartDate?: string;
   seriesEndDate?: string;
 };
+
+// ---------- Industrial attachment ----------
+export type AttachmentHost = { id: string; name: string; town: string; contactName?: string; phone?: string; email?: string; note?: string; attachmentCount?: number };
+export type MarkedBy = "host" | "college";
+export type AttachmentCriterion = { id: string; name: string; by: MarkedBy; outOf: number };
+export type AttachmentSettingsData = { settings: { weeks: number; visits: number; passMark: number; criteria: AttachmentCriterion[] }; confirmed: boolean };
+export type AttachmentState = "coming" | "on" | "to-assess" | "done" | "stopped";
+export type LogStatus = "waiting" | "checked" | "returned";
+export type AttachmentOutcome = "competent" | "not-yet-competent";
+export type AttachmentRow = {
+  id: string;
+  traineeId: string;
+  traineeName: string;
+  admissionNo: string;
+  cohortId: string;
+  cohortName: string;
+  hostName: string;
+  town: string;
+  startDate: string; // YYYY-MM-DD
+  endDate: string; // the last day she was there, if it ended early
+  state: AttachmentState;
+  assessorName?: string;
+  visitsMade: number;
+  weeksDue: number;
+  weeksMissing: number;
+  weeksToCheck: number;
+  percent?: number; // once released
+  outcome?: AttachmentOutcome;
+};
+export type LogbookEntry = { days: number; work: string; learned?: string; status: LogStatus; comment?: string; checkedByName?: string; updatedAt: string };
+export type LogbookWeek = { week: string; until: string; started: boolean; due: boolean; entry?: LogbookEntry };
+export type AttachmentVisit = { id: string; date: string; kind: "visit" | "call"; visitorName?: string; report?: string; made: boolean };
+export type AttachmentResultData = {
+  scores: { name: string; by: MarkedBy; outOf: number; mark: number }[];
+  passMark: number;
+  percent: number;
+  outcome: AttachmentOutcome;
+  releasedAt: string;
+  comment?: string;
+};
+export type Attachment = AttachmentRow & {
+  programmeName: string;
+  plannedEnd: string;
+  host?: AttachmentHost;
+  work?: string;
+  supervisorName?: string;
+  supervisorPhone?: string;
+  assessorId?: string;
+  stoppedOn?: string;
+  stopReason?: string;
+  visits: AttachmentVisit[]; // empty for guardians, as the weeks
+  weeks: LogbookWeek[];
+  result?: AttachmentResultData;
+};
+export type AttachmentPageData = {
+  attachment: Attachment;
+  today: string;
+  visitsNeeded: number;
+  passMark: number;
+  confirmed: boolean; // whether an admin has saved the settings
+  criteria: (AttachmentCriterion & { mark?: number })[];
+  comment: string;
+  canManage: boolean;
+  canAssess: boolean;
+  canRelease: boolean;
+};
+export type CohortAttachmentsData = {
+  cohortId: string;
+  cohortName: string;
+  canManage: boolean;
+  weeks: number;
+  visitsNeeded: number;
+  trainees: { id: string; name: string; admissionNo: string; status: TraineeStatus; attachments: AttachmentRow[] }[];
+};
+export type MyAttachments = { id: string; name: string; admissionNo: string; attachments: Attachment[] }[];

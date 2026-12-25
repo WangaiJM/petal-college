@@ -8,6 +8,7 @@ import { isPrincipal, requireAuth, requireRole } from "../../middleware/auth.js"
 import { ApiError } from "../../utils/ApiError.js";
 import { today } from "../../utils/date.js";
 import { seesResults } from "../assessment/access.js";
+import { traineesAway } from "../attachments/attachment.model.js";
 import { Cohort, cohortName } from "../cohorts/cohort.model.js";
 import { UnitTrainer } from "../cohorts/unitTrainer.model.js";
 import { holidayOn } from "../events/event.model.js";
@@ -164,7 +165,7 @@ router.get("/register", staffOnly, async (req, res) => {
     .select(TRAINEE_FIELDS)
     .sort({ firstName: 1, lastName: 1 })
     .lean();
-  const names = await namesOf([register?.takenBy]);
+  const [names, away] = await Promise.all([namesOf([register?.takenBy]), traineesAway(trainees.map((t) => t._id), query.date)]);
   res.json({
     cohortId: cohort.id,
     cohortName: name,
@@ -178,7 +179,7 @@ router.get("/register", staffOnly, async (req, res) => {
     canTake,
     trainees: trainees.map((t) => {
       const record = recordOf.get(String(t._id));
-      return { id: String(t._id), name: personName(t), admissionNo: t.admissionNo, status: record?.status, note: record?.note ?? "" };
+      return { id: String(t._id), name: personName(t), admissionNo: t.admissionNo, status: record?.status, note: record?.note ?? "", onAttachment: away.has(String(t._id)) };
     }),
   });
 });

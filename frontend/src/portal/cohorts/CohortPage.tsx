@@ -6,6 +6,7 @@ import type { Cohort, CohortUnit, Trainer } from "../../api/types";
 import { useAuth } from "../../auth/authContext";
 import { errorText } from "../../utils/errors";
 import { seesCohortResults } from "../assessment/assessmentOptions";
+import { managesAttachments } from "../attachment/attachmentOptions";
 import { seesCohortEvidence } from "../portfolio/portfolioOptions";
 import { kindName, moduleName } from "../programmes/programmeOptions";
 import CohortForm from "./CohortForm";
@@ -113,6 +114,7 @@ const CohortPage = () => {
         {seesResults && <>{" · "}<Link to={`/portal/cohorts/${cohort.id}/attendance`}>Attendance</Link></>}
         {seesResults && <>{" · "}<Link to={`/portal/cohorts/${cohort.id}/results`}>Results</Link></>}
         {seesEvidence && <>{" · "}<Link to={`/portal/cohorts/${cohort.id}/portfolio`}>Evidence</Link></>}
+        {(seesResults || managesAttachments(user)) && <>{" · "}<Link to={`/portal/cohorts/${cohort.id}/attachments`}>Attachments</Link></>}
         {seesResults && <>{" · "}<Link to={`/portal/cohorts/${cohort.id}/cdacc`}>CDACC</Link></>}
         {seesResults && <>{" · "}<Link to={`/portal/cohorts/${cohort.id}/progression`}>Progression</Link></>}
       </p>

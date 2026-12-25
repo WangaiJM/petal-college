@@ -12,6 +12,7 @@ import {
   AwardIcon,
   BellIcon,
   BookIcon,
+  BriefcaseIcon,
   CalendarIcon,
   CapIcon,
   ChevronDownIcon,
@@ -27,13 +28,15 @@ import {
   UsersIcon,
   WalletIcon,
 } from "./icons";
+import { managesAttachments } from "./attachment/attachmentOptions";
 import { managesFees } from "./fees/feeOptions";
 import Avatar from "./Avatar";
 import MaintenancePage from "./maintenance/MaintenancePage";
 import { useMaintenance } from "./maintenance/maintenanceOptions";
 
-// superAdmin: shown only to the super admin. fees: to admins and the bursar.
-type MenuLink = { to: string; label: string; roles: Role[]; superAdmin?: boolean; fees?: boolean };
+// superAdmin: shown only to the super admin. fees: to admins and the bursar. hosts: to admins
+// and the industrial liaison officer.
+type MenuLink = { to: string; label: string; roles: Role[]; superAdmin?: boolean; fees?: boolean; hosts?: boolean };
 type MenuSection = { title: string; icon: ComponentType<SVGProps<SVGSVGElement>>; links: MenuLink[] };
 
 const everyone: Role[] = ["admin", "staff", "trainee", "guardian"];
@@ -96,6 +99,17 @@ const menuSections: MenuSection[] = [
       { to: "/portal/portfolio-settings", label: "Portfolio Settings", roles: ["admin"] },
       { to: "/portal/my-portfolio", label: "My Portfolio", roles: ["trainee"] },
       { to: "/portal/my-portfolio", label: "Portfolios", roles: ["guardian"] },
+    ],
+  },
+  {
+    title: "Attachment",
+    icon: BriefcaseIcon,
+    links: [
+      { to: "/portal/attachments", label: "Attachments", roles: ["admin", "staff"] },
+      { to: "/portal/attachments/hosts", label: "Host Organisations", roles: [], hosts: true },
+      { to: "/portal/attachments/settings", label: "Attachment Settings", roles: ["admin"] },
+      { to: "/portal/my-attachment", label: "My Attachment", roles: ["trainee"] },
+      { to: "/portal/my-attachment", label: "Attachment", roles: ["guardian"] },
     ],
   },
   {
@@ -235,7 +249,7 @@ const PortalLayout = () => {
     .map((section) => ({
       ...section,
       links: section.links.filter((link) =>
-        link.superAdmin ? Boolean(user.isSuperAdmin) : link.fees ? managesFees(user) : link.roles.includes(user.role),
+        link.superAdmin ? Boolean(user.isSuperAdmin) : link.fees ? managesFees(user) : link.hosts ? managesAttachments(user) : link.roles.includes(user.role),
       ),
     }))
     .filter((section) => section.links.length > 0);

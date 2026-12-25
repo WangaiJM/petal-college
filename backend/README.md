@@ -18,7 +18,7 @@ npm run dev              # http://localhost:5100
 | `npm run dev` | Runs the API and restarts on changes |
 | `npm run typecheck` | Checks types in `src/` and `scripts/` |
 | `npm run build`, `npm start` | Builds into `dist/`, then runs the build |
-| `npm run sample-data` | Fills an empty portal with made-up programmes, units, fees, cohorts, rooms and timetables, to try it out. Not for the live server |
+| `npm run sample-data` | Fills an empty portal with made-up programmes, units, fees, cohorts, rooms, timetables and host organisations, to try it out. Not for the live server |
 | `npm run demo-logins` | Adds a demo login for each role and a few trainees, and prints their password; `-- --remove` takes them away. Not for the live server |
 | `npm run superadmin -- <email> [first] [last]` | Makes an account the super admin; also `--remove <email>` and `--list` |
 | `npm run reset-password -- <email or admission no.>` | Emergency reset: prints a temporary password |
@@ -69,6 +69,11 @@ All are in `.env` and explained in `.env.example`. While `SMTP_HOST` is empty, e
 | Take and correct registers | ✓ | ✓ | Units they train; whole cohort for its coordinator | | |
 | See attendance | ✓ | ✓ | Units they train; whole cohort for its coordinator and the Principal | Own | Linked |
 | Set the lowest attendance | ✓ | ✓ | | | |
+| Place trainees on attachment, keep host organisations | ✓ | ✓ | Liaison officer only | | |
+| Set what is marked on attachment, release and take back results | ✓ | ✓ | | | |
+| Check logbooks, record visits, enter attachment marks | ✓ | ✓ | Her assessor, and the liaison officer | | |
+| Write the logbook | ✓ | ✓ | Her assessor, and the liaison officer | Own | |
+| See an attachment | ✓ | ✓ | Her assessor, her cohort's coordinator, the liaison officer and the Principal | Own, without visit reports | Linked: progress and released result only |
 | See the calendar | ✓ | ✓ | ✓ | Addressed to trainees | Addressed to guardians |
 | Add calendar events for staff and trainees | ✓ | ✓ | ✓ | | |
 | Add calendar events for guardians and the website | ✓ | ✓ | Principal only | | |
@@ -77,7 +82,7 @@ All are in `.env` and explained in `.env.example`. While `SMTP_HOST` is empty, e
 
 An applicant has no login: her page opens with a private link.
 
-The Principal and the Bursar are staff whose position, on the Users page, is exactly that word.
+The Principal and the Bursar are staff whose position, on the Users page, is exactly that word. The liaison officer is staff whose position contains the word "liaison", e.g. Industrial Liaison Officer.
 
 The super admin's account is hidden from other admins: it isn't in the Users list or the list of trainers, and its address answers "not found".
 
@@ -101,6 +106,7 @@ All start with `/api`.
 | `/applications` | The website's application form (no login), an applicant's own page (`/applications/mine`, opened with her key), and the office's part: documents, the fee, decisions, admission letters, settings |
 | `/timetable` | Periods and rooms, each cohort's lessons, clashes, and timetables as PDFs; `/timetable/mine` is the logged-in person's own |
 | `/attendance` | The day's sessions, registers, and attendance by cohort, unit and trainee; `/attendance/mine` is what trainees and guardians see |
+| `/attachments` | Host organisations, placements, logbooks, visits, marks and results, settings, and the letter and logbook as PDFs; `/attachments/mine` is what trainees and guardians see |
 | `/events` | The calendar, with CDACC's dates; `/events/public` needs no login |
 | `/contact` | Website contact form (no login) and the admin inbox |
 | `/email-log` | Emails sent, waiting, failed and bounced |
@@ -116,7 +122,7 @@ All start with `/api`.
 4. Set `res.locals.auditLabel` on changes, so the audit log names the item.
 
 ## Things to know
-- **What can't be deleted:** a department with programmes, a programme with cohorts or applications, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks, evidence, attendance registers or a CDACC entry, a trainee with a certificate, a trainee or cohort with fee records, an assessment series with entries, and an application that was admitted or has a payment. Deleting a programme deletes its units and fee structures.
+- **What can't be deleted:** a department with programmes, a programme with cohorts or applications, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks, evidence, attendance registers or a CDACC entry, a trainee with a certificate, a trainee or cohort with fee records or an attachment, a host organisation with attachments, an attachment that has been worked on, an assessment series with entries, and an application that was admitted or has a payment. Deleting a programme deletes its units and fee structures.
 - **An account that is deleted or stops being staff** loses its units and cohorts (`removeFromTeaching`).
 - **A trainee's login follows her record.** Names, admission number, phone and email are changed on the record, not on the Users page. Completed and withdrawn switch the login off; active and deferred switch it on.
 - **Temporary passwords** made for trainees are random, different for each, sent in the answer once and never stored or logged. Admission numbers are easy to guess, so never give everyone the same one.
@@ -144,6 +150,10 @@ All start with `/api`.
 - **Clashes only warn** (`findClashes()` in `timetable/lessons.ts`). A period or room used in a timetable can't be removed.
 - **A register keeps its own date and times**, so changing the timetable later doesn't alter past attendance. There is one for each cohort, unit, day and starting time.
 - **How attendance is counted** is decided in `attendance/tally.ts`. The lowest attendance is a placeholder of 75% that only colours figures red.
+- **An attachment's state is worked out from its dates**, never stored, in `attachments/placement.ts` together with its weeks and its result. A trainee can't have two at the same time.
+- **Who may do what with an attachment** is decided in `attachments/access.ts`. A released result is a stored copy and locks the whole attachment until an admin takes it back.
+- **Attachment marks and pass mark are placeholders** until an admin saves Attachment Settings; nothing can be released before that. The host's supervisor has no login: the assessor types in their marks.
+- **Attachment blocks nothing.** The completion list only mentions trainees without a Competent one. On registers, those away that day start unmarked.
 - **CDACC dates in the calendar come from the assessment series**, so they are entered once. The registration deadline is shown to staff only.
 - **M-Pesa is left out for now**: no payment type and no automatic link.
 - **All PDFs are drawn with `services/pdf.ts`** (letterhead, tables, signature line, page numbers).
