@@ -15,6 +15,7 @@ import {
   ChevronDownIcon,
   CloseIcon,
   DashboardIcon,
+  FolderIcon,
   KeyIcon,
   LogoutIcon,
   MegaphoneIcon,
@@ -64,6 +65,16 @@ const menuSections: MenuSection[] = [
       { to: "/portal/assessment-rules", label: "Assessment Rules", roles: ["admin"] },
       { to: "/portal/my-results", label: "My Results", roles: ["trainee"] },
       { to: "/portal/my-results", label: "Results", roles: ["guardian"] },
+    ],
+  },
+  {
+    title: "Portfolio",
+    icon: FolderIcon,
+    links: [
+      { to: "/portal/evidence-to-check", label: "Evidence to Check", roles: ["admin", "staff"] },
+      { to: "/portal/portfolio-settings", label: "Portfolio Settings", roles: ["admin"] },
+      { to: "/portal/my-portfolio", label: "My Portfolio", roles: ["trainee"] },
+      { to: "/portal/my-portfolio", label: "Portfolios", roles: ["guardian"] },
     ],
   },
   {

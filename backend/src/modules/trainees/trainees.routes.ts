@@ -11,6 +11,8 @@ import { looksLike } from "../../utils/fileTypes.js";
 import { Attempt } from "../assessment/attempt.model.js";
 import { emailPasswordLink } from "../auth/passwordLink.js";
 import { Cohort } from "../cohorts/cohort.model.js";
+import { Evidence } from "../portfolio/evidence.model.js";
+import { Verification } from "../portfolio/verification.model.js";
 import { User, type UserDoc } from "../users/user.model.js";
 import {
   ID_TYPES,
@@ -231,12 +233,16 @@ router.patch("/:id", requireRole("admin"), async (req, res) => {
 });
 
 // For records made by mistake: her login goes too. A trainee who leaves is marked withdrawn instead.
-// Later modules that record something against a trainee (evidence, fees) must stop this too.
+// Later modules that record something against a trainee (fees) must stop this too.
 router.delete("/:id", requireRole("admin"), async (req, res) => {
   const trainee = await findTrainee(req.params.id);
   if (await Attempt.exists({ trainee: trainee._id })) {
     throw new ApiError(400, "This trainee has assessment marks, so her record cannot be deleted. Set her status to Withdrawn instead.");
   }
+  if (await Evidence.exists({ trainee: trainee._id })) {
+    throw new ApiError(400, "This trainee has evidence in her portfolio, so her record cannot be deleted. Set her status to Withdrawn instead.");
+  }
+  await Verification.deleteMany({ trainee: trainee._id });
   await TraineePhoto.deleteMany({ trainee: trainee._id });
   if (trainee.user) await User.deleteOne({ _id: trainee.user, role: "trainee" });
   await trainee.deleteOne();

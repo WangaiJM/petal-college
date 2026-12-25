@@ -7,7 +7,7 @@ import type { Announcement } from "../api/types";
 import { useAuth } from "../auth/authContext";
 import { formatDate } from "../utils/date";
 import Avatar from "./Avatar";
-import { AlertIcon, BookIcon, CapIcon, KeyIcon, MailIcon, MegaphoneIcon, PenIcon, StaffIcon, UserIcon, UsersIcon } from "./icons";
+import { AlertIcon, BookIcon, CapIcon, FolderIcon, KeyIcon, MailIcon, MegaphoneIcon, PenIcon, StaffIcon, UserIcon, UsersIcon } from "./icons";
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 type Tile = { label: string; value: number; icon: Icon; colour: "lavender" | "green" | "blue" | "peach" };
@@ -53,11 +53,14 @@ const Dashboard = () => {
   const quickLinks: QuickLink[] = [{ to: "/portal/announcements", label: "Announcements", icon: MegaphoneIcon }];
   if (user.role === "trainee") quickLinks.unshift({ to: "/portal/my-details", label: "My details", icon: UserIcon });
   if (user.role === "guardian") quickLinks.unshift({ to: "/portal/my-details", label: "My trainees", icon: UserIcon });
+  if (user.role === "trainee") quickLinks.unshift({ to: "/portal/my-portfolio", label: "My portfolio", icon: FolderIcon });
+  if (user.role === "guardian") quickLinks.unshift({ to: "/portal/my-portfolio", label: "Portfolios", icon: FolderIcon });
   if (user.role === "trainee") quickLinks.unshift({ to: "/portal/my-results", label: "My results", icon: PenIcon });
   if (user.role === "guardian") quickLinks.unshift({ to: "/portal/my-results", label: "Results", icon: PenIcon });
   if (showStats) quickLinks.unshift({ to: "/portal/trainees", label: "Trainees", icon: CapIcon });
   if (user.role === "staff") quickLinks.unshift({ to: "/portal/my-units", label: "My units", icon: BookIcon });
   if (user.role === "admin") quickLinks.unshift({ to: "/portal/cohorts", label: "Cohorts", icon: BookIcon });
+  if (showStats) quickLinks.push({ to: "/portal/evidence-to-check", label: "Evidence to check", icon: FolderIcon });
   if (showStats) quickLinks.push({ to: "/portal/announcements/manage", label: "Post an announcement", icon: PenIcon });
   if (user.role === "admin") {
     quickLinks.push(

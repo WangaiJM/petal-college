@@ -50,6 +50,11 @@ All are in `.env` and explained in `.env.example`. While `SMTP_HOST` is empty, e
 | Enter marks, start a reassessment | ✓ | ✓ | Units they train | | |
 | See all results of a cohort | ✓ | ✓ | Its coordinator, and the Principal | | |
 | See a trainee's released results and progress report | ✓ | ✓ | Her cohort's coordinator, and the Principal | Own | Linked |
+| Set evidence checklists and portfolio settings | ✓ | ✓ | | | |
+| Upload evidence | ✓ | ✓ | Units they train | Own, once opened | |
+| Accept and return evidence | ✓ | ✓ | Units they train | | |
+| See evidence | ✓ | ✓ | Units they train; whole cohort for its coordinator, its verifier and the Principal | Own | Progress only, not the files |
+| Pick the sample and sign off | | If they are the cohort's verifier | The cohort's verifier, but not their own units | | |
 | Website messages, user accounts | ✓ | ✓ | | | |
 | Change admin accounts, email log, audit log, maintenance mode | ✓ | | | | |
 
@@ -68,6 +73,7 @@ All start with `/api`.
 | `/cohorts` | Cohorts, and the trainer of each unit; `/cohorts/my-units` is what the logged-in trainer teaches |
 | `/trainees` | Trainee records, logins, guardians, photos, and `/trainees/import` from a CSV file; `/trainees/mine` is a trainee's own record or a guardian's trainees |
 | `/assessment` | Assessment rules, each unit's assessments, mark sheets (with import from a CSV file), releasing, results and PDF progress reports; `/assessment/mine` is what trainees and guardians see |
+| `/portfolio` | Evidence checklists, files, accepting and returning, the verifier's sample and sign-off, space used; `/portfolio/mine` is what trainees and guardians see |
 | `/contact` | Website contact form (no login) and the admin inbox |
 | `/email-log` | Emails sent, waiting, failed and bounced |
 | `/dashboard/stats` | Figures on the dashboard |
@@ -82,7 +88,7 @@ All start with `/api`.
 4. Set `res.locals.auditLabel` on changes, so the audit log names the item.
 
 ## Things to know
-- **What can't be deleted:** a department with programmes, a programme with cohorts, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks. Deleting a programme deletes its units.
+- **What can't be deleted:** a department with programmes, a programme with cohorts, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks or evidence. Deleting a programme deletes its units.
 - **An account that is deleted or stops being staff** loses its units and cohorts (`removeFromTeaching`).
 - **A trainee's login follows her record.** Names, admission number, phone and email are changed on the record, not on the Users page. Completed and withdrawn switch the login off; active and deferred switch it on.
 - **Temporary passwords** made for trainees are random, different for each, sent in the answer once and never stored or logged. Admission numbers are easy to guess, so never give everyone the same one.
@@ -90,6 +96,8 @@ All start with `/api`.
 - **Competence is decided in one place**, `assessment/outcome.ts`. The pass mark, minimum practical mark and grades are settings, and start as unconfirmed placeholders: nothing can be released until an admin has saved them.
 - **A released result is a stored copy.** Changing the rules or a unit's weights later doesn't alter it. An admin can take the latest attempt back to correct it.
 - **A missing mark is not a zero:** the result stays undecided until every assessment is marked or the trainee is recorded as absent.
+- **Evidence takes most of the database's space.** Files are kept in their own collection (`EvidenceFile`), so lists stay fast. Uploads stop at the limit set in Portfolio Settings; keep it below what the database plan holds. Trainees can't upload until an admin allows it there.
+- **Who may do what with evidence** is decided in one place, `portfolio/access.ts`. A signed-off portfolio is locked until the sign-off is withdrawn.
 - Imports end in `.js` even though the files are `.ts`; Node needs this.
 - Emails wait in a queue in the database and go out within `MAIL_MAX_PER_HOUR`.
 - Limits: 10 logins per 15 minutes and 5 contact messages per hour from one address.

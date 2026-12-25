@@ -15,14 +15,13 @@ The website of Petal Ladies VTC, a ladies-only college in Naivasha, Kenya, offer
 
 ## What is here today
 - **Public website:** Home (with news), About Us, Admissions, Programs, Gallery, Donate, and Contacts with a message form.
-- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, trainee records with photos, departments, programmes with their modules and units, cohorts with a trainer for each unit, unit assessment with progress reports, email log, audit log and maintenance mode.
+- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, trainee records with photos, departments, programmes with their modules and units, cohorts with a trainer for each unit, unit assessment with progress reports, portfolios of evidence with internal verification, email log, audit log and maintenance mode.
 
 ## What is coming
 In order:
-1. Portfolios of evidence
-2. CDACC registration and official results, then progression to the next module
-3. Fees and online applications
-4. Attendance, timetable, industrial attachment and website editing
+1. CDACC registration and official results, then progression to the next module
+2. Fees and online applications
+3. Attendance, timetable, industrial attachment and website editing
 
 ## Words used in the system
 | Word | Meaning |
@@ -36,6 +35,9 @@ In order:
 | Attempt | One sitting of a unit. A reassessment is a new attempt; earlier ones are kept |
 | Competent / Not Yet Competent | The result of an attempt. These are the college's own results, not official TVET CDACC ones |
 | Release | An admin shows results to trainees and guardians. Until then only staff see the marks |
+| Evidence | A photo or PDF showing what a trainee can do. Each unit has a checklist of what is needed. The trainer accepts a file, or returns it with a comment |
+| Portfolio | All of a trainee's evidence |
+| Internal verifier | The staff member who checks a sample of a cohort's evidence and signs it off. Never someone who trained or judged it |
 | Guardian | Optional: a parent or other person who may follow a trainee in the portal |
 
 ## How the parts fit together

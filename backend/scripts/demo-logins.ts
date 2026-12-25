@@ -12,6 +12,8 @@ import { isProduction } from "../src/config/env.js";
 import { Attempt } from "../src/modules/assessment/attempt.model.js";
 import { Cohort, cohortName } from "../src/modules/cohorts/cohort.model.js";
 import { UnitTrainer, removeFromTeaching } from "../src/modules/cohorts/unitTrainer.model.js";
+import { deleteEvidence } from "../src/modules/portfolio/evidence.model.js";
+import { Verification } from "../src/modules/portfolio/verification.model.js";
 import { Programme } from "../src/modules/programmes/programme.model.js";
 import { unitsOf } from "../src/modules/programmes/unit.model.js";
 import { Trainee, removeGuardian } from "../src/modules/trainees/trainee.model.js";
@@ -40,6 +42,8 @@ if (process.argv.includes("--remove")) {
   const trainees = await Trainee.find({ admissionNo: DEMO_NUMBER });
   await TraineePhoto.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
   await Attempt.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
+  await deleteEvidence({ trainee: { $in: trainees.map((t) => t._id) } });
+  await Verification.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
   await Trainee.deleteMany({ admissionNo: DEMO_NUMBER });
   for (const user of demoUsers) {
     await removeFromTeaching(user._id);

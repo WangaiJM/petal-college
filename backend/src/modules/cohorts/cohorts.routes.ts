@@ -4,6 +4,8 @@ import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { Attempt } from "../assessment/attempt.model.js";
+import { Evidence } from "../portfolio/evidence.model.js";
+import { Verification } from "../portfolio/verification.model.js";
 import { Programme } from "../programmes/programme.model.js";
 import { Unit, unitView, unitsOf } from "../programmes/unit.model.js";
 import { Trainee } from "../trainees/trainee.model.js";
@@ -21,6 +23,7 @@ const cohortSchema = z.object({
   currentModule: z.number().int().min(1),
   yearOfStudy: z.number().int().min(1).max(6),
   coordinatorId: z.string(), // "" means nobody yet
+  verifierId: z.string().optional(), // "" means nobody yet; left out means no change
   isActive: z.boolean(),
 });
 
@@ -46,6 +49,7 @@ type CohortRecord = {
   currentModule: number;
   yearOfStudy: number;
   coordinator?: Person;
+  verifier?: Person;
   isActive: boolean;
 };
 
@@ -67,6 +71,8 @@ function cohortView(c: CohortRecord, traineeCount: number) {
     yearOfStudy: c.yearOfStudy,
     coordinatorId: c.coordinator ? String(c.coordinator._id) : undefined,
     coordinatorName: personName(c.coordinator),
+    verifierId: c.verifier ? String(c.verifier._id) : undefined,
+    verifierName: personName(c.verifier),
     isActive: c.isActive,
     traineeCount, // active ones
   };
@@ -112,6 +118,7 @@ router.get("/", async (_req, res) => {
     .sort({ intakeYear: -1, intakeMonth: -1, group: 1 })
     .populate("programme", "name code modules")
     .populate({ path: "coordinator", ...personPopulate })
+    .populate({ path: "verifier", ...personPopulate })
     .lean()) as unknown as CohortRecord[];
   const counts = await Trainee.aggregate<{ _id: unknown; count: number }>([
     { $match: { status: "active", cohort: { $ne: null } } },
@@ -155,7 +162,7 @@ router.get("/my-units", async (req, res) => {
 // GET /api/cohorts/:id — one cohort, with its programme's units and who trains each.
 router.get("/:id", async (req, res) => {
   const cohort = await findCohort(req.params.id);
-  await cohort.populate([{ path: "programme", select: "name code modules" }, { path: "coordinator", ...personPopulate }]);
+  await cohort.populate([{ path: "programme", select: "name code modules" }, { path: "coordinator", ...personPopulate }, { path: "verifier", ...personPopulate }]);
   const record = cohort.toObject() as unknown as CohortRecord;
 
   const [units, trainers, traineeCount] = await Promise.all([
@@ -175,7 +182,7 @@ router.get("/:id", async (req, res) => {
 });
 
 router.post("/", requireRole("admin"), async (req, res) => {
-  const { programmeId, coordinatorId, ...data } = newCohortSchema.parse(req.body);
+  const { programmeId, coordinatorId, verifierId, ...data } = newCohortSchema.parse(req.body);
   const programme = await Programme.findById(programmeId).catch(() => null);
   if (!programme) throw new ApiError(400, "That programme no longer exists.");
   if (!programme.isActive) throw new ApiError(400, `${programme.name} is not offered at the moment.`);
@@ -186,6 +193,7 @@ router.post("/", requireRole("admin"), async (req, res) => {
     ...data,
     programme: programme._id,
     coordinator: coordinatorId ? (await findTrainer(coordinatorId))._id : undefined,
+    verifier: verifierId ? (await findTrainer(verifierId))._id : undefined,
   });
   const name = cohortName(cohort, programme.code);
   res.locals.auditLabel = name;
@@ -194,7 +202,7 @@ router.post("/", requireRole("admin"), async (req, res) => {
 
 // The programme can't be changed: its units and trainers belong to it.
 router.patch("/:id", requireRole("admin"), async (req, res) => {
-  const { coordinatorId, ...data } = cohortSchema.parse(req.body);
+  const { coordinatorId, verifierId, ...data } = cohortSchema.parse(req.body);
   const cohort = await findCohort(req.params.id);
   const programme = await Programme.findById(cohort.programme);
   if (!programme) throw new ApiError(400, "This cohort's programme no longer exists.");
@@ -205,6 +213,8 @@ router.patch("/:id", requireRole("admin"), async (req, res) => {
   // A coordinator who was already there stays, even if their account has since been switched off.
   if (!coordinatorId) cohort.set("coordinator", undefined);
   else if (coordinatorId !== String(cohort.coordinator)) cohort.coordinator = (await findTrainer(coordinatorId))._id;
+  if (verifierId === "") cohort.set("verifier", undefined);
+  else if (verifierId && verifierId !== String(cohort.verifier)) cohort.verifier = (await findTrainer(verifierId))._id;
   await cohort.save();
 
   const name = cohortName(cohort, programme.code);
@@ -238,8 +248,12 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
   if (await Attempt.exists({ cohort: cohort._id })) {
     throw new ApiError(400, "Trainees were assessed in this cohort, so it cannot be deleted. Mark it as finished instead.");
   }
+  if (await Evidence.exists({ cohort: cohort._id })) {
+    throw new ApiError(400, "Trainees gave evidence in this cohort, so it cannot be deleted. Mark it as finished instead.");
+  }
   const programme = await Programme.findById(cohort.programme);
   await UnitTrainer.deleteMany({ cohort: cohort._id });
+  await Verification.deleteMany({ cohort: cohort._id });
   await cohort.deleteOne();
   const name = cohortName(cohort, programme?.code ?? "");
   res.locals.auditLabel = name;

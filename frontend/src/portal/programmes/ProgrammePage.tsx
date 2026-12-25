@@ -144,6 +144,7 @@ const ProgrammePage = () => {
                       <th>Type</th>
                       <th>Hours</th>
                       <th>Assessment</th>
+                      <th>Evidence</th>
                       {isAdmin && <th>Actions</th>}
                     </tr>
                   </thead>
@@ -155,6 +156,7 @@ const ProgrammePage = () => {
                         <td>{kindName(unit.kind)}</td>
                         <td>{unit.hours}</td>
                         <td><Link to={`/portal/units/${unit.id}/assessment`}>{isAdmin ? "Set up" : "View"}</Link></td>
+                        <td><Link to={`/portal/units/${unit.id}/evidence`}>{isAdmin ? "Set up" : "View"}</Link></td>
                         {isAdmin && (
                           <td className="portal-table__actions">
                             <button type="button" onClick={() => openForm(unit)}>Edit</button>

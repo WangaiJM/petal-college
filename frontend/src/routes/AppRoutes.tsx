@@ -36,6 +36,13 @@ const MarkSheet = lazy(() => import("../portal/assessment/MarkSheet"));
 const CompetencyGrid = lazy(() => import("../portal/assessment/CompetencyGrid"));
 const ResultsToRelease = lazy(() => import("../portal/assessment/ResultsToRelease"));
 const MyResults = lazy(() => import("../portal/assessment/MyResults"));
+const EvidenceChecklist = lazy(() => import("../portal/portfolio/EvidenceChecklist"));
+const PortfolioSettings = lazy(() => import("../portal/portfolio/PortfolioSettings"));
+const EvidenceToCheck = lazy(() => import("../portal/portfolio/EvidenceToCheck"));
+const CohortPortfolio = lazy(() => import("../portal/portfolio/CohortPortfolio"));
+const UnitPortfolio = lazy(() => import("../portal/portfolio/UnitPortfolio"));
+const TraineePortfolio = lazy(() => import("../portal/portfolio/TraineePortfolio"));
+const MyPortfolio = lazy(() => import("../portal/portfolio/MyPortfolio"));
 const Messages = lazy(() => import("../portal/admin/Messages"));
 const EmailLog = lazy(() => import("../portal/admin/EmailLog"));
 const Users = lazy(() => import("../portal/admin/Users"));
@@ -81,6 +88,13 @@ const AppRoutes = () => {
           <Route path="cohorts/:id/units/:unitId/marks" element={<ProtectedRoute roles={["admin", "staff"]}><MarkSheet /></ProtectedRoute>} />
           <Route path="cohorts/:id/results" element={<ProtectedRoute roles={["admin", "staff"]}><CompetencyGrid /></ProtectedRoute>} />
           <Route path="my-results" element={<ProtectedRoute roles={["trainee", "guardian"]}><MyResults /></ProtectedRoute>} />
+          <Route path="portfolio-settings" element={<ProtectedRoute roles={["admin"]}><PortfolioSettings /></ProtectedRoute>} />
+          <Route path="evidence-to-check" element={<ProtectedRoute roles={["admin", "staff"]}><EvidenceToCheck /></ProtectedRoute>} />
+          <Route path="units/:unitId/evidence" element={<ProtectedRoute roles={["admin", "staff"]}><EvidenceChecklist /></ProtectedRoute>} />
+          <Route path="cohorts/:id/portfolio" element={<ProtectedRoute roles={["admin", "staff"]}><CohortPortfolio /></ProtectedRoute>} />
+          <Route path="cohorts/:id/units/:unitId/evidence" element={<ProtectedRoute roles={["admin", "staff"]}><UnitPortfolio /></ProtectedRoute>} />
+          <Route path="trainees/:id/units/:unitId/evidence" element={<ProtectedRoute roles={["admin", "staff"]}><TraineePortfolio /></ProtectedRoute>} />
+          <Route path="my-portfolio" element={<ProtectedRoute roles={["trainee", "guardian"]}><MyPortfolio /></ProtectedRoute>} />
           <Route path="messages" element={<ProtectedRoute roles={["admin"]}><Messages /></ProtectedRoute>} />
           <Route path="users" element={<ProtectedRoute roles={["admin"]}><Users /></ProtectedRoute>} />
           <Route path="email-log" element={<ProtectedRoute superAdmin><EmailLog /></ProtectedRoute>} />

@@ -1,5 +1,6 @@
 import { Schema, model } from "mongoose";
 import { ITEM_TYPES, type Item } from "../assessment/outcome.js";
+import type { ChecklistItem } from "../portfolio/summary.js";
 
 // CDACC's three kinds of unit of competency.
 export const UNIT_KINDS = ["basic", "common", "core"] as const;
@@ -22,6 +23,17 @@ const unitSchema = new Schema(
           type: { type: String, enum: ITEM_TYPES, required: true },
           outOf: { type: Number, min: 1, required: true },
           weight: { type: Number, min: 1, max: 100, required: true },
+        },
+      ],
+      default: [],
+    },
+    // The evidence a trainee must give, e.g. a photo of the finished garment.
+    evidence: {
+      type: [
+        {
+          name: { type: String, required: true, trim: true },
+          note: { type: String, trim: true, default: "" },
+          required: { type: Boolean, required: true },
         },
       ],
       default: [],
@@ -62,6 +74,16 @@ export function itemsOf(unit: { items?: unknown }): Item[] {
     type: item.type,
     outOf: item.outOf,
     weight: item.weight,
+  }));
+}
+
+// A unit's evidence checklist, from a document or a plain record.
+export function checklistOf(unit: { evidence?: unknown }): ChecklistItem[] {
+  return ((unit.evidence ?? []) as (Omit<ChecklistItem, "id"> & { _id: unknown })[]).map((item) => ({
+    id: String(item._id),
+    name: item.name,
+    note: item.note || undefined,
+    required: item.required,
   }));
 }
 

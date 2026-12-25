@@ -16,6 +16,8 @@ const cohortSchema = new Schema(
     yearOfStudy: { type: Number, min: 1, required: true },
     // The staff member who looks after the cohort.
     coordinator: { type: Schema.Types.ObjectId, ref: "User" },
+    // The internal verifier: signs off a sample of the trainees' evidence (see modules/portfolio).
+    verifier: { type: Schema.Types.ObjectId, ref: "User" },
     isActive: { type: Boolean, default: true }, // false once the cohort has finished
   },
   { timestamps: true },
