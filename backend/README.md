@@ -60,10 +60,14 @@ All are in `.env` and explained in `.env.example`. While `SMTP_HOST` is empty, e
 | See a trainee's CDACC registrations, results and certificates | ✓ | ✓ | Her cohort's coordinator, and the Principal | Own | Linked |
 | Move a cohort to its next module, mark trainees as completed, undo | ✓ | ✓ | | | |
 | See a cohort's progression, print transcripts | ✓ | ✓ | Its coordinator, and the Principal | | |
+| Read applications, decide on them, application settings | ✓ | ✓ | | | |
+| See who applied for what, record the application fee | ✓ | ✓ | Bursar only | | |
 | Fees: structures, billing, payments, bursaries, balances, reminders | ✓ | ✓ | Bursar only | | |
 | See a trainee's fee statement and receipts | ✓ | ✓ | Bursar only | Own | Linked |
 | Website messages, user accounts | ✓ | ✓ | | | |
 | Change admin accounts, email log, audit log, maintenance mode | ✓ | | | | |
+
+An applicant has no login: her page opens with a private link.
 
 The Principal and the Bursar are staff whose position, on the Users page, is exactly that word.
 
@@ -86,6 +90,7 @@ All start with `/api`.
 | `/cdacc` | Assessment series, readiness, registration lists and their download, official results, certificates; `/cdacc/mine` is what trainees and guardians see |
 | `/progression` | Each cohort's outstanding units, moving to the next module, completion, the log with undo, and PDF transcripts |
 | `/fees` | Fee structures, billing a term, invoices, payments, balances, reminders, and PDF receipts and statements; `/fees/mine` is what trainees and guardians see |
+| `/applications` | The website's application form (no login), an applicant's own page (`/applications/mine`, opened with her key), and the office's part: documents, the fee, decisions, admission letters, settings |
 | `/contact` | Website contact form (no login) and the admin inbox |
 | `/email-log` | Emails sent, waiting, failed and bounced |
 | `/dashboard/stats` | Figures on the dashboard |
@@ -100,7 +105,7 @@ All start with `/api`.
 4. Set `res.locals.auditLabel` on changes, so the audit log names the item.
 
 ## Things to know
-- **What can't be deleted:** a department with programmes, a programme with cohorts, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks, evidence or a CDACC entry, a trainee with a certificate, a trainee or cohort with fee records, and an assessment series with entries. Deleting a programme deletes its units and fee structures.
+- **What can't be deleted:** a department with programmes, a programme with cohorts or applications, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks, evidence or a CDACC entry, a trainee with a certificate, a trainee or cohort with fee records, an assessment series with entries, and an application that was admitted or has a payment. Deleting a programme deletes its units and fee structures.
 - **An account that is deleted or stops being staff** loses its units and cohorts (`removeFromTeaching`).
 - **A trainee's login follows her record.** Names, admission number, phone and email are changed on the record, not on the Users page. Completed and withdrawn switch the login off; active and deferred switch it on.
 - **Temporary passwords** made for trainees are random, different for each, sent in the answer once and never stored or logged. Admission numbers are easy to guess, so never give everyone the same one.
@@ -120,8 +125,12 @@ All start with `/api`.
 - **One invoice for each trainee per term**, enforced by the database, so billing twice does no harm. An invoice keeps its own copy of the items; changing a fee structure later doesn't alter it.
 - **Payments are cancelled with a reason, never deleted.** An invoice made by mistake can be deleted; her payments then stay as credit.
 - **Unpaid fees only warn**, at CDACC registration, and that check can be turned off. Those who see readiness see "Fees unpaid", not the amount.
+- **An applicant's link is her key.** It is sent in the `x-application-key` header and stands after the `#` in the page's address, so it isn't written in server logs. The office never sees it.
+- **Applications are closed until an admin opens them** in Application Settings. Documents have their own collection and their own space limit, like evidence.
+- **Admitting is claimed first**, so pressing twice can't make two trainees. Deleting that trainee's record opens the application again.
+- **The application fee is an ordinary payment** with an `application` instead of a `trainee`: it has a receipt and is in the day's takings, but never in a fee balance.
 - **M-Pesa is left out for now**: no payment type and no automatic link.
 - **All PDFs are drawn with `services/pdf.ts`** (letterhead, tables, signature line, page numbers).
 - Imports end in `.js` even though the files are `.ts`; Node needs this.
 - Emails wait in a queue in the database and go out within `MAIL_MAX_PER_HOUR`.
-- Limits: 10 logins per 15 minutes and 5 contact messages per hour from one address.
+- Limits from one address: 10 logins per 15 minutes; 5 contact messages, 20 applications and 100 applicants' documents per hour.

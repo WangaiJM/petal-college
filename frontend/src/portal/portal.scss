@@ -2457,6 +2457,12 @@ a.portal-button {
   }
 }
 
+// ---------- Applications ----------
+.application-message {
+  white-space: pre-line;
+  margin-bottom: 1rem;
+}
+
 // ---------- Fees ----------
 // Boxes with a label beside them in the row above a table keep their own size.
 .portal-toolbar .fee-filter {

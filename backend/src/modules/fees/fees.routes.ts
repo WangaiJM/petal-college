@@ -9,6 +9,7 @@ import { sendPdf } from "../../services/pdf.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { today } from "../../utils/date.js";
 import { Programme } from "../programmes/programme.model.js";
+import { Application, applicationLabel } from "../applications/application.model.js";
 import { TRAINEE_STATUSES, Trainee, traineeLabel } from "../trainees/trainee.model.js";
 import type { UserDoc } from "../users/user.model.js";
 import { billTrainees } from "./billing.js";
@@ -19,7 +20,7 @@ import { FeeStructure } from "./feeStructure.model.js";
 import { INVOICE_EMAIL_WAIT, balanceOf, buildStatement, feeTraineeView, findFeeTrainees, paymentViews, totalsOf } from "./statement.js";
 import { Invoice, type InvoiceRecord } from "./invoice.model.js";
 import { invoiceTotals, kes, sumItems } from "./money.js";
-import { PAYMENT_METHODS, Payment, nextReceiptNo, type PaymentRecord } from "./payment.model.js";
+import { PAYMENT_METHODS, Payment, checkReference, createPayment, type PaymentRecord } from "./payment.model.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -234,26 +235,13 @@ router.put("/trainees/:id/aid", requireFinance, async (req, res) => {
 router.post("/payments", requireFinance, async (req, res) => {
   const data = paymentSchema.parse(req.body);
   const trainee = await findOne(data.traineeId);
-  const reference = data.reference.toUpperCase();
-  if (!reference && (data.method === "bank" || data.method === "cheque")) {
-    throw new ApiError(400, data.method === "bank" ? "Enter the number on the bank slip." : "Enter the cheque number.");
-  }
+  const reference = checkReference(data.method, data.reference);
   if (reference) {
     const same = await Payment.findOne({ trainee: trainee._id, method: data.method, reference, cancelledAt: null });
     if (same) throw new ApiError(409, `${reference} is already recorded for her, on receipt ${same.receiptNo}.`);
   }
-  const payment = await Payment.create({
-    receiptNo: await nextReceiptNo(),
-    trainee: trainee._id,
-    amount: data.amount,
-    method: data.method,
-    reference: reference || undefined,
-    date: data.date,
-    payer: data.payer || undefined,
-    note: data.note || undefined,
-    recordedBy: req.user!._id,
-    recordedByName: fullName(req.user!),
-  });
+  const { amount, method, date, payer, note } = data;
+  const payment = await createPayment({ trainee: trainee._id, amount, method, reference, date, payer, note }, req.user!);
   res.locals.auditLabel = `${payment.receiptNo}, ${kes(payment.amount)}, ${traineeLabel(trainee)}`;
   const balance = await balanceOf(trainee._id);
   const recipients = data.email ? (await recipientsOf([trainee])).get(String(trainee._id)) ?? [] : [];
@@ -271,12 +259,20 @@ router.get("/payments", requireFinance, async (req, res) => {
   const from = z.iso.date().catch(`${now.slice(0, 7)}-01`).parse(req.query.from);
   const to = z.iso.date().catch(now).parse(req.query.to);
   const payments = (await Payment.find({ date: { $gte: from, $lte: to } }).sort({ date: -1, createdAt: -1 }).lean()) as unknown as PaymentRecord[];
-  const [views, trainees] = await Promise.all([paymentViews(payments, req.user!), findFeeTrainees({ _id: { $in: payments.map((p) => p.trainee) } })]);
+  const ids = (list: unknown[]) => ({ _id: { $in: list.filter(Boolean) } }) as Record<string, unknown>;
+  const [views, trainees, applications] = await Promise.all([
+    paymentViews(payments, req.user!),
+    findFeeTrainees(ids(payments.map((p) => p.trainee))),
+    Application.find(ids(payments.map((p) => p.application))).select("firstName lastName number"),
+  ]);
+  const applicationById = new Map(applications.map((a) => [a.id as string, a]));
   const byId = new Map(trainees.map((t) => [String(t._id), feeTraineeView(t)]));
   res.json({
     from,
     to,
     payments: views.flatMap((view, i) => {
+      const a = applicationById.get(String(payments[i].application));
+      if (a) return { ...view, applicationId: a.id as string, name: `${a.firstName} ${a.lastName}`, admissionNo: a.number };
       const t = byId.get(String(payments[i].trainee));
       return t ? { ...view, traineeId: t.id, name: t.name, admissionNo: t.admissionNo } : [];
     }),
@@ -291,6 +287,12 @@ async function findPayment(id: unknown) {
 
 router.get("/payments/:id/receipt.pdf", async (req, res) => {
   const payment = await findPayment(req.params.id);
+  if (payment.application) {
+    const a = isFinance(req.user!) ? await Application.findById(payment.application) : null;
+    if (!a) throw new ApiError(404, "Payment not found.");
+    const programme = await Programme.findById(a.programme).select("name");
+    return sendPdf(res, await receiptPdf({ name: `${a.firstName} ${a.lastName}`, number: a.number, programme: programme?.name ?? "" }, payment), `Receipt ${payment.receiptNo}`);
+  }
   const { trainee, finance } = await openFees(payment.trainee, req.user!);
   if (payment.cancelledAt && !finance) throw new ApiError(404, "Payment not found.");
   sendPdf(res, await receiptPdf(feeTraineeView(trainee), payment, await balanceOf(trainee._id)), `Receipt ${payment.receiptNo}`);
@@ -299,13 +301,15 @@ router.get("/payments/:id/receipt.pdf", async (req, res) => {
 router.post("/payments/:id/cancel", requireFinance, async (req, res) => {
   const { reason } = z.object({ reason: text(300).min(3, "Say why the payment is cancelled") }).parse(req.body);
   const payment = await findPayment(req.params.id);
-  const trainee = await findOne(payment.trainee);
+  const application = payment.application ? await Application.findById(payment.application) : null;
+  const label = application ? applicationLabel(application) : traineeLabel(await findOne(payment.trainee));
   const done = await Payment.updateOne(
     { _id: payment._id, cancelledAt: null },
     { cancelledAt: new Date(), cancelledBy: req.user!._id, cancelledByName: fullName(req.user!), cancelReason: reason },
   );
   if (done.matchedCount === 0) throw new ApiError(400, "This payment is already cancelled.");
-  res.locals.auditLabel = `${payment.receiptNo}, ${kes(payment.amount)}, ${traineeLabel(trainee)}`;
+  if (application) await Application.updateOne({ _id: application._id, feePayment: payment._id }, { $unset: { feePayment: 1 } }); // it can be recorded again
+  res.locals.auditLabel = `${payment.receiptNo}, ${kes(payment.amount)}, ${label}`;
   res.json({ message: `Receipt ${payment.receiptNo} was cancelled.` });
 });
 

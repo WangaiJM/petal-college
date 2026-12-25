@@ -9,6 +9,7 @@ import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { today } from "../../utils/date.js";
 import { looksLike } from "../../utils/fileTypes.js";
+import { Application } from "../applications/application.model.js";
 import { Attempt } from "../assessment/attempt.model.js";
 import { emailPasswordLink } from "../auth/passwordLink.js";
 import { Certificate } from "../cdacc/certificate.model.js";
@@ -262,6 +263,8 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
   await TraineePhoto.deleteMany({ trainee: trainee._id });
   await ProgressionRun.updateMany({ "entries.trainee": trainee._id }, { $pull: { entries: { trainee: trainee._id } } });
   if (trainee.user) await User.deleteOne({ _id: trainee.user, role: "trainee" });
+  // An admission undone: her application can be decided again.
+  await Application.updateMany({ trainee: trainee._id }, { $set: { status: "new" }, $unset: { trainee: 1, decidedAt: 1 } });
   await trainee.deleteOne();
   res.locals.auditLabel = traineeLabel(trainee);
   res.json({ message: `${traineeLabel(trainee)} deleted.` });

@@ -45,6 +45,7 @@ const traineeSchema = new Schema(
     user: { type: Schema.Types.ObjectId, ref: "User" },
     guardians: { type: [{ type: Schema.Types.ObjectId, ref: "User" }], default: [] }, // optional guardian logins
     photo: { type: Schema.Types.ObjectId, ref: "TraineePhoto" },
+    application: { type: Schema.Types.ObjectId, ref: "Application" }, // the online one she came from
   },
   { timestamps: true },
 );
@@ -88,6 +89,7 @@ export type TraineeRecord = {
   user?: { _id: Types.ObjectId; email?: string; isActive: boolean; lastLoginAt?: Date } | null;
   guardians: { _id: Types.ObjectId; firstName: string; lastName: string; email?: string; phone?: string }[];
   photo?: Types.ObjectId;
+  application?: Types.ObjectId;
 };
 
 export const traineePopulate = [
@@ -134,6 +136,7 @@ export function traineeView(t: TraineeRecord, viewer: "admin" | "self" | "other"
       phone: g.phone,
     })),
     photo: t.photo ? String(t.photo) : undefined,
+    applicationId: viewer === "admin" && t.application ? String(t.application) : undefined,
   };
 }
 

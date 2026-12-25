@@ -11,6 +11,8 @@ export const categoryNames: Record<string, string> = {
   "fee-invoice": "Fee invoice",
   "fee-receipt": "Fee receipt",
   "fee-reminder": "Fee reminder",
+  application: "Application",
+  "application-office": "New application → office",
   test: "Test email",
 };
 

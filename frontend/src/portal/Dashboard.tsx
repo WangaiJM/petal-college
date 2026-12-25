@@ -13,8 +13,8 @@ import { managesFees } from "./fees/feeOptions";
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 type Tile = { label: string; value: number; icon: Icon; colour: "lavender" | "green" | "blue" | "peach" };
 type QuickLink = { to: string; label: string; icon: Icon };
-// unreadMessages is null for staff, who can't open website messages.
-type Stats = { staff: number; trainees: number; guardians: number; programmes: number; cohorts: number; unreadMessages: number | null };
+// The last two are null for staff, who can't open them.
+type Stats = { staff: number; trainees: number; guardians: number; programmes: number; cohorts: number; unreadMessages: number | null; newApplications: number | null };
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -49,6 +49,9 @@ const Dashboard = () => {
     if (stats.unreadMessages !== null) {
       tiles.push({ label: "Unread messages", value: stats.unreadMessages, icon: MailIcon, colour: "lavender" });
     }
+    if (stats.newApplications !== null) {
+      tiles.push({ label: "New applications", value: stats.newApplications, icon: UserIcon, colour: "blue" });
+    }
   }
 
   const quickLinks: QuickLink[] = [{ to: "/portal/announcements", label: "Announcements", icon: MegaphoneIcon }];
@@ -66,6 +69,7 @@ const Dashboard = () => {
   if (user.role === "trainee") quickLinks.push({ to: "/portal/my-fees", label: "My fees", icon: WalletIcon });
   if (user.role === "guardian") quickLinks.push({ to: "/portal/my-fees", label: "Fees", icon: WalletIcon });
   if (managesFees(user)) quickLinks.push({ to: "/portal/fees", label: "Fee balances", icon: WalletIcon });
+  if (managesFees(user)) quickLinks.push({ to: "/portal/applications", label: "Applications", icon: UserIcon });
   if (showStats) quickLinks.push({ to: "/portal/evidence-to-check", label: "Evidence to check", icon: FolderIcon });
   if (showStats) quickLinks.push({ to: "/portal/announcements/manage", label: "Post an announcement", icon: PenIcon });
   if (user.role === "admin") {
