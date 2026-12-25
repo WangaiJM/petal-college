@@ -63,6 +63,19 @@ export function isPrincipal(user: UserDoc) {
   return user.role === "staff" && (user.position ?? "").trim().toLowerCase() === "principal";
 }
 
+// Admins, and staff whose position is Bursar: they manage fees.
+// Keep in step with managesFees() in the frontend's feeOptions.ts.
+export function isFinance(user: UserDoc) {
+  if (user.role === "admin") return true;
+  return user.role === "staff" && (user.position ?? "").trim().toLowerCase() === "bursar";
+}
+
+export function requireFinance(req: Request, _res: Response, next: NextFunction) {
+  if (!req.user) throw new ApiError(401, "Please log in.");
+  if (!isFinance(req.user)) throw new ApiError(403, "Only admins and the bursar can manage fees.");
+  next();
+}
+
 // The super admin is an admin with isSuperAdmin set (see user.model.ts).
 export function isSuperAdmin(user: UserDoc | undefined) {
   return Boolean(user && user.role === "admin" && user.isSuperAdmin);

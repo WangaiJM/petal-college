@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { api } from "../../api/client";
 import type { Trainee } from "../../api/types";
 import { useAuth } from "../../auth/authContext";
+import { managesFees } from "../fees/feeOptions";
 import { errorText } from "../../utils/errors";
 import ResultsCard from "../assessment/ResultsCard";
 import OfficialCard from "../cdacc/OfficialCard";
@@ -75,6 +76,7 @@ const TraineePage = () => {
           <button type="button" className="portal-button" onClick={() => { setEditing(true); setMessage(""); }}>Edit details</button>
         )}
       </div>
+      {managesFees(user) && <p><Link to={`/portal/fees/trainees/${trainee.id}`}>Her fees</Link></p>}
       {error && <p className="portal-error" role="alert">{error}</p>}
       {message && <p className="portal-success" role="status">{message}</p>}
 

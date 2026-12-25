@@ -8,6 +8,9 @@ export const categoryNames: Record<string, string> = {
   "account-welcome": "New account welcome",
   "contact-office": "Contact form → office",
   "contact-autoreply": "Contact form auto-reply",
+  "fee-invoice": "Fee invoice",
+  "fee-receipt": "Fee receipt",
+  "fee-reminder": "Fee reminder",
   test: "Test email",
 };
 

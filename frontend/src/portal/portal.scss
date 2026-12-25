@@ -2456,3 +2456,114 @@ a.portal-button {
     margin: 0.6rem 0 0 2rem;
   }
 }
+
+// ---------- Fees ----------
+// Boxes with a label beside them in the row above a table keep their own size.
+.portal-toolbar .fee-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+
+  input {
+    flex: none;
+    min-width: 0;
+  }
+
+  input[type="number"] {
+    width: 12rem;
+  }
+}
+
+.fee-items__row {
+  display: grid;
+  grid-template-columns: 1fr 14rem auto;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  input {
+    width: 100%;
+    min-width: 0;
+    font: inherit;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+  }
+}
+
+.fee-items .link-button,
+.fee-cell {
+  margin-left: 0;
+}
+
+.fee-items__total {
+  margin-left: 2rem;
+}
+
+.fee-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  padding: 0;
+  border: 0;
+
+  legend {
+    padding: 0;
+    margin-bottom: 0.6rem;
+  }
+}
+
+.fee-due {
+  color: #b3261e;
+}
+
+.fee-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  > li {
+    padding: 1.2rem 0;
+  }
+
+  > li + li {
+    border-top: 1px solid var(--border-color);
+  }
+}
+
+.fee-list__link {
+  margin-left: 1.5rem;
+}
+
+// Item on the left, amount on the right.
+.fee-lines {
+  list-style: none;
+  max-width: 40rem;
+  margin: 0.8rem 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 0.3rem 0;
+  }
+}
+
+.fee-details {
+  margin-top: 1rem;
+
+  summary {
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 600px) {
+  .fee-items__row {
+    grid-template-columns: 1fr 10rem;
+
+    .link-button {
+      justify-self: start;
+    }
+  }
+}

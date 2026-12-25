@@ -51,6 +51,13 @@ const Certificates = lazy(() => import("../portal/cdacc/Certificates"));
 const MyCdacc = lazy(() => import("../portal/cdacc/MyCdacc"));
 const Progression = lazy(() => import("../portal/progression/Progression"));
 const CohortProgression = lazy(() => import("../portal/progression/CohortProgression"));
+const FeeBalances = lazy(() => import("../portal/fees/FeeBalances"));
+const FeeStructures = lazy(() => import("../portal/fees/FeeStructures"));
+const BillTrainees = lazy(() => import("../portal/fees/BillTrainees"));
+const Payments = lazy(() => import("../portal/fees/Payments"));
+const FeeReminders = lazy(() => import("../portal/fees/FeeReminders"));
+const TraineeFees = lazy(() => import("../portal/fees/TraineeFees"));
+const MyFees = lazy(() => import("../portal/fees/MyFees"));
 const Messages = lazy(() => import("../portal/admin/Messages"));
 const EmailLog = lazy(() => import("../portal/admin/EmailLog"));
 const Users = lazy(() => import("../portal/admin/Users"));
@@ -111,6 +118,13 @@ const AppRoutes = () => {
           <Route path="my-cdacc" element={<ProtectedRoute roles={["trainee", "guardian"]}><MyCdacc /></ProtectedRoute>} />
           <Route path="progression" element={<ProtectedRoute roles={["admin"]}><Progression /></ProtectedRoute>} />
           <Route path="cohorts/:id/progression" element={<ProtectedRoute roles={["admin", "staff"]}><CohortProgression /></ProtectedRoute>} />
+          <Route path="fees" element={<ProtectedRoute fees><FeeBalances /></ProtectedRoute>} />
+          <Route path="fees/structures" element={<ProtectedRoute fees><FeeStructures /></ProtectedRoute>} />
+          <Route path="fees/billing" element={<ProtectedRoute fees><BillTrainees /></ProtectedRoute>} />
+          <Route path="fees/payments" element={<ProtectedRoute fees><Payments /></ProtectedRoute>} />
+          <Route path="fees/reminders" element={<ProtectedRoute fees><FeeReminders /></ProtectedRoute>} />
+          <Route path="fees/trainees/:id" element={<ProtectedRoute fees><TraineeFees /></ProtectedRoute>} />
+          <Route path="my-fees" element={<ProtectedRoute roles={["trainee", "guardian"]}><MyFees /></ProtectedRoute>} />
           <Route path="messages" element={<ProtectedRoute roles={["admin"]}><Messages /></ProtectedRoute>} />
           <Route path="users" element={<ProtectedRoute roles={["admin"]}><Users /></ProtectedRoute>} />
           <Route path="email-log" element={<ProtectedRoute superAdmin><EmailLog /></ProtectedRoute>} />

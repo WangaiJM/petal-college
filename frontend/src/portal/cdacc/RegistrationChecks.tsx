@@ -4,7 +4,7 @@ import { api } from "../../api/client";
 import { errorText } from "../../utils/errors";
 import { checkDetails } from "./cdaccOptions";
 
-type Checks = { details: string[]; competent: boolean; portfolio: boolean };
+type Checks = { details: string[]; competent: boolean; portfolio: boolean; fees: boolean };
 
 const RegistrationChecks = () => {
   const [checks, setChecks] = useState<Checks | null>(null);
@@ -63,6 +63,11 @@ const RegistrationChecks = () => {
           <label className="portal-field portal-field--inline">
             <input type="checkbox" checked={checks.portfolio} onChange={(e) => setChecks({ ...checks, portfolio: e.target.checked })} />
             All required evidence is accepted
+          </label>
+          <h3>Fees</h3>
+          <label className="portal-field portal-field--inline">
+            <input type="checkbox" checked={checks.fees} onChange={(e) => setChecks({ ...checks, fees: e.target.checked })} />
+            She owes no fees
           </label>
           <button className="portal-button" type="submit" disabled={saving}>{saving ? "Saving…" : "Save checks"}</button>
         </form>

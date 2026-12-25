@@ -14,6 +14,8 @@ import { emailPasswordLink } from "../auth/passwordLink.js";
 import { Certificate } from "../cdacc/certificate.model.js";
 import { Entry } from "../cdacc/entry.model.js";
 import { Cohort } from "../cohorts/cohort.model.js";
+import { Invoice } from "../fees/invoice.model.js";
+import { Payment } from "../fees/payment.model.js";
 import { Evidence } from "../portfolio/evidence.model.js";
 import { Verification } from "../portfolio/verification.model.js";
 import { ProgressionRun } from "../progression/progressionRun.model.js";
@@ -241,7 +243,7 @@ router.patch("/:id", requireRole("admin"), async (req, res) => {
 });
 
 // For records made by mistake: her login goes too. A trainee who leaves is marked withdrawn instead.
-// Later modules that record something against a trainee (fees) must stop this too.
+// Later modules that record something against a trainee must stop this too.
 router.delete("/:id", requireRole("admin"), async (req, res) => {
   const trainee = await findTrainee(req.params.id);
   if (await Attempt.exists({ trainee: trainee._id })) {
@@ -252,6 +254,9 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
   }
   if ((await Entry.exists({ trainee: trainee._id })) || (await Certificate.exists({ trainee: trainee._id }))) {
     throw new ApiError(400, "This trainee has a CDACC registration or certificate, so her record cannot be deleted. Set her status to Withdrawn instead.");
+  }
+  if ((await Invoice.exists({ trainee: trainee._id })) || (await Payment.exists({ trainee: trainee._id }))) {
+    throw new ApiError(400, "This trainee has fee invoices or payments, so her record cannot be deleted. Set her status to Withdrawn instead.");
   }
   await Verification.deleteMany({ trainee: trainee._id });
   await TraineePhoto.deleteMany({ trainee: trainee._id });

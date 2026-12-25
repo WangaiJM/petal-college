@@ -24,13 +24,15 @@ import {
   PenIcon,
   SearchIcon,
   UsersIcon,
+  WalletIcon,
 } from "./icons";
+import { managesFees } from "./fees/feeOptions";
 import Avatar from "./Avatar";
 import MaintenancePage from "./maintenance/MaintenancePage";
 import { useMaintenance } from "./maintenance/maintenanceOptions";
 
-// superAdmin: shown only to the super admin.
-type MenuLink = { to: string; label: string; roles: Role[]; superAdmin?: boolean };
+// superAdmin: shown only to the super admin. fees: to admins and the bursar.
+type MenuLink = { to: string; label: string; roles: Role[]; superAdmin?: boolean; fees?: boolean };
 type MenuSection = { title: string; icon: ComponentType<SVGProps<SVGSVGElement>>; links: MenuLink[] };
 
 const everyone: Role[] = ["admin", "staff", "trainee", "guardian"];
@@ -88,6 +90,19 @@ const menuSections: MenuSection[] = [
       { to: "/portal/cdacc/checks", label: "Registration Checks", roles: ["admin"] },
       { to: "/portal/my-cdacc", label: "My CDACC Results", roles: ["trainee"] },
       { to: "/portal/my-cdacc", label: "CDACC Results", roles: ["guardian"] },
+    ],
+  },
+  {
+    title: "Fees",
+    icon: WalletIcon,
+    links: [
+      { to: "/portal/fees", label: "Fee Balances", roles: [], fees: true },
+      { to: "/portal/fees/payments", label: "Payments", roles: [], fees: true },
+      { to: "/portal/fees/billing", label: "Bill a Term", roles: [], fees: true },
+      { to: "/portal/fees/reminders", label: "Fee Reminders", roles: [], fees: true },
+      { to: "/portal/fees/structures", label: "Fee Structures", roles: [], fees: true },
+      { to: "/portal/my-fees", label: "My Fees", roles: ["trainee"] },
+      { to: "/portal/my-fees", label: "Fees", roles: ["guardian"] },
     ],
   },
   {
@@ -203,7 +218,7 @@ const PortalLayout = () => {
     .map((section) => ({
       ...section,
       links: section.links.filter((link) =>
-        link.superAdmin ? Boolean(user.isSuperAdmin) : link.roles.includes(user.role),
+        link.superAdmin ? Boolean(user.isSuperAdmin) : link.fees ? managesFees(user) : link.roles.includes(user.role),
       ),
     }))
     .filter((section) => section.links.length > 0);

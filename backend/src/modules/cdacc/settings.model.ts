@@ -8,6 +8,7 @@ const registrationChecksSchema = new Schema(
     details: { type: [{ type: String, enum: DETAIL_KEYS }], default: ["dateOfBirth", "idNumber", "phone"] },
     competent: { type: Boolean, default: true },
     portfolio: { type: Boolean, default: true },
+    fees: { type: Boolean, default: true },
   },
   { timestamps: true },
 );
@@ -16,5 +17,5 @@ export const RegistrationChecks = model("RegistrationChecks", registrationChecks
 
 export async function loadChecks(): Promise<Checks> {
   const saved = (await RegistrationChecks.findOne()) ?? new RegistrationChecks();
-  return { details: [...saved.details] as Checks["details"], competent: saved.competent, portfolio: saved.portfolio };
+  return { details: [...saved.details] as Checks["details"], competent: saved.competent, portfolio: saved.portfolio, fees: saved.fees };
 }

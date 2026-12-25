@@ -38,6 +38,9 @@ const traineeSchema = new Schema(
     contactName: { type: String, trim: true },
     contactPhone: { type: String, trim: true },
     sponsor: { type: String, trim: true },
+    // The share of her fees a bursary or sponsor covers. Seen and set only on her fees page.
+    aidPercent: { type: Number, min: 0, max: 100 },
+    aidName: { type: String, trim: true },
 
     user: { type: Schema.Types.ObjectId, ref: "User" },
     guardians: { type: [{ type: Schema.Types.ObjectId, ref: "User" }], default: [] }, // optional guardian logins

@@ -41,7 +41,7 @@ const seriesSchema = z
   .refine((s) => !s.opens || s.opens <= s.closes, { message: "Registration can't close before it opens", path: ["closes"] })
   .refine((s) => !s.starts || !s.ends || s.starts <= s.ends, { message: "The assessment can't end before it starts", path: ["ends"] });
 
-const checksSchema = z.object({ details: z.array(z.enum(DETAIL_KEYS)), competent: z.boolean(), portfolio: z.boolean() });
+const checksSchema = z.object({ details: z.array(z.enum(DETAIL_KEYS)), competent: z.boolean(), portfolio: z.boolean(), fees: z.boolean().optional() });
 
 const addSchema = z.object({
   cohortId: z.string(),
