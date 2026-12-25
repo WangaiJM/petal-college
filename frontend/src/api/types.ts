@@ -129,6 +129,7 @@ export type Cohort = {
   coordinatorId?: string;
   coordinatorName?: string;
   isActive: boolean;
+  traineeCount: number; // active ones
 };
 
 export type Trainer = { id: string; name: string; position?: string };
@@ -142,4 +143,50 @@ export type MyUnit = {
   programmeName: string;
   currentModule: number;
   unit: Unit;
+};
+
+export type TraineeStatus = "active" | "deferred" | "completed" | "withdrawn";
+export type IdType = "national-id" | "birth-certificate" | "passport";
+export type Guardian = { id: string; firstName: string; lastName: string; email?: string; phone?: string };
+export type Trainee = {
+  id: string;
+  admissionNo: string;
+  firstName: string;
+  middleName?: string;
+  lastName: string;
+  dateOfBirth?: string; // dates are YYYY-MM-DD
+  idType?: IdType; // the ID is only sent to admins and the trainee herself
+  idNumber?: string;
+  kcseGrade?: string;
+  phone?: string;
+  email?: string;
+  cohortId?: string;
+  cohortName?: string;
+  programmeName?: string;
+  currentModule?: number;
+  yearOfStudy?: number;
+  admissionDate?: string;
+  cdaccRegNo?: string;
+  status: TraineeStatus;
+  statusNote?: string; // only sent to admins
+  contactName?: string;
+  contactPhone?: string;
+  sponsor?: string;
+  login?: { id: string; email?: string; isActive: boolean; lastLoginAt?: string }; // not sent to staff
+  guardians: Guardian[];
+  photo?: string; // its id: see traineePhotoUrl()
+};
+
+export type TraineeImportResult = {
+  dryRun: boolean;
+  rows: {
+    line: number;
+    admissionNo: string;
+    name: string;
+    cohort: string;
+    action: "create" | "skip" | "error";
+    messages: string[];
+    password?: string; // her temporary password, sent only this once
+  }[];
+  summary: { create: number; skip: number; error: number };
 };

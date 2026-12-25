@@ -19,6 +19,7 @@ npm run dev              # http://localhost:5100
 | `npm run typecheck` | Checks types in `src/` and `scripts/` |
 | `npm run build`, `npm start` | Builds into `dist/`, then runs the build |
 | `npm run sample-data` | Fills an empty portal with made-up programmes, units and cohorts, to try it out. Not for the live server |
+| `npm run demo-logins` | Adds a demo login for each role and a few trainees, and prints their password; `-- --remove` takes them away. Not for the live server |
 | `npm run superadmin -- <email> [first] [last]` | Makes an account the super admin; also `--remove <email>` and `--list` |
 | `npm run reset-password -- <email or admission no.>` | Emergency reset: prints a temporary password |
 
@@ -43,6 +44,8 @@ All are in `.env` and explained in `.env.example`. While `SMTP_HOST` is empty, e
 | Post to guardians and the website | ✓ | ✓ | Principal only | | |
 | See programmes and cohorts, own units | ✓ | ✓ | ✓ | | |
 | Change departments, programmes, units, cohorts and trainers | ✓ | ✓ | | | |
+| See trainee records | ✓ | ✓ | Without ID numbers | Own | Linked, without ID numbers |
+| Change trainee records, logins and guardians | ✓ | ✓ | | Own photo | |
 | Website messages, user accounts | ✓ | ✓ | | | |
 | Change admin accounts, email log, audit log, maintenance mode | ✓ | | | | |
 
@@ -59,6 +62,7 @@ All start with `/api`.
 | `/programmes` | Programmes and their modules; one programme comes with its units |
 | `/units` | Add, edit and delete units, and `/units/import` from a CSV file |
 | `/cohorts` | Cohorts, and the trainer of each unit; `/cohorts/my-units` is what the logged-in trainer teaches |
+| `/trainees` | Trainee records, logins, guardians, photos, and `/trainees/import` from a CSV file; `/trainees/mine` is a trainee's own record or a guardian's trainees |
 | `/contact` | Website contact form (no login) and the admin inbox |
 | `/email-log` | Emails sent, waiting, failed and bounced |
 | `/dashboard/stats` | Figures on the dashboard |
@@ -73,9 +77,11 @@ All start with `/api`.
 4. Set `res.locals.auditLabel` on changes, so the audit log names the item.
 
 ## Things to know
-- **What can't be deleted:** a department with programmes, a programme with cohorts, and a module that has units or a cohort in it. Deleting a programme deletes its units.
+- **What can't be deleted:** a department with programmes, a programme with cohorts, a cohort with trainees, and a module that has units or a cohort in it. Deleting a programme deletes its units.
 - **An account that is deleted or stops being staff** loses its units and cohorts (`removeFromTeaching`).
-- **The CSV import** has a preview (`dryRun`), and never changes units that are already there. Its columns are listed in `unitImport.ts`.
+- **A trainee's login follows her record.** Names, admission number, phone and email are changed on the record, not on the Users page. Completed and withdrawn switch the login off; active and deferred switch it on.
+- **Temporary passwords** made for trainees are random, different for each, sent in the answer once and never stored or logged. Admission numbers are easy to guess, so never give everyone the same one.
+- **The CSV imports** have a preview (`dryRun`), and never change what is already there. Their columns are listed in `unitImport.ts` and `traineeImport.ts`.
 - Imports end in `.js` even though the files are `.ts`; Node needs this.
 - Emails wait in a queue in the database and go out within `MAIL_MAX_PER_HOUR`.
 - Limits: 10 logins per 15 minutes and 5 contact messages per hour from one address.

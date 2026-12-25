@@ -7,6 +7,7 @@ import { isSuperAdmin, requireAuth, requireRole } from "../../middleware/auth.js
 import { ApiError } from "../../utils/ApiError.js";
 import { emailPasswordLink } from "../auth/passwordLink.js";
 import { removeFromTeaching } from "../cohorts/unitTrainer.model.js";
+import { Trainee, hasLeft, removeGuardian } from "../trainees/trainee.model.js";
 import { ROLES, User, publicUser, type UserDoc } from "./user.model.js";
 
 const router = Router();
@@ -76,6 +77,26 @@ function checkCanManage(actor: UserDoc, target: UserDoc) {
   }
 }
 
+// A trainee's login follows her record, so what is on the record is changed there.
+async function checkMatchesRecord(user: UserDoc, data: z.infer<typeof updateUserSchema>) {
+  const trainee = await Trainee.findOne({ user: user._id } as Record<string, unknown>);
+  if (!trainee) return;
+  const same = (sent: string | undefined, now: string | null | undefined) => sent === undefined || sent.toLowerCase() === (now ?? "").toLowerCase();
+  if (
+    (data.role && data.role !== "trainee") ||
+    !same(data.firstName, user.firstName) ||
+    !same(data.lastName, user.lastName) ||
+    !same(data.email, user.email) ||
+    !same(data.admissionNo, user.admissionNo) ||
+    !same(data.phone, user.phone)
+  ) {
+    throw new ApiError(400, "This login belongs to a trainee's record. Change her details there, on the Trainees page.");
+  }
+  if (data.isActive && hasLeft(trainee.status)) {
+    throw new ApiError(400, "This trainee has left. Set her status back to Active on her record to switch the login on.");
+  }
+}
+
 function fullName(user: UserDoc) {
   return `${user.firstName} ${user.lastName}`;
 }
@@ -116,6 +137,9 @@ router.post("/", async (req, res) => {
   if (data.role === "admin" && !isSuperAdmin(req.user)) {
     throw new ApiError(403, "You can't create admin accounts.");
   }
+  if (data.admissionNo && (await Trainee.exists({ admissionNo: data.admissionNo.toUpperCase() }))) {
+    throw new ApiError(400, "This admission number has a trainee record. Create the login from the record, on the Trainees page.");
+  }
 
   const user = await User.create({
     firstName: data.firstName,
@@ -143,6 +167,7 @@ router.patch("/:id", async (req, res) => {
   if (data.role === "admin" && user.role !== "admin" && !isSuperAdmin(req.user)) {
     throw new ApiError(403, "You can't make someone an admin.");
   }
+  await checkMatchesRecord(user, data);
   res.locals.auditLabel = fullName(user);
 
   // Stop an admin from locking themselves out by accident.
@@ -185,6 +210,7 @@ router.patch("/:id", async (req, res) => {
   await user.save();
   // Someone who is no longer staff can't keep units or cohorts.
   if (user.role !== "staff" && user.role !== "admin") await removeFromTeaching(user._id);
+  if (user.role !== "guardian") await removeGuardian(user._id);
   res.json({ user: publicUser(user) });
 });
 
@@ -221,6 +247,8 @@ router.delete("/:id", async (req, res) => {
 
   await user.deleteOne();
   await removeFromTeaching(user._id);
+  await removeGuardian(user._id);
+  await Trainee.updateOne({ user: user._id } as Record<string, unknown>, { $unset: { user: 1 } }); // her record stays
 
   // Announcements they posted stay. Later modules must remove their own links to the account here.
 

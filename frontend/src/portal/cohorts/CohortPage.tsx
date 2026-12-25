@@ -101,6 +101,10 @@ const CohortPage = () => {
       </div>
       <p>
         <Link to={`/portal/programmes/${cohort.programmeId}`}>{cohort.programmeName}</Link>
+        {" · "}
+        <Link to={`/portal/trainees?cohortId=${cohort.id}`}>
+          {cohort.traineeCount} active {cohort.traineeCount === 1 ? "trainee" : "trainees"}
+        </Link>
       </p>
       <p className="portal-muted">
         {intakeName(cohort.intakeMonth, cohort.intakeYear)} intake · Now in {moduleName(cohort.modules, cohort.currentModule)} ·

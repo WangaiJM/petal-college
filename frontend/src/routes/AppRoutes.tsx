@@ -26,6 +26,10 @@ const ImportUnits = lazy(() => import("../portal/programmes/ImportUnits"));
 const Cohorts = lazy(() => import("../portal/cohorts/Cohorts"));
 const CohortPage = lazy(() => import("../portal/cohorts/CohortPage"));
 const MyUnits = lazy(() => import("../portal/cohorts/MyUnits"));
+const Trainees = lazy(() => import("../portal/trainees/Trainees"));
+const TraineePage = lazy(() => import("../portal/trainees/TraineePage"));
+const ImportTrainees = lazy(() => import("../portal/trainees/ImportTrainees"));
+const MyDetails = lazy(() => import("../portal/trainees/MyDetails"));
 const Messages = lazy(() => import("../portal/admin/Messages"));
 const EmailLog = lazy(() => import("../portal/admin/EmailLog"));
 const Users = lazy(() => import("../portal/admin/Users"));
@@ -61,6 +65,10 @@ const AppRoutes = () => {
           <Route path="cohorts" element={<ProtectedRoute roles={["admin", "staff"]}><Cohorts /></ProtectedRoute>} />
           <Route path="cohorts/:id" element={<ProtectedRoute roles={["admin", "staff"]}><CohortPage /></ProtectedRoute>} />
           <Route path="my-units" element={<ProtectedRoute roles={["admin", "staff"]}><MyUnits /></ProtectedRoute>} />
+          <Route path="trainees" element={<ProtectedRoute roles={["admin", "staff"]}><Trainees /></ProtectedRoute>} />
+          <Route path="trainees/import" element={<ProtectedRoute roles={["admin"]}><ImportTrainees /></ProtectedRoute>} />
+          <Route path="trainees/:id" element={<ProtectedRoute roles={["admin", "staff"]}><TraineePage /></ProtectedRoute>} />
+          <Route path="my-details" element={<ProtectedRoute roles={["trainee", "guardian"]}><MyDetails /></ProtectedRoute>} />
           <Route path="messages" element={<ProtectedRoute roles={["admin"]}><Messages /></ProtectedRoute>} />
           <Route path="users" element={<ProtectedRoute roles={["admin"]}><Users /></ProtectedRoute>} />
           <Route path="email-log" element={<ProtectedRoute superAdmin><EmailLog /></ProtectedRoute>} />
