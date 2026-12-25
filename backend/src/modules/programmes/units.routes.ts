@@ -4,6 +4,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
+import { Attempt } from "../assessment/attempt.model.js";
 import { UnitTrainer } from "../cohorts/unitTrainer.model.js";
 import { Programme } from "./programme.model.js";
 import { UNIT_KINDS, Unit } from "./unit.model.js";
@@ -77,9 +78,10 @@ router.patch("/:id", async (req, res) => {
   res.json({ message: `${unit.name} saved.` });
 });
 
-// Later modules that record something against a unit (marks, evidence) must stop this.
+// Later modules that record something against a unit (evidence) must stop this too.
 router.delete("/:id", async (req, res) => {
   const unit = await findUnit(req.params.id);
+  if (await Attempt.exists({ unit: unit._id })) throw new ApiError(400, `${unit.name} has marks, so it cannot be deleted.`);
   await UnitTrainer.deleteMany({ unit: unit._id });
   await unit.deleteOne();
   res.locals.auditLabel = unit.name;

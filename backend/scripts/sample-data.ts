@@ -2,8 +2,8 @@
 //
 //   npm run sample-data
 //
-// The courses are those on the public website. The levels, units, codes and hours are made up:
-// replace them with the college's real ones. Refuses to run on the live server, or when there are
+// The courses are those on the public website. The levels, units, codes, hours and
+// assessments are made up: replace them with the college's real ones. Refuses to run on the live server, or when there are
 // programmes or departments already.
 import mongoose from "mongoose";
 import { connectDatabase } from "../src/config/db.js";
@@ -22,6 +22,15 @@ const samples: Sample[] = [
   { department: "Computing", name: "Computer Packages", code: "CP", months: 3, modules: [""], core: ["Word processing", "Spreadsheets", "Presentations and internet"] },
   { department: "Hospitality and Tourism", name: "Certificate in Tourism and Hospitality Management", code: "TH5", level: 5, months: 12, modules: ["", ""], core: ["Serve food and beverages", "Run a front office", "Prepare tour packages", "Guide tours"] },
   { department: "Hospitality and Tourism", name: "Diploma in Tourism and Hospitality Management", code: "TH6", level: 6, months: 24, modules: ["", "", ""], core: ["Manage food and beverage service", "Manage front office operations", "Manage tour operations", "Plan events", "Manage housekeeping", "Supervise staff"] },
+];
+// How the sample units are assessed. Also made up: CDACC's real split is not confirmed.
+const basicItems = [
+  { name: "Written test", type: "theory", outOf: 40, weight: 60 },
+  { name: "Oral", type: "oral", outOf: 20, weight: 40 },
+];
+const coreItems = [
+  { name: "Theory", type: "theory", outOf: 40, weight: 30 },
+  { name: "Practical", type: "practical", outOf: 100, weight: 70 },
 ];
 const basicUnits = ["Communication skills", "Numeracy skills", "Digital literacy"];
 
@@ -50,7 +59,7 @@ for (const sample of samples) {
   });
   const basic = sample.level ? basicUnits : [];
   await Unit.insertMany([
-    ...basic.map((name, i) => ({ programme: programme._id, code: `SAMPLE/${sample.code}/B${i + 1}`, name, kind: "basic", moduleNumber: 1, hours: 40 })),
+    ...basic.map((name, i) => ({ programme: programme._id, code: `SAMPLE/${sample.code}/B${i + 1}`, name, kind: "basic", moduleNumber: 1, hours: 40, items: basicItems })),
     // The core units are spread evenly over the modules.
     ...sample.core.map((name, i) => ({
       programme: programme._id,
@@ -59,6 +68,7 @@ for (const sample of samples) {
       kind: "core",
       moduleNumber: Math.floor((i * sample.modules.length) / sample.core.length) + 1,
       hours: 120,
+      items: coreItems,
     })),
   ]);
   await Cohort.create({ programme: programme._id, intakeMonth: 1, intakeYear: new Date().getFullYear() + 1, currentModule: 1, yearOfStudy: 1 });

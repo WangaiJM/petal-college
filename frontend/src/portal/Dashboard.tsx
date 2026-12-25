@@ -53,12 +53,15 @@ const Dashboard = () => {
   const quickLinks: QuickLink[] = [{ to: "/portal/announcements", label: "Announcements", icon: MegaphoneIcon }];
   if (user.role === "trainee") quickLinks.unshift({ to: "/portal/my-details", label: "My details", icon: UserIcon });
   if (user.role === "guardian") quickLinks.unshift({ to: "/portal/my-details", label: "My trainees", icon: UserIcon });
+  if (user.role === "trainee") quickLinks.unshift({ to: "/portal/my-results", label: "My results", icon: PenIcon });
+  if (user.role === "guardian") quickLinks.unshift({ to: "/portal/my-results", label: "Results", icon: PenIcon });
   if (showStats) quickLinks.unshift({ to: "/portal/trainees", label: "Trainees", icon: CapIcon });
   if (user.role === "staff") quickLinks.unshift({ to: "/portal/my-units", label: "My units", icon: BookIcon });
   if (user.role === "admin") quickLinks.unshift({ to: "/portal/cohorts", label: "Cohorts", icon: BookIcon });
   if (showStats) quickLinks.push({ to: "/portal/announcements/manage", label: "Post an announcement", icon: PenIcon });
   if (user.role === "admin") {
     quickLinks.push(
+      { to: "/portal/results-to-release", label: "Results to release", icon: PenIcon },
       { to: "/portal/messages", label: "Website messages", icon: MailIcon },
       { to: "/portal/users", label: "Manage users", icon: UsersIcon },
     );

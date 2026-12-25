@@ -1,7 +1,7 @@
 import { Schema, model } from "mongoose";
 import { Cohort } from "./cohort.model.js";
 
-// Who trains a unit in a cohort. From Phase 4, only this trainer (and admins) may enter its marks.
+// Who trains a unit in a cohort. Only this trainer (and admins) may enter its marks.
 const unitTrainerSchema = new Schema(
   {
     cohort: { type: Schema.Types.ObjectId, ref: "Cohort", required: true },

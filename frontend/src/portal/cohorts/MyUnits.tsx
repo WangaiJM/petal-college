@@ -37,6 +37,7 @@ const MyUnits = () => {
                 <th>Module</th>
                 <th>Type</th>
                 <th>Hours</th>
+                <th>Marks</th>
               </tr>
             </thead>
             <tbody>
@@ -58,6 +59,7 @@ const MyUnits = () => {
                   </td>
                   <td>{kindName(row.unit.kind)}</td>
                   <td>{row.unit.hours}</td>
+                  <td><Link to={`/portal/cohorts/${row.cohortId}/units/${row.unit.id}/marks`}>Enter marks</Link></td>
                 </tr>
               ))}
             </tbody>

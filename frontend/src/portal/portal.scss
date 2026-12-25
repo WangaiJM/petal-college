@@ -2142,3 +2142,109 @@ img.avatar-photo {
     }
   }
 }
+
+// ---------- Assessment ----------
+
+// One assessment item or grade being edited: its boxes in a row, stacked on phones.
+.item-row {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 1fr 1fr 7rem;
+  gap: 0 1.5rem;
+  align-items: center;
+
+  input,
+  select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.item-row--band {
+  grid-template-columns: 2fr 1fr 7rem;
+}
+
+a.portal-button {
+  text-decoration: none;
+}
+
+.mark-sheet td {
+  vertical-align: top;
+}
+
+.mark-sheet input {
+  font: inherit;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.mark-sheet__mark {
+  width: 7rem;
+}
+
+.mark-sheet__comment {
+  width: 18rem;
+}
+
+.mark-sheet__before {
+  display: block;
+  color: #666;
+}
+
+.mark-sheet__buttons {
+  flex-wrap: wrap;
+  margin: 1.5rem 0;
+}
+
+// The trainee's name stays in view while the units scroll sideways.
+.competency-grid,
+.mark-sheet {
+  th:first-child,
+  td:first-child {
+    position: sticky;
+    left: 0;
+    min-width: 13rem;
+    background: var(--surface-color);
+  }
+
+  th:first-child {
+    background: var(--surface-muted);
+  }
+}
+
+.competency-grid td {
+  white-space: nowrap;
+}
+
+.results-list__title {
+  margin: 1.5rem 0 0.5rem;
+}
+
+.results-list {
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 0.5rem 2rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--line-color);
+  }
+}
+
+.results-list__attempt + .results-list__attempt {
+  margin-top: 1rem;
+}
+
+@media (max-width: 600px) {
+  .item-row,
+  .item-row--band {
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--line-color);
+  }
+
+  .results-list li {
+    grid-template-columns: 1fr;
+  }
+}

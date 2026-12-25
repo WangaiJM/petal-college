@@ -30,6 +30,12 @@ const Trainees = lazy(() => import("../portal/trainees/Trainees"));
 const TraineePage = lazy(() => import("../portal/trainees/TraineePage"));
 const ImportTrainees = lazy(() => import("../portal/trainees/ImportTrainees"));
 const MyDetails = lazy(() => import("../portal/trainees/MyDetails"));
+const AssessmentRulesPage = lazy(() => import("../portal/assessment/AssessmentRulesPage"));
+const UnitAssessment = lazy(() => import("../portal/assessment/UnitAssessment"));
+const MarkSheet = lazy(() => import("../portal/assessment/MarkSheet"));
+const CompetencyGrid = lazy(() => import("../portal/assessment/CompetencyGrid"));
+const ResultsToRelease = lazy(() => import("../portal/assessment/ResultsToRelease"));
+const MyResults = lazy(() => import("../portal/assessment/MyResults"));
 const Messages = lazy(() => import("../portal/admin/Messages"));
 const EmailLog = lazy(() => import("../portal/admin/EmailLog"));
 const Users = lazy(() => import("../portal/admin/Users"));
@@ -69,6 +75,12 @@ const AppRoutes = () => {
           <Route path="trainees/import" element={<ProtectedRoute roles={["admin"]}><ImportTrainees /></ProtectedRoute>} />
           <Route path="trainees/:id" element={<ProtectedRoute roles={["admin", "staff"]}><TraineePage /></ProtectedRoute>} />
           <Route path="my-details" element={<ProtectedRoute roles={["trainee", "guardian"]}><MyDetails /></ProtectedRoute>} />
+          <Route path="assessment-rules" element={<ProtectedRoute roles={["admin"]}><AssessmentRulesPage /></ProtectedRoute>} />
+          <Route path="results-to-release" element={<ProtectedRoute roles={["admin"]}><ResultsToRelease /></ProtectedRoute>} />
+          <Route path="units/:unitId/assessment" element={<ProtectedRoute roles={["admin", "staff"]}><UnitAssessment /></ProtectedRoute>} />
+          <Route path="cohorts/:id/units/:unitId/marks" element={<ProtectedRoute roles={["admin", "staff"]}><MarkSheet /></ProtectedRoute>} />
+          <Route path="cohorts/:id/results" element={<ProtectedRoute roles={["admin", "staff"]}><CompetencyGrid /></ProtectedRoute>} />
+          <Route path="my-results" element={<ProtectedRoute roles={["trainee", "guardian"]}><MyResults /></ProtectedRoute>} />
           <Route path="messages" element={<ProtectedRoute roles={["admin"]}><Messages /></ProtectedRoute>} />
           <Route path="users" element={<ProtectedRoute roles={["admin"]}><Users /></ProtectedRoute>} />
           <Route path="email-log" element={<ProtectedRoute superAdmin><EmailLog /></ProtectedRoute>} />
