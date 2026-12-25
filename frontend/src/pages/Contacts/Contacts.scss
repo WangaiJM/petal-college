@@ -1,0 +1,86 @@
+.contact {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 1.5rem;
+
+  font-size: 1rem; // base font size improved
+
+  &__form,
+  &__info {
+    background: var(--accent-color);
+    padding: 2rem;
+    border-radius: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    color: #fff;
+  }
+
+  h2 {
+    margin-bottom: 1rem;
+    color: #fff;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  &__form p {
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: #fff;
+    color: var(--accent-color);
+    font-weight: bold;
+    padding: 0.9rem 1.5rem;
+    border-radius: 0.5rem;
+    font-size: 1.1rem;
+    text-decoration: none;
+    transition: background 0.3s;
+
+    &:hover {
+      background: #f4f4f4;
+    }
+  }
+
+  &__info-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1rem 0;
+    font-size: 1.1rem;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    svg {
+      color: #fff;
+      font-size: 1.25rem;
+    }
+  }
+
+  @media (min-width: 650px) {
+    flex-direction: row;
+    align-items: flex-start;
+
+    &__form,
+    &__info {
+      flex: 1;
+    }
+  }
+}
