@@ -56,4 +56,9 @@
 }
 .banner-donate {
   background-image: url("../../assets/images/donation.jpg");
+
+  // Phones download a smaller copy.
+  @media (max-width: 47.5rem) {
+    background-image: url("../../assets/images/donation-phone.jpg");
+  }
 }
