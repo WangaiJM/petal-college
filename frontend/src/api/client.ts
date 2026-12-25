@@ -20,20 +20,21 @@ export class ApiRequestError extends Error {
 type ApiOptions = {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: unknown;
+  headers?: Record<string, string>;
 };
 
 export async function api<T = unknown>(path: string, options: ApiOptions = {}): Promise<T> {
   return send<T>(path, {
     method: options.method ?? "GET",
-    headers: options.body ? { "Content-Type": "application/json" } : undefined,
+    headers: { ...options.headers, ...(options.body ? { "Content-Type": "application/json" } : {}) },
     body: options.body ? JSON.stringify(options.body) : undefined,
   });
 }
 
 // Sends a file as the request body (e.g. a picture for an announcement), with its own type.
 // Usage: await uploadFile<{ media: Media }>(`/media?name=${encodeURIComponent(file.name)}`, file);
-export async function uploadFile<T = unknown>(path: string, file: Blob): Promise<T> {
-  return send<T>(path, { method: "POST", headers: { "Content-Type": file.type }, body: file });
+export async function uploadFile<T = unknown>(path: string, file: Blob, headers?: Record<string, string>): Promise<T> {
+  return send<T>(path, { method: "POST", headers: { ...headers, "Content-Type": file.type }, body: file });
 }
 
 async function send<T>(path: string, init: RequestInit): Promise<T> {

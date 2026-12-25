@@ -29,8 +29,8 @@ const Payments = () => {
   const sum = (list: FeePaymentRow[]) => list.reduce((total, p) => total + p.amount, 0);
 
   const download = () => {
-    const header = ["Date", "Receipt", "Admission no", "Name", "Amount", "Method", "Reference", "Paid by", "Recorded by", "Cancelled because"];
-    const lines = payments.map((p) => [p.date, p.receiptNo, p.admissionNo, p.name, p.amount, methodName(p.method), p.reference, p.payer, p.recordedByName, p.cancelReason]);
+    const header = ["Date", "Receipt", "Admission no", "Name", "Amount", "Method", "Reference", "Paid by", "Recorded by", "For", "Cancelled because"];
+    const lines = payments.map((p) => [p.date, p.receiptNo, p.admissionNo, p.name, p.amount, methodName(p.method), p.reference, p.payer, p.recordedByName, p.applicationId ? "Application fee" : "Fees", p.cancelReason]);
     downloadFile(`payments-${data?.from}-to-${data?.to}.csv`, [header, ...lines].map((line) => line.map(csvValue).join(",")).join("\r\n"), "text/csv");
   };
 
@@ -67,7 +67,7 @@ const Payments = () => {
                   {payments.map((p) => (
                     <tr key={p.id}>
                       <td>{formatDate(p.date)}</td>
-                      <td><Link to={`/portal/fees/trainees/${p.traineeId}`}>{p.name}</Link><br /><small className="portal-muted">{p.admissionNo}</small></td>
+                      <td><Link to={p.applicationId ? `/portal/applications/${p.applicationId}` : `/portal/fees/trainees/${p.traineeId}`}>{p.name}</Link><br /><small className="portal-muted">{p.admissionNo}{p.applicationId && " · application fee"}</small></td>
                       <td>{p.cancelledAt ? <><s>{amountText(p.amount)}</s> <span className="portal-status portal-status--failed">Cancelled</span></> : amountText(p.amount)}</td>
                       <td>{methodName(p.method)}<br /><small className="portal-muted">{p.reference}</small></td>
                       <td><a href={receiptUrl(p.id)} target="_blank" rel="noreferrer">{p.receiptNo}</a></td>

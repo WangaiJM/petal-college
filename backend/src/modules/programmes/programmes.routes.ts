@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { FeeStructure } from "../fees/feeStructure.model.js";
+import { Application } from "../applications/application.model.js";
 import { Cohort } from "../cohorts/cohort.model.js";
 import { Department } from "./department.model.js";
 import { MAX_MODULES, PROGRAMME_TYPES, Programme } from "./programme.model.js";
@@ -147,6 +148,9 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
   const programme = await findProgramme(req.params.id);
   if (await Cohort.exists({ programme: programme._id })) {
     throw new ApiError(400, "This programme has cohorts, so it cannot be deleted. Mark it as not offered instead.");
+  }
+  if (await Application.exists({ programme: programme._id })) {
+    throw new ApiError(400, "People have applied for this programme, so it cannot be deleted. Mark it as not offered instead.");
   }
   await Unit.deleteMany({ programme: programme._id });
   await FeeStructure.deleteMany({ programme: programme._id });

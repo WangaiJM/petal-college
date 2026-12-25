@@ -65,18 +65,21 @@ const Admissions = () => {
             <MdHowToReg /> How to Apply
           </h3>
           <ol>
-            <li>Visit college or download the application form</li>
+            <li>Fill in the form online, or visit the college</li>
             <li>
-              Submit completed form with:
+              Add copies of your documents:
               <ul>
                 <li>Copy of KCPE/KCSE certificate</li>
-                <li>Two passport-size photos</li>
+                <li>Passport-size photo</li>
                 <li>Copy of birth certificate or ID</li>
               </ul>
             </li>
             <li>Pay KES 500 non-refundable application fee</li>
             <li>Receive admission letter after verification</li>
           </ol>
+          <a href="/apply" className="admissions__apply">
+            Apply online
+          </a>
         </section>
 
         <section className="admissions__section">

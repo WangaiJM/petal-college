@@ -3,7 +3,7 @@
 // While it is on:
 // - the super admin uses the portal as normal;
 // - everyone else's portal requests get 503 { maintenance: true }, and they can't log in;
-// - the public website's news still loads; the contact form says to try later.
+// - the public website's news still loads; the contact and application forms say to try later.
 import type { NextFunction, Request, Response } from "express";
 import { Schema, model } from "mongoose";
 import { optionalUser } from "../../middleware/auth.js";
@@ -74,9 +74,9 @@ export async function maintenanceGate(req: Request, res: Response, next: NextFun
   const user = await optionalUser(req);
   if (user?.isSuperAdmin) return next();
 
-  // The website's contact form is the one public form that is closed: say so in its own words.
-  const error = path.startsWith("/api/contact")
-    ? "Messages can't be sent while the college system is being updated. Please try again later, or call the college office."
+  // The website's own forms are closed too: say so in their own words.
+  const error = /^\/api\/(contact|applications)/.test(path) && !user
+    ? "This can't be used while the college system is being updated. Please try again later, or call the college office."
     : closedMessage(state);
   res.status(503).json({ error, maintenance: true });
 }

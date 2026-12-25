@@ -10,6 +10,9 @@ import Programs from "../pages/Programs/Programs";
 import Donate from "../pages/Donate/Donate";
 import ProtectedRoute from "../portal/ProtectedRoute";
 
+const Apply = lazy(() => import("../pages/Apply/Apply"));
+const MyApplication = lazy(() => import("../pages/Apply/MyApplication"));
+
 // The portal is loaded only when it is opened, so website visitors don't download it.
 const Login = lazy(() => import("../portal/Login"));
 const ForgotPassword = lazy(() => import("../portal/ForgotPassword"));
@@ -58,6 +61,9 @@ const Payments = lazy(() => import("../portal/fees/Payments"));
 const FeeReminders = lazy(() => import("../portal/fees/FeeReminders"));
 const TraineeFees = lazy(() => import("../portal/fees/TraineeFees"));
 const MyFees = lazy(() => import("../portal/fees/MyFees"));
+const Applications = lazy(() => import("../portal/applications/Applications"));
+const ApplicationPage = lazy(() => import("../portal/applications/ApplicationPage"));
+const ApplicationSettings = lazy(() => import("../portal/applications/ApplicationSettings"));
 const Messages = lazy(() => import("../portal/admin/Messages"));
 const EmailLog = lazy(() => import("../portal/admin/EmailLog"));
 const Users = lazy(() => import("../portal/admin/Users"));
@@ -74,6 +80,8 @@ const AppRoutes = () => {
         <Route path="/programs" element={<Programs />} />
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/donate" element={<Donate />} />
+        <Route path="/apply" element={<Apply />} />
+        <Route path="/application" element={<MyApplication />} />
         <Route path="/contacts" element={<Contacts />} />
 
         <Route path="/login" element={<Login />} />
@@ -125,6 +133,9 @@ const AppRoutes = () => {
           <Route path="fees/reminders" element={<ProtectedRoute fees><FeeReminders /></ProtectedRoute>} />
           <Route path="fees/trainees/:id" element={<ProtectedRoute fees><TraineeFees /></ProtectedRoute>} />
           <Route path="my-fees" element={<ProtectedRoute roles={["trainee", "guardian"]}><MyFees /></ProtectedRoute>} />
+          <Route path="applications" element={<ProtectedRoute fees><Applications /></ProtectedRoute>} />
+          <Route path="applications/settings" element={<ProtectedRoute roles={["admin"]}><ApplicationSettings /></ProtectedRoute>} />
+          <Route path="applications/:id" element={<ProtectedRoute fees><ApplicationPage /></ProtectedRoute>} />
           <Route path="messages" element={<ProtectedRoute roles={["admin"]}><Messages /></ProtectedRoute>} />
           <Route path="users" element={<ProtectedRoute roles={["admin"]}><Users /></ProtectedRoute>} />
           <Route path="email-log" element={<ProtectedRoute superAdmin><EmailLog /></ProtectedRoute>} />

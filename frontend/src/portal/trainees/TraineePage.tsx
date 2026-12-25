@@ -77,6 +77,7 @@ const TraineePage = () => {
         )}
       </div>
       {managesFees(user) && <p><Link to={`/portal/fees/trainees/${trainee.id}`}>Her fees</Link></p>}
+      {trainee.applicationId && <p><Link to={`/portal/applications/${trainee.applicationId}`}>Her application</Link></p>}
       {error && <p className="portal-error" role="alert">{error}</p>}
       {message && <p className="portal-success" role="status">{message}</p>}
 

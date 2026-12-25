@@ -46,6 +46,8 @@ const menuSections: MenuSection[] = [
     links: [
       { to: "/portal/trainees", label: "All Trainees", roles: ["admin", "staff"] },
       { to: "/portal/trainees/import", label: "Import Trainees", roles: ["admin"] },
+      { to: "/portal/applications", label: "Applications", roles: [], fees: true },
+      { to: "/portal/applications/settings", label: "Application Settings", roles: ["admin"] },
     ],
   },
   {

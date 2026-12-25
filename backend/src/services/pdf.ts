@@ -95,6 +95,14 @@ export function drawTable(doc: Doc, title: string, columns: PdfColumn[], rows: P
   doc.y += 14;
 }
 
+// A paragraph of a letter.
+export function drawText(doc: Doc, text: string) {
+  doc.font("Helvetica").fontSize(10.5).fillColor("black");
+  if (doc.y + doc.heightOfString(pdfText(text), { width: PDF_WIDTH, lineGap: 2 }) > BOTTOM) newPage(doc);
+  doc.font("Helvetica").fontSize(10.5).fillColor("black").text(pdfText(text), MARGIN, doc.y, { width: PDF_WIDTH, lineGap: 2 });
+  doc.y += 10;
+}
+
 // A note, and the line to sign on.
 export function drawEnd(doc: Doc, note: string) {
   if (doc.y + 80 > BOTTOM) newPage(doc);

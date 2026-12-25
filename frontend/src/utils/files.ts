@@ -36,8 +36,11 @@ export async function shrinkPhoto(file: File, { maxWidth = MAX_WIDTH, quality = 
 }
 
 // One value in a CSV file: quoted when it holds a comma, a quote or a line break.
+// A text that Excel would run as a formula gets a ' in front, because anyone can type into the
+// application form. Numbers and phone numbers like +254 7... are left alone.
 export const csvValue = (value: string | number | null | undefined) => {
-  const text = value === null || value === undefined ? "" : String(value);
+  let text = value === null || value === undefined ? "" : String(value);
+  if (/^[=@\t\r+-]/.test(text) && !/^[+-][\d\s,.()-]*$/.test(text)) text = `'${text}`;
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 

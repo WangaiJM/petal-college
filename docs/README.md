@@ -14,13 +14,12 @@ The website of Petal Ladies VTC, a ladies-only college in Naivasha, Kenya, offer
 | [backend/README.md](../backend/README.md) | The API and database only |
 
 ## What is here today
-- **Public website:** Home (with news), About Us, Admissions, Programs, Gallery, Donate, and Contacts with a message form.
-- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, trainee records with photos, departments, programmes with their modules and units, cohorts with a trainer for each unit, unit assessment with progress reports, portfolios of evidence with internal verification, CDACC registration lists with official results and certificates, progression to the next module, completion and transcripts, fees with invoices, receipts, balances and reminders, email log, audit log and maintenance mode.
+- **Public website:** Home (with news), About Us, Admissions, Programs, Gallery, Donate, Contacts with a message form, and an online application form with a private page for each applicant.
+- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, applications with admission letters, trainee records with photos, departments, programmes with their modules and units, cohorts with a trainer for each unit, unit assessment with progress reports, portfolios of evidence with internal verification, CDACC registration lists with official results and certificates, progression to the next module, completion and transcripts, fees with invoices, receipts, balances and reminders, email log, audit log and maintenance mode.
 
 ## What is coming
 In order:
-1. Online applications
-2. Attendance, timetable, industrial attachment and website editing
+1. Attendance, timetable, industrial attachment and website editing
 
 ## Words used in the system
 | Word | Meaning |
@@ -28,6 +27,7 @@ In order:
 | Programme | A course, e.g. Diploma in ICT. Either TVET CDACC, with a level, or one of the college's short courses |
 | Module | A stage of a programme, taught in order |
 | Unit | A unit of competency: what a trainee learns and is assessed on. Basic, common or core |
+| Application | A request to join, sent from the website. To look at, waiting for her, admitted or declined. Admitting makes her a trainee |
 | Cohort | The trainees who joined one programme in one intake (January, May or September), e.g. `ICT6 Jan 2027` |
 | Trainee | A student of the college. Active, deferred (away for a while), completed or withdrawn. Only active and deferred trainees can log in |
 | Assessment | One test, practical, oral or project in a unit, with a mark and a weight. A unit's weights add up to 100% |

@@ -46,6 +46,8 @@ Upload the contents of `dist/` to the website's folder on the hosting. The serve
 
 ## Things to know
 - **Copy protection** (`src/protect.ts` and the `public-page` rules in `src/index.scss`) discourages copying on public pages in the built site. It leaves the portal and its login pages alone.
+- **An applicant's page** is `/application#` followed by her private key. Browsers never send the part after `#`; `pages/Apply/applicationOptions.ts` puts it in a header. Don't move it into the address itself.
+- **CSV downloads go through `csvValue()`**, which stops Excel from running a text as a formula. Anyone can type into the application form.
 - **Two sets of colours.** Public pages use `assets/css/theme.scss`; the portal sets its own green and navy at the top of `portal.scss`.
 - **The portal loads only when opened**, so website visitors don't download it.
 - **Evidence photos are always saved again** in the browser at 1400 px (`portfolioOptions.ts`): about 200–300 KB each, and without the location a phone may store in them.

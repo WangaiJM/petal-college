@@ -5,6 +5,7 @@ import { methodNames, type PaymentRecord } from "./payment.model.js";
 import type { Statement } from "./statement.js";
 
 type Who = Statement["trainee"];
+type Applicant = { name: string; number: string; programme: string };
 const traineeRows = (t: Who): [string, string][] => [
   ["Trainee", t.name],
   ["Admission no.", t.admissionNo],
@@ -12,17 +13,25 @@ const traineeRows = (t: Who): [string, string][] => [
   ["Cohort", t.cohortName ?? "Not placed yet"],
 ];
 
-export function receiptPdf(t: Who, payment: PaymentRecord, balance: number) {
+const applicantRows = (a: Applicant): [string, string][] => [
+  ["Applicant", a.name],
+  ["Application no.", a.number],
+  ["Programme", a.programme],
+  ["For", "Application fee"],
+];
+
+// balance: only for a trainee; the application fee is no part of anyone's balance.
+export function receiptPdf(who: Who | Applicant, payment: PaymentRecord, balance?: number) {
   const cancelled = Boolean(payment.cancelledAt);
   const rows: [string, string][] = [
     ["Receipt no.", payment.receiptNo],
     ["Date paid", pdfDate(payment.date)],
-    ...traineeRows(t),
+    ...("number" in who ? applicantRows(who) : traineeRows(who)),
     ["Amount", kes(payment.amount)],
     ["Method", [methodNames[payment.method], payment.reference].filter(Boolean).join(" ")],
   ];
   if (payment.payer) rows.push(["Paid by", payment.payer]);
-  if (!cancelled) rows.push([`On ${pdfDate(new Date())}`, balanceText(balance)]);
+  if (!cancelled && balance !== undefined) rows.push([`On ${pdfDate(new Date())}`, balanceText(balance)]);
   return makePdf(`Receipt ${payment.receiptNo}`, [
     {
       footer: `Receipt ${payment.receiptNo}`,

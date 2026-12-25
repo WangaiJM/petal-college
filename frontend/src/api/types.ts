@@ -178,6 +178,7 @@ export type Trainee = {
   login?: { id: string; email?: string; isActive: boolean; lastLoginAt?: string }; // not sent to staff
   guardians: Guardian[];
   photo?: string; // its id: see traineePhotoUrl()
+  applicationId?: string; // only sent to admins: the online application she came from
 };
 
 export type TraineeImportResult = {
@@ -515,7 +516,8 @@ export type FeePayment = {
   cancelledByName?: string;
   cancelReason?: string;
 };
-export type FeePaymentRow = FeePayment & { traineeId: string; name: string; admissionNo: string };
+// An application fee has applicationId instead of traineeId, and the application's number.
+export type FeePaymentRow = FeePayment & { traineeId?: string; applicationId?: string; name: string; admissionNo: string };
 export type FeeStatement = {
   trainee: FeeTrainee;
   invoices: FeeInvoice[];
@@ -527,4 +529,70 @@ export type ReminderPreview = {
   rows: (FeeTrainee & { balance: number; emails: number })[];
   last?: { at: string; trainees: number; emails: number; minBalance: number };
   canSendAt?: string; // left out when they can be sent now
+};
+
+// ---------- Applications ----------
+export type ApplicationStatus = "new" | "asked" | "admitted" | "declined";
+export type DocumentKind = "id" | "results" | "photo" | "other";
+export type ApplicationDocument = { id: string; kind: DocumentKind; name: string; mimeType: string; size: number };
+export type ApplicationFormData = {
+  open: boolean;
+  feeAmount: number; // 0 means there is none
+  programmes: { id: string; name: string }[];
+  intakes: { month: number; year: number; name: string }[];
+};
+// What an applicant sees on her own page.
+export type MyApplicationData = {
+  number: string;
+  name: string;
+  programme: string;
+  intake: string;
+  sentAt: string;
+  status: ApplicationStatus;
+  canUpload: boolean;
+  message?: string;
+  documents: ApplicationDocument[];
+  feeAmount: number;
+  howToPay: string;
+  fee?: { receiptNo: string; amount: number; date: string };
+  admissionNo?: string;
+  reportOn?: string;
+  hasEmail: boolean;
+};
+export type ApplicationRow = {
+  id: string;
+  number: string;
+  name: string;
+  phone: string;
+  programmeId: string;
+  programme: string;
+  intake: string;
+  status: ApplicationStatus;
+  feePaid: boolean;
+  sentAt: string;
+};
+export type ApplicationDetail = ApplicationRow & {
+  feeAmount: number;
+  hasEmail: boolean;
+  fee?: FeePayment & { methodName: string };
+  // Only sent to admins
+  details?: {
+    dateOfBirth: string;
+    idType: IdType;
+    idNumber: string;
+    email?: string;
+    kcseGrade?: string;
+    otherQualification?: string;
+    contactName: string;
+    contactPhone: string;
+    sponsor?: string;
+    comment?: string;
+  };
+  message?: string;
+  decidedAt?: string;
+  documents?: ApplicationDocument[];
+  similar?: { applications: { id: string; label: string }[]; trainees: { id: string; label: string }[] };
+  trainee?: { id: string; admissionNo: string };
+  cohorts?: { id: string; name: string; isHers: boolean }[];
+  suggestedNumber?: string;
 };
