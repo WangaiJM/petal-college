@@ -9,10 +9,11 @@ const ButtonTop = () => {
 
   useEffect(() => {
     const toggleVisibility = () => {
-      window.scrollY > 100 ? setIsVisible(true) : setIsVisible(false);
+      setIsVisible(window.scrollY > 100);
     };
 
     window.addEventListener("scroll", toggleVisibility);
+    return () => window.removeEventListener("scroll", toggleVisibility);
   }, []);
 
   const toTop = () => {

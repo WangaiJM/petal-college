@@ -2,7 +2,7 @@
 // Note: these only discourage casual users; anything sent to a browser
 // can still be viewed by a determined person (e.g. disabling JavaScript).
 
-const isEditable = (el) =>
+const isEditable = (el: EventTarget | null) =>
   el instanceof Element &&
   !!el.closest("input, textarea, [contenteditable='true']");
 

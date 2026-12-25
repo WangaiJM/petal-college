@@ -15,7 +15,7 @@ const Contacts = () => {
           width="100%"
           height="450"
           style={{ border: 0 }}
-          allowFullScreen=""
+          allowFullScreen
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
           title="Petal Ladies VTC Map"
@@ -30,7 +30,7 @@ const Contacts = () => {
                 <input type="text" placeholder="Your Name" required />
                 <input type="email" placeholder="Your Email" required />
                 <textarea
-                  rows="5"
+                  rows={5}
                   placeholder="Your Message"
                   required
                 ></textarea>

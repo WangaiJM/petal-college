@@ -2,7 +2,19 @@ import "./ProgramCard.scss";
 
 import Logo from "./../../assets/images/logo.jpg";
 
-const ProgramCard = ({ title, image, description, fees }) => {
+type Fee = {
+  module: string; // e.g. "Year I", "Lunch"
+  amount: string; // already formatted, e.g. "15,000"
+};
+
+type Props = {
+  title: string;
+  image?: string;
+  description: string;
+  fees: Fee[];
+};
+
+const ProgramCard = ({ title, image, description, fees }: Props) => {
   return (
     <div className="courseCard">
       <div className="courseCard__inner">

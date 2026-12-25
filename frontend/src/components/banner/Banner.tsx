@@ -1,6 +1,12 @@
 import "./Banner.scss";
 
-const Banner = ({ bannerTitle, title, message }) => {
+type Props = {
+  bannerTitle: string; // picks the background picture, e.g. "home" → .banner-home
+  title?: string;
+  message?: string;
+};
+
+const Banner = ({ bannerTitle, title, message }: Props) => {
   return (
     <div className={`banner banner-${bannerTitle}`}>
       <h2 className="banner__title">{title}</h2>
