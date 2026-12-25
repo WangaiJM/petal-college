@@ -28,7 +28,8 @@ import { Department } from "../src/modules/programmes/department.model.js";
 import { Programme } from "../src/modules/programmes/programme.model.js";
 import { Unit } from "../src/modules/programmes/unit.model.js";
 
-type Sample = { department: string; name: string; code: string; level?: number; months: number; modules: string[]; core: string[] };
+// fillOnly: used by --fill if the college has that course, but not made in an empty portal.
+type Sample = { fillOnly?: boolean; department: string; name: string; code: string; level?: number; months: number; modules: string[]; core: string[] };
 
 const samples: Sample[] = [
   { department: "Beauty and Fashion", name: "Certificate in Hairdressing and Beauty Therapy", code: "HB5", level: 5, months: 12, modules: ["Hairdressing", "Beauty therapy"], core: ["Style natural hair", "Treat hair and scalp", "Provide facial treatment", "Provide manicure and pedicure"] },
@@ -36,6 +37,8 @@ const samples: Sample[] = [
   { department: "Computing", name: "Certificate in Information Communication Technology", code: "ICT5", level: 5, months: 12, modules: ["", ""], core: ["Perform computer repair", "Set up a computer network", "Design a website", "Manage a database"] },
   { department: "Computing", name: "Computer Packages", code: "CP", months: 3, modules: [""], core: ["Word processing", "Spreadsheets", "Presentations and internet"] },
   { department: "Hospitality and Tourism", name: "Certificate in Tourism and Hospitality Management", code: "TH5", level: 5, months: 12, modules: ["", ""], core: ["Serve food and beverages", "Run a front office", "Prepare tour packages", "Guide tours"] },
+  { fillOnly: true, department: "Beauty and Fashion", name: "Diploma in Hairdressing and Beauty Therapy", code: "HB6", level: 6, months: 24, modules: ["", ""], core: ["Style hair creatively", "Colour and perm hair", "Provide body treatment", "Manage a salon"] },
+  { fillOnly: true, department: "Computing", name: "Diploma in Information Communication Technology", code: "ICT6", level: 6, months: 24, modules: ["", ""], core: ["Manage a computer network", "Develop software", "Administer a database", "Manage ICT projects"] },
   { department: "Hospitality and Tourism", name: "Diploma in Tourism and Hospitality Management", code: "TH6", level: 6, months: 24, modules: ["", "", ""], core: ["Manage food and beverage service", "Manage front office operations", "Manage tour operations", "Plan events", "Manage housekeeping", "Supervise staff"] },
 ];
 // How the sample units are assessed. Also made up: CDACC's real split is not confirmed.
@@ -100,7 +103,7 @@ if (!fill && ((await Programme.exists({})) || (await Department.exists({})))) {
 const chosen: Sample[] = [];
 for (const sample of samples) {
   const programme = fill && (await Programme.findOne({ code: sample.code }));
-  if (!fill || (programme && !(await Unit.exists({ programme: programme._id })) && !(await Cohort.exists({ programme: programme._id })))) chosen.push(sample);
+  if ((!fill && !sample.fillOnly) || (programme && !(await Unit.exists({ programme: programme._id })) && !(await Cohort.exists({ programme: programme._id })))) chosen.push(sample);
 }
 if (chosen.length === 0) await stop("Every course has units or a cohort already, so nothing was added.");
 

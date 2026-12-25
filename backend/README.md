@@ -20,6 +20,7 @@ npm run dev              # http://localhost:5100
 | `npm run build`, `npm start` | Builds into `dist/`, then runs the build |
 | `npm run sample-data` | Fills an empty portal with made-up programmes, units, fees, cohorts, rooms, timetables and host organisations, to try it out. If the real courses are in already, `-- --fill` adds samples to those without units or cohorts, and `-- --remove` takes them away. Not for the live server |
 | `npm run demo-logins` | Adds a demo login for each role and a few trainees, and prints their password; `-- --remove` takes them away. Not for the live server |
+| `npm run demo-records` | After those two: fills every section with made-up records of the demo people. Removing the demo logins removes these too. Not for the live server |
 | `npm run superadmin -- <email> [first] [last]` | Makes an account the super admin; also `--remove <email>` and `--list` |
 | `npm run reset-password -- <email or admission no.>` | Emergency reset: prints a temporary password |
 
