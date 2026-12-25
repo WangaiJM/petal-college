@@ -57,9 +57,10 @@ const resetPasswordSchema = z.object({
   password: z.string().min(8, "Temporary password must be at least 8 characters"),
 });
 
-async function findUserOr404(id: string) {
+// The super admin's account is hidden from everyone else: to them it doesn't exist.
+async function findUserOr404(id: string, actor: UserDoc) {
   const user = await User.findById(id).catch(() => null);
-  if (!user) throw new ApiError(404, "User not found.");
+  if (!user || (user.isSuperAdmin && !isSuperAdmin(actor))) throw new ApiError(404, "User not found.");
   return user;
 }
 
@@ -70,7 +71,7 @@ function checkCanManage(actor: UserDoc, target: UserDoc) {
   if (target.id === actor.id) return;
   if (target.isSuperAdmin) throw new ApiError(403, "The super admin's account can only be changed by the super admin.");
   if (target.role === "admin" && !isSuperAdmin(actor)) {
-    throw new ApiError(403, "Only the super admin can change admin accounts.");
+    throw new ApiError(403, "You can't change another admin's account.");
   }
 }
 
@@ -81,6 +82,7 @@ function fullName(user: UserDoc) {
 // GET /api/users?role=staff&search=jane
 router.get("/", async (req, res) => {
   const filter: Record<string, unknown> = {};
+  if (!isSuperAdmin(req.user)) filter.isSuperAdmin = { $ne: true };
 
   const role = req.query.role;
   if (typeof role === "string" && ROLES.includes(role as (typeof ROLES)[number])) {
@@ -104,14 +106,14 @@ router.get("/", async (req, res) => {
 });
 
 router.get("/:id", async (req, res) => {
-  const user = await findUserOr404(req.params.id);
+  const user = await findUserOr404(req.params.id, req.user!);
   res.json({ user: publicUser(user) });
 });
 
 router.post("/", async (req, res) => {
   const data = createUserSchema.parse(req.body);
   if (data.role === "admin" && !isSuperAdmin(req.user)) {
-    throw new ApiError(403, "Only the super admin can create admin accounts.");
+    throw new ApiError(403, "You can't create admin accounts.");
   }
 
   const user = await User.create({
@@ -134,11 +136,11 @@ router.post("/", async (req, res) => {
 
 router.patch("/:id", async (req, res) => {
   const data = updateUserSchema.parse(req.body);
-  const user = await findUserOr404(req.params.id);
+  const user = await findUserOr404(req.params.id, req.user!);
 
   checkCanManage(req.user!, user);
   if (data.role === "admin" && user.role !== "admin" && !isSuperAdmin(req.user)) {
-    throw new ApiError(403, "Only the super admin can make someone an admin.");
+    throw new ApiError(403, "You can't make someone an admin.");
   }
   res.locals.auditLabel = fullName(user);
 
@@ -185,7 +187,7 @@ router.patch("/:id", async (req, res) => {
 
 router.post("/:id/reset-password", async (req, res) => {
   const { password } = resetPasswordSchema.parse(req.body);
-  const user = await findUserOr404(req.params.id);
+  const user = await findUserOr404(req.params.id, req.user!);
   checkCanManage(req.user!, user);
   res.locals.auditLabel = fullName(user);
 
@@ -199,7 +201,7 @@ router.post("/:id/reset-password", async (req, res) => {
 // POST /api/users/:id/password-link — email them a link to choose a password: a welcome email
 // if they have never logged in, otherwise a reset link.
 router.post("/:id/password-link", async (req, res) => {
-  const user = await findUserOr404(req.params.id);
+  const user = await findUserOr404(req.params.id, req.user!);
   checkCanManage(req.user!, user);
   if (!user.email) throw new ApiError(400, "This account has no email address. Set a temporary password with Reset password instead.");
   if (!user.isActive) throw new ApiError(400, "This account is switched off. Switch it on first.");
@@ -209,7 +211,7 @@ router.post("/:id/password-link", async (req, res) => {
 });
 
 router.delete("/:id", async (req, res) => {
-  const user = await findUserOr404(req.params.id);
+  const user = await findUserOr404(req.params.id, req.user!);
   if (user.id === req.user!.id) throw new ApiError(400, "You cannot delete your own account.");
   checkCanManage(req.user!, user);
   res.locals.auditLabel = fullName(user);

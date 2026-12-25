@@ -41,7 +41,9 @@ All are in `.env` and explained in `.env.example`. While `SMTP_HOST` is empty, e
 | Post to staff and trainees | ✓ | ✓ | ✓ | | |
 | Post to guardians and the website | ✓ | ✓ | Principal only | | |
 | Website messages, user accounts | ✓ | ✓ | | | |
-| Admin accounts, email log, audit log, maintenance mode | ✓ | | | | |
+| Change admin accounts, email log, audit log, maintenance mode | ✓ | | | | |
+
+The super admin's account is hidden from other admins: it isn't in the Users list, and its address answers "not found".
 
 ## Routes
 All start with `/api`.
