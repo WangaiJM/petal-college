@@ -24,3 +24,10 @@ node_modules
 
 dist.zip
 dist/
+
+# Private: working notes and secrets
+docs/private/
+CLAUDE.md
+.env
+.env.*
+!.env.example
