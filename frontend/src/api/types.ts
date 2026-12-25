@@ -88,3 +88,58 @@ export type EmailLogSummary = {
   bounceCheck: BounceCheckInfo;
 };
 
+export type Department = { id: string; name: string; programmeCount: number };
+
+export type ProgrammeType = "cdacc" | "short";
+export type Programme = {
+  id: string;
+  name: string;
+  code: string;
+  departmentId: string;
+  departmentName: string;
+  type: ProgrammeType;
+  level?: number; // only for CDACC programmes
+  durationMonths?: number;
+  modules: string[]; // names in order; a blank one is just "Module 1"
+  isActive: boolean;
+};
+// In the list of programmes
+export type ProgrammeRow = Programme & { unitCount: number; cohortCount: number };
+
+export type UnitKind = "basic" | "common" | "core";
+export type Unit = { id: string; code: string; name: string; kind: UnitKind; moduleNumber: number; hours?: number };
+
+export type UnitImportResult = {
+  dryRun: boolean;
+  rows: { line: number; programmeCode: string; code: string; name: string; action: "create" | "skip" | "error"; messages: string[] }[];
+  summary: { create: number; skip: number; error: number };
+};
+
+export type Cohort = {
+  id: string;
+  name: string; // e.g. "ICT6 Jan 2027 A"
+  programmeId: string;
+  programmeName: string;
+  modules: string[]; // the programme's
+  intakeMonth: number;
+  intakeYear: number;
+  group: string; // "" when the intake has only one
+  currentModule: number;
+  yearOfStudy: number;
+  coordinatorId?: string;
+  coordinatorName?: string;
+  isActive: boolean;
+};
+
+export type Trainer = { id: string; name: string; position?: string };
+export type CohortUnit = Unit & { trainerId?: string; trainerName?: string };
+
+// One unit the logged-in trainer teaches.
+export type MyUnit = {
+  id: string;
+  cohortId: string;
+  cohortName: string;
+  programmeName: string;
+  currentModule: number;
+  unit: Unit;
+};

@@ -1,0 +1,68 @@
+// Fills an empty portal with sample departments, programmes, units and cohorts, to try it out.
+//
+//   npm run sample-data
+//
+// The courses are those on the public website. The levels, units, codes and hours are made up:
+// replace them with the college's real ones. Refuses to run on the live server, or when there are
+// programmes or departments already.
+import mongoose from "mongoose";
+import { connectDatabase } from "../src/config/db.js";
+import { isProduction } from "../src/config/env.js";
+import { Cohort } from "../src/modules/cohorts/cohort.model.js";
+import { Department } from "../src/modules/programmes/department.model.js";
+import { Programme } from "../src/modules/programmes/programme.model.js";
+import { Unit } from "../src/modules/programmes/unit.model.js";
+
+type Sample = { department: string; name: string; code: string; level?: number; months: number; modules: string[]; core: string[] };
+
+const samples: Sample[] = [
+  { department: "Beauty and Fashion", name: "Certificate in Hairdressing and Beauty Therapy", code: "HB5", level: 5, months: 12, modules: ["Hairdressing", "Beauty therapy"], core: ["Style natural hair", "Treat hair and scalp", "Provide facial treatment", "Provide manicure and pedicure"] },
+  { department: "Beauty and Fashion", name: "Certificate in Fashion Design", code: "FD5", level: 5, months: 12, modules: ["Garment making", "Design"], core: ["Draft patterns", "Construct garments", "Illustrate fashion designs", "Select textiles"] },
+  { department: "Computing", name: "Certificate in Information Communication Technology", code: "ICT5", level: 5, months: 12, modules: ["", ""], core: ["Perform computer repair", "Set up a computer network", "Design a website", "Manage a database"] },
+  { department: "Computing", name: "Computer Packages", code: "CP", months: 3, modules: [""], core: ["Word processing", "Spreadsheets", "Presentations and internet"] },
+  { department: "Hospitality and Tourism", name: "Certificate in Tourism and Hospitality Management", code: "TH5", level: 5, months: 12, modules: ["", ""], core: ["Serve food and beverages", "Run a front office", "Prepare tour packages", "Guide tours"] },
+  { department: "Hospitality and Tourism", name: "Diploma in Tourism and Hospitality Management", code: "TH6", level: 6, months: 24, modules: ["", "", ""], core: ["Manage food and beverage service", "Manage front office operations", "Manage tour operations", "Plan events", "Manage housekeeping", "Supervise staff"] },
+];
+const basicUnits = ["Communication skills", "Numeracy skills", "Digital literacy"];
+
+if (isProduction) {
+  console.error("This is the live server: sample data is only for trying the portal out.");
+  process.exit(1);
+}
+await connectDatabase();
+
+if ((await Programme.exists({})) || (await Department.exists({}))) {
+  console.error("There are departments or programmes already, so nothing was added.");
+  await mongoose.disconnect();
+  process.exit(1);
+}
+
+for (const sample of samples) {
+  const department = (await Department.findOne({ name: sample.department })) ?? (await Department.create({ name: sample.department }));
+  const programme = await Programme.create({
+    name: sample.name,
+    code: sample.code,
+    department: department._id,
+    type: sample.level ? "cdacc" : "short",
+    level: sample.level,
+    durationMonths: sample.months,
+    modules: sample.modules,
+  });
+  const basic = sample.level ? basicUnits : [];
+  await Unit.insertMany([
+    ...basic.map((name, i) => ({ programme: programme._id, code: `SAMPLE/${sample.code}/B${i + 1}`, name, kind: "basic", moduleNumber: 1, hours: 40 })),
+    // The core units are spread evenly over the modules.
+    ...sample.core.map((name, i) => ({
+      programme: programme._id,
+      code: `SAMPLE/${sample.code}/C${i + 1}`,
+      name,
+      kind: "core",
+      moduleNumber: Math.floor((i * sample.modules.length) / sample.core.length) + 1,
+      hours: 120,
+    })),
+  ]);
+  await Cohort.create({ programme: programme._id, intakeMonth: 1, intakeYear: new Date().getFullYear() + 1, currentModule: 1, yearOfStudy: 1 });
+}
+
+console.log(`Added ${samples.length} sample programmes with their units and a January cohort each.`);
+await mongoose.disconnect();

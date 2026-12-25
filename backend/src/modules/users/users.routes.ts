@@ -6,6 +6,7 @@ import { z } from "zod";
 import { isSuperAdmin, requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { emailPasswordLink } from "../auth/passwordLink.js";
+import { removeFromTeaching } from "../cohorts/unitTrainer.model.js";
 import { ROLES, User, publicUser, type UserDoc } from "./user.model.js";
 
 const router = Router();
@@ -182,6 +183,8 @@ router.patch("/:id", async (req, res) => {
   }
 
   await user.save();
+  // Someone who is no longer staff can't keep units or cohorts.
+  if (user.role !== "staff" && user.role !== "admin") await removeFromTeaching(user._id);
   res.json({ user: publicUser(user) });
 });
 
@@ -217,6 +220,7 @@ router.delete("/:id", async (req, res) => {
   res.locals.auditLabel = fullName(user);
 
   await user.deleteOne();
+  await removeFromTeaching(user._id);
 
   // Announcements they posted stay. Later modules must remove their own links to the account here.
 

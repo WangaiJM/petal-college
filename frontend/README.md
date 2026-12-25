@@ -24,7 +24,7 @@ Upload the contents of `dist/` to the website's folder on the hosting. The serve
 | `src/portal/` | The portal: one folder per area, its frame and menu (`PortalLayout.tsx`) and styles (`portal.scss`) |
 | `src/auth/` | Who is logged in |
 | `src/api/` | `api()` for calling the backend, and the shapes of its data |
-| `src/utils/` | Small helpers: dates, files, text formatting, the college's contact details |
+| `src/utils/` | Small helpers: error messages, dates, files, text formatting, the college's contact details |
 | `src/routes/AppRoutes.tsx` | Which address shows which page |
 | `src/assets/` | Pictures and shared styles |
 | `public/` | Files served as they are, including the logo |
