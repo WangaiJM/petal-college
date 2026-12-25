@@ -1,5 +1,5 @@
+# Only used if the site is ever built on Netlify, with "frontend" as its base folder.
 [build]
-base = "frontend"
 command = "npm run build"
 publish = "dist"
 
