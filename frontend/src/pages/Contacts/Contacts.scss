@@ -23,14 +23,66 @@
   }
 
   &__form p {
-    font-size: 1.1rem;
+    font-size: 1.4rem;
     line-height: 1.6;
   }
 
-  &__actions {
+  &__fields {
     display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.4rem;
+    margin-top: 1.5rem;
+
+    label {
+      width: 100%;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+
+    input,
+    textarea {
+      display: block;
+      width: 100%;
+      margin-top: 0.4rem;
+      padding: 0.9rem 1.2rem;
+      border: 2px solid transparent;
+      border-radius: 0.5rem;
+      background: #fff;
+      color: #111;
+      font-size: 1.6rem; // smaller text makes iPhones zoom in on the field
+      font-weight: normal;
+
+      &:focus {
+        border-color: #16243f;
+      }
+    }
+
+    textarea {
+      resize: vertical;
+    }
+  }
+
+  &__error {
+    width: 100%;
+    padding: 1.2rem;
+    border-radius: 0.5rem;
+    background: #fdecea;
+    color: #8a1c12;
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+    }
+  }
+
+  // Two classes, to win over ".contact__form p".
+  &__form &__error p,
+  &__sent p {
+    font-size: 1.4rem;
+  }
+
+  &__sent button {
     margin-top: 1.5rem;
   }
 
@@ -43,12 +95,22 @@
     font-weight: bold;
     padding: 0.9rem 1.5rem;
     border-radius: 0.5rem;
-    font-size: 1.1rem;
+    font-size: 1.4rem;
     text-decoration: none;
     transition: background 0.3s;
 
     &:hover {
       background: #f4f4f4;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #16243f;
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.7;
     }
   }
 
@@ -57,7 +119,7 @@
     align-items: center;
     gap: 1rem;
     margin: 1rem 0;
-    font-size: 1.1rem;
+    font-size: 1.4rem;
 
     a {
       color: inherit;

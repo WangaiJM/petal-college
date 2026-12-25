@@ -1,0 +1,142 @@
+// Portal home page: figures for admins and staff, quick links, and the latest announcements.
+// The figures come from GET /api/dashboard/stats. Each later phase adds its own.
+import { useEffect, useState, type ComponentType, type SVGProps } from "react";
+import { Link } from "react-router";
+import { api } from "../api/client";
+import type { Announcement } from "../api/types";
+import { useAuth } from "../auth/authContext";
+import { formatDate } from "../utils/date";
+import Avatar from "./Avatar";
+import { AlertIcon, CapIcon, KeyIcon, MailIcon, MegaphoneIcon, PenIcon, StaffIcon, UserIcon, UsersIcon } from "./icons";
+
+type Icon = ComponentType<SVGProps<SVGSVGElement>>;
+type Tile = { label: string; value: number; icon: Icon; colour: "lavender" | "green" | "blue" | "peach" };
+type QuickLink = { to: string; label: string; icon: Icon };
+// unreadMessages is null for staff, who can't open website messages.
+type Stats = { staff: number; trainees: number; guardians: number; unreadMessages: number | null };
+
+const Dashboard = () => {
+  const { user } = useAuth();
+  const showStats = user?.role === "admin" || user?.role === "staff";
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [statsFailed, setStatsFailed] = useState(false);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [noticesFailed, setNoticesFailed] = useState(false);
+
+  useEffect(() => {
+    if (!showStats) return;
+    api<Stats>("/dashboard/stats").then(setStats).catch(() => setStatsFailed(true));
+  }, [showStats]);
+
+  useEffect(() => {
+    api<{ announcements: Announcement[] }>("/announcements")
+      .then((data) => setAnnouncements(data.announcements.slice(0, 5)))
+      .catch(() => setNoticesFailed(true));
+  }, []);
+
+  if (!user) return null;
+
+  const tiles: Tile[] = [];
+  if (stats) {
+    tiles.push(
+      { label: "Trainees", value: stats.trainees, icon: CapIcon, colour: "green" },
+      { label: "Staff", value: stats.staff, icon: StaffIcon, colour: "lavender" },
+      { label: "Guardians", value: stats.guardians, icon: UserIcon, colour: "blue" },
+    );
+    if (stats.unreadMessages !== null) {
+      tiles.push({ label: "Unread messages", value: stats.unreadMessages, icon: MailIcon, colour: "peach" });
+    }
+  }
+
+  const quickLinks: QuickLink[] = [{ to: "/portal/announcements", label: "Announcements", icon: MegaphoneIcon }];
+  if (showStats) quickLinks.push({ to: "/portal/announcements/manage", label: "Post an announcement", icon: PenIcon });
+  if (user.role === "admin") {
+    quickLinks.push(
+      { to: "/portal/messages", label: "Website messages", icon: MailIcon },
+      { to: "/portal/users", label: "Manage users", icon: UsersIcon },
+    );
+  }
+  quickLinks.push({ to: "/portal/change-password", label: "Change password", icon: KeyIcon });
+
+  return (
+    <div className="dash">
+      <div className="dash__main">
+        <div className="dash__title">
+          <Avatar name={`${user.firstName} ${user.lastName}`} className="dash__avatar" />
+          <div>
+            <h2>Dashboard</h2>
+            <p className="portal-muted">
+              Welcome, {user.firstName} ·{" "}
+              {new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+            </p>
+          </div>
+        </div>
+
+        {statsFailed && <p className="portal-error" role="alert">Could not load the dashboard figures. Try reloading the page.</p>}
+
+        {tiles.length > 0 && (
+          <div className="dash-tiles">
+            {tiles.map(({ label, value, icon: TileIcon, colour }) => (
+              <div key={label} className={`dash-tile dash-tile--${colour}`}>
+                <span className="dash-tile__badge">
+                  <TileIcon />
+                </span>
+                <span className="dash-tile__label">{label}</span>
+                <strong className="dash-tile__value">{value}</strong>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <section className="dash-card">
+          <div className="dash-card__head">
+            <h3>Quick links</h3>
+          </div>
+          <div className="quick-links">
+            {quickLinks.map(({ to, label, icon: LinkIcon }) => (
+              <Link key={to} to={to} className="quick-link">
+                <LinkIcon />
+                {label}
+              </Link>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <aside className="dash__side">
+        <section className="dash-side-card">
+          <div className="dash-card__head">
+            <h3>Notice board</h3>
+            <Link to="/portal/announcements">See all</Link>
+          </div>
+          {announcements.length === 0 ? (
+            <p className="portal-muted">
+              {noticesFailed ? "Could not load the announcements." : "There are no announcements right now."}
+            </p>
+          ) : (
+            <ul className="notices">
+              {announcements.map((item) => (
+                <li key={item.id}>
+                  <Link to="/portal/announcements" className="notice">
+                    <span className={`notice__thumb${item.pinned ? " is-pinned" : ""}`} aria-hidden="true">
+                      {item.pinned ? <AlertIcon /> : <MegaphoneIcon />}
+                    </span>
+                    <span className="notice__text">
+                      <strong>{item.title}</strong>
+                      <small>
+                        {item.authorName ? `By ${item.authorName} · ` : ""}
+                        {formatDate(item.publishAt)}
+                      </small>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </aside>
+    </div>
+  );
+};
+
+export default Dashboard;

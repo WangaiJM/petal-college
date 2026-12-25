@@ -2,8 +2,8 @@
 // Note: these only discourage casual users; anything sent to a browser
 // can still be viewed by a determined person (e.g. disabling JavaScript).
 
-// The portal (/login and /portal) is left alone: staff need to copy, print and save there.
-export const isPublicPage = (path: string) => !/^\/(login|portal)(\/|$)/.test(path);
+// The portal and its login pages are left alone: staff need to copy, print and save there.
+export const isPublicPage = (path: string) => !/^\/(login|forgot-password|reset-password|portal)(\/|$)/.test(path);
 
 const isEditable = (el: EventTarget | null) =>
   el instanceof Element &&

@@ -1,0 +1,53 @@
+// Builds the Express app: security, parsing, logging, then the routes.
+import express from "express";
+import cookieParser from "cookie-parser";
+import cors from "cors";
+import helmet from "helmet";
+import morgan from "morgan";
+import { env, isProduction } from "./config/env.js";
+import { errorHandler, notFound } from "./middleware/error.js";
+import announcementRoutes from "./modules/announcements/announcements.routes.js";
+import { auditTrail } from "./modules/audit/audit.js";
+import auditRoutes from "./modules/audit/audit.routes.js";
+import authRoutes from "./modules/auth/auth.routes.js";
+import contactRoutes from "./modules/contact/contact.routes.js";
+import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
+import emailRoutes from "./modules/email/email.routes.js";
+import { maintenanceGate } from "./modules/maintenance/maintenance.js";
+import maintenanceRoutes from "./modules/maintenance/maintenance.routes.js";
+import userRoutes from "./modules/users/users.routes.js";
+
+const app = express();
+
+// Needed behind a hosting proxy so rate limiting sees the real visitor address.
+if (isProduction) app.set("trust proxy", 1);
+
+app.use(helmet());
+app.use(cors({ origin: env.FRONTEND_URL, credentials: true }));
+app.use(express.json({ limit: "2mb" }));
+app.use(cookieParser());
+app.use(morgan(isProduction ? "combined" : "dev"));
+
+// Records every change made by a logged-in user, once the response is sent (see audit.ts).
+app.use(auditTrail);
+
+app.get("/api/health", (_req, res) => {
+  res.json({ status: "ok", time: new Date().toISOString() });
+});
+
+// Maintenance mode: closes the portal (not the public website) for all but the super admin.
+app.use(maintenanceGate);
+app.use("/api/maintenance", maintenanceRoutes);
+
+app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/contact", contactRoutes);
+app.use("/api/announcements", announcementRoutes);
+app.use("/api/email-log", emailRoutes);
+app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/audit", auditRoutes);
+
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;
