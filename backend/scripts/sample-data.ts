@@ -2,8 +2,8 @@
 //
 //   npm run sample-data
 //
-// The courses are those on the public website. The levels, units, codes, hours and
-// assessments are made up: replace them with the college's real ones. Refuses to run on the live server, or when there are
+// The courses are those on the public website. The levels, units, codes, hours,
+// assessments and evidence checklists are made up: replace them with the college's real ones. Refuses to run on the live server, or when there are
 // programmes or departments already.
 import mongoose from "mongoose";
 import { connectDatabase } from "../src/config/db.js";
@@ -31,6 +31,11 @@ const basicItems = [
 const coreItems = [
   { name: "Theory", type: "theory", outOf: 40, weight: 30 },
   { name: "Practical", type: "practical", outOf: 100, weight: 70 },
+];
+const coreEvidence = [
+  { name: "Photo of the finished work", note: "", required: true },
+  { name: "Signed observation checklist", note: "Scan or photo of the trainer's checklist", required: true },
+  { name: "Photo of the work in progress", note: "", required: false },
 ];
 const basicUnits = ["Communication skills", "Numeracy skills", "Digital literacy"];
 
@@ -69,6 +74,7 @@ for (const sample of samples) {
       moduleNumber: Math.floor((i * sample.modules.length) / sample.core.length) + 1,
       hours: 120,
       items: coreItems,
+      evidence: coreEvidence,
     })),
   ]);
   await Cohort.create({ programme: programme._id, intakeMonth: 1, intakeYear: new Date().getFullYear() + 1, currentModule: 1, yearOfStudy: 1 });

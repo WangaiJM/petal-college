@@ -6,6 +6,8 @@ import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { Attempt } from "../assessment/attempt.model.js";
 import { UnitTrainer } from "../cohorts/unitTrainer.model.js";
+import { Evidence } from "../portfolio/evidence.model.js";
+import { Verification } from "../portfolio/verification.model.js";
 import { Programme } from "./programme.model.js";
 import { UNIT_KINDS, Unit } from "./unit.model.js";
 import { importUnits } from "./unitImport.js";
@@ -78,11 +80,13 @@ router.patch("/:id", async (req, res) => {
   res.json({ message: `${unit.name} saved.` });
 });
 
-// Later modules that record something against a unit (evidence) must stop this too.
+// Later modules that record something against a unit must stop this too.
 router.delete("/:id", async (req, res) => {
   const unit = await findUnit(req.params.id);
   if (await Attempt.exists({ unit: unit._id })) throw new ApiError(400, `${unit.name} has marks, so it cannot be deleted.`);
+  if (await Evidence.exists({ unit: unit._id })) throw new ApiError(400, `${unit.name} has evidence, so it cannot be deleted.`);
   await UnitTrainer.deleteMany({ unit: unit._id });
+  await Verification.deleteMany({ unit: unit._id });
   await unit.deleteOne();
   res.locals.auditLabel = unit.name;
   res.json({ message: `${unit.name} deleted.` });

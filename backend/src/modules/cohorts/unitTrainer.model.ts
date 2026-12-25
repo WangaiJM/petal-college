@@ -21,4 +21,5 @@ export const UnitTrainer = model("UnitTrainer", unitTrainerSchema);
 export async function removeFromTeaching(userId: unknown) {
   await UnitTrainer.deleteMany({ trainer: userId } as Record<string, unknown>);
   await Cohort.updateMany({ coordinator: userId } as Record<string, unknown>, { $unset: { coordinator: 1 } });
+  await Cohort.updateMany({ verifier: userId } as Record<string, unknown>, { $unset: { verifier: 1 } });
 }

@@ -6,6 +6,7 @@ import type { Cohort, CohortUnit, Trainer } from "../../api/types";
 import { useAuth } from "../../auth/authContext";
 import { errorText } from "../../utils/errors";
 import { seesCohortResults } from "../assessment/assessmentOptions";
+import { seesCohortEvidence } from "../portfolio/portfolioOptions";
 import { kindName, moduleName } from "../programmes/programmeOptions";
 import CohortForm from "./CohortForm";
 import TrainerSelect from "./TrainerSelect";
@@ -87,6 +88,7 @@ const CohortPage = () => {
 
   const { cohort, units } = data;
   const seesResults = seesCohortResults(user, cohort.coordinatorId);
+  const seesEvidence = seesCohortEvidence(user, cohort);
 
   return (
     <div>
@@ -108,10 +110,12 @@ const CohortPage = () => {
           {cohort.traineeCount} active {cohort.traineeCount === 1 ? "trainee" : "trainees"}
         </Link>
         {seesResults && <>{" · "}<Link to={`/portal/cohorts/${cohort.id}/results`}>Results</Link></>}
+        {seesEvidence && <>{" · "}<Link to={`/portal/cohorts/${cohort.id}/portfolio`}>Evidence</Link></>}
       </p>
       <p className="portal-muted">
         {intakeName(cohort.intakeMonth, cohort.intakeYear)} intake · Now in {moduleName(cohort.modules, cohort.currentModule)} ·
-        Year {cohort.yearOfStudy} · Coordinator: {cohort.coordinatorName ?? "nobody yet"}
+        Year {cohort.yearOfStudy} · Coordinator: {cohort.coordinatorName ?? "nobody yet"} ·
+        Internal verifier: {cohort.verifierName ?? "nobody yet"}
       </p>
 
       {formOpen && <CohortForm cohort={cohort} trainers={trainers} onSaved={handleSaved} onCancel={() => setFormOpen(false)} />}
@@ -145,6 +149,7 @@ const CohortPage = () => {
                     <th>Type</th>
                     <th>Trainer</th>
                     <th>Marks</th>
+                    <th>Evidence</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -173,6 +178,11 @@ const CohortPage = () => {
                       <td>
                         {(seesResults || unit.trainerId === user?.id) && (
                           <Link to={`/portal/cohorts/${cohort.id}/units/${unit.id}/marks`}>Marks</Link>
+                        )}
+                      </td>
+                      <td>
+                        {(seesEvidence || unit.trainerId === user?.id) && (
+                          <Link to={`/portal/cohorts/${cohort.id}/units/${unit.id}/evidence`}>Evidence</Link>
                         )}
                       </td>
                     </tr>

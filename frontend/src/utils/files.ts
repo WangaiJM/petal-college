@@ -17,17 +17,20 @@ export function announcementFileUrl(id: string) {
 const MAX_WIDTH = 1600;
 const SHRINK_OVER_BYTES = 1024 * 1024;
 
-export async function shrinkPhoto(file: File): Promise<Blob> {
+// Evidence photos are made smaller still, and `always` saves small ones again too.
+type ShrinkOptions = { maxWidth?: number; quality?: number; always?: boolean };
+
+export async function shrinkPhoto(file: File, { maxWidth = MAX_WIDTH, quality = 0.85, always = false }: ShrinkOptions = {}): Promise<Blob> {
   if (!["image/jpeg", "image/webp"].includes(file.type)) return file;
   const bitmap = await createImageBitmap(file);
-  if (bitmap.width <= MAX_WIDTH && file.size <= SHRINK_OVER_BYTES) return file;
+  if (!always && bitmap.width <= maxWidth && file.size <= SHRINK_OVER_BYTES) return file;
 
-  const scale = Math.min(1, MAX_WIDTH / bitmap.width);
+  const scale = Math.min(1, maxWidth / bitmap.width);
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
   // Keep the original if the browser can't make a smaller copy.
   return blob && blob.size < file.size ? blob : file;
 }

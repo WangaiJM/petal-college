@@ -2248,3 +2248,110 @@ a.portal-button {
     grid-template-columns: 1fr;
   }
 }
+
+// ---------- Portfolio of evidence ----------
+.item-row--evidence {
+  grid-template-columns: 1.4fr 1.4fr 10rem 7rem;
+
+  .portal-field--inline {
+    grid-column: auto;
+    justify-content: flex-start;
+  }
+
+  input[type="checkbox"] {
+    width: auto;
+  }
+}
+
+.evidence {
+  list-style: none;
+}
+
+.evidence__item {
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--line-color);
+}
+
+.evidence__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+
+.evidence__file {
+  display: flex;
+  gap: 1.2rem;
+  margin: 1rem 0;
+
+  img,
+  .announcement-files__pdf {
+    width: 7.2rem;
+    height: 7.2rem;
+    border: 1px solid var(--line-color);
+    border-radius: 6px;
+    object-fit: cover;
+  }
+}
+
+.evidence__about {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.evidence__name {
+  overflow-wrap: anywhere;
+}
+
+.evidence__comment {
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.evidence__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+
+  .link-button {
+    margin-left: 0;
+  }
+}
+
+.evidence__return {
+  max-width: 50rem;
+}
+
+// The real file input is hidden but still works with the keyboard, so the ring shows on the button.
+.evidence__add {
+  position: relative;
+  display: inline-block;
+  margin-top: 0.8rem;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--button-color);
+    outline-offset: 2px;
+  }
+
+  &.is-disabled {
+    opacity: 0.6;
+  }
+}
+
+@media (max-width: 600px) {
+  .item-row--evidence {
+    grid-template-columns: 1fr;
+  }
+}

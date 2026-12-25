@@ -48,4 +48,5 @@ Upload the contents of `dist/` to the website's folder on the hosting. The serve
 - **Copy protection** (`src/protect.ts` and the `public-page` rules in `src/index.scss`) discourages copying on public pages in the built site. It leaves the portal and its login pages alone.
 - **Two sets of colours.** Public pages use `assets/css/theme.scss`; the portal sets its own green and navy at the top of `portal.scss`.
 - **The portal loads only when opened**, so website visitors don't download it.
+- **Evidence photos are always saved again** in the browser at 1400 px (`portfolioOptions.ts`): about 200–300 KB each, and without the location a phone may store in them.
 - **An answer that isn't data counts as an error** (`api/client.ts`). With no backend, web hosts answer `/api` with the website's own page, which would make a lost message look sent.

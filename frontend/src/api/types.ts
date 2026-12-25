@@ -128,6 +128,8 @@ export type Cohort = {
   yearOfStudy: number;
   coordinatorId?: string;
   coordinatorName?: string;
+  verifierId?: string; // the internal verifier
+  verifierName?: string;
   isActive: boolean;
   traineeCount: number; // active ones
 };
@@ -264,4 +266,78 @@ export type TraineeReport = {
   units: UnitResults[];
   otherUnits: UnitResults[]; // from a programme she has left
   competentCount: number;
+};
+
+// ---------- Portfolio of evidence ----------
+export type EvidenceStatus = "waiting" | "accepted" | "returned";
+export type VerificationStatus = "picked" | "agreed" | "action";
+export type ChecklistItem = { id: string; name: string; note?: string; required: boolean };
+export type EvidenceFile = {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  status: EvidenceStatus;
+  comment?: string;
+  uploadedAt: string;
+  byTrainee: boolean;
+  uploadedByName?: string; // left out when the account is gone or hidden
+  decidedByName?: string;
+};
+export type EvidenceItem = ChecklistItem & { status: EvidenceStatus | "missing"; files: EvidenceFile[] };
+export type EvidenceSummary = {
+  needed: number; // required items
+  accepted: number;
+  waiting: number; // files to check
+  missing: { name: string; status: EvidenceStatus | "missing" }[]; // required items not accepted yet
+  complete: boolean;
+};
+
+export type MyPortfolioData = {
+  uploadsOpen: boolean;
+  portfolios: {
+    traineeId: string;
+    name: string;
+    admissionNo: string;
+    modules: string[];
+    currentModule: number;
+    units: { unit: Unit; items: EvidenceItem[]; summary: EvidenceSummary; locked: boolean; canUpload: boolean }[]; // guardians get no files
+  }[];
+};
+export type TraineePortfolioData = {
+  trainee: { id: string; name: string; admissionNo: string };
+  unit: Unit;
+  cohortId?: string;
+  items: EvidenceItem[];
+  summary: EvidenceSummary;
+  locked?: string; // why nothing can be changed
+  canUpload: boolean;
+  canDecide: boolean;
+  canVerify: boolean;
+  ownWork: boolean; // the verifier trained or judged it
+  canWithdraw: boolean;
+  verification?: { status: VerificationStatus; comment?: string; checkedAt?: string; verifierName?: string };
+};
+type PortfolioTrainee = { id: string; name: string; admissionNo: string; hasLeft: boolean };
+type PortfolioCell = EvidenceSummary & { verification?: VerificationStatus };
+export type UnitPortfolioData = {
+  cohortId: string;
+  cohortName: string;
+  unit: Unit;
+  itemCount: number;
+  canPick: boolean;
+  samplePercent: number;
+  trainees: (PortfolioTrainee & PortfolioCell)[];
+};
+export type CohortPortfolioData = {
+  cohortId: string;
+  cohortName: string;
+  modules: string[];
+  currentModule: number;
+  units: (Unit & { itemCount: number })[];
+  trainees: (PortfolioTrainee & { cells: Record<string, PortfolioCell> })[]; // by unit id
+};
+export type EvidenceTodo = {
+  rows: { cohortId: string; cohortName: string; unitId: string; unitName: string; unitCode: string; waiting: number; action: number }[];
+  verifying: { cohortId: string; cohortName: string; picked: number; action: number }[];
 };

@@ -23,6 +23,7 @@ const CohortForm = ({ cohort, programmes = [], trainers, onSaved, onCancel }: Pr
   const [currentModule, setCurrentModule] = useState(cohort?.currentModule ?? 1);
   const [yearOfStudy, setYearOfStudy] = useState(cohort?.yearOfStudy ?? 1);
   const [coordinatorId, setCoordinatorId] = useState(cohort?.coordinatorId ?? "");
+  const [verifierId, setVerifierId] = useState(cohort?.verifierId ?? "");
   const [isActive, setIsActive] = useState(cohort?.isActive ?? true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -34,7 +35,7 @@ const CohortForm = ({ cohort, programmes = [], trainers, onSaved, onCancel }: Pr
     setSaving(true);
     setError("");
     try {
-      const body = { intakeMonth, intakeYear: Number(intakeYear), group, currentModule, yearOfStudy, coordinatorId, isActive };
+      const body = { intakeMonth, intakeYear: Number(intakeYear), group, currentModule, yearOfStudy, coordinatorId, verifierId, isActive };
       const data = cohort
         ? await api<{ message: string }>(`/cohorts/${cohort.id}`, { method: "PATCH", body })
         : await api<{ message: string }>("/cohorts", { method: "POST", body: { ...body, programmeId } });
@@ -94,6 +95,10 @@ const CohortForm = ({ cohort, programmes = [], trainers, onSaved, onCancel }: Pr
       <label className="portal-field">
         Coordinator (optional)
         <TrainerSelect trainers={trainers} value={coordinatorId} currentName={cohort?.coordinatorName} onChange={setCoordinatorId} />
+      </label>
+      <label className="portal-field">
+        Internal verifier (optional)
+        <TrainerSelect trainers={trainers} value={verifierId} currentName={cohort?.verifierName} onChange={setVerifierId} />
       </label>
       {cohort && (
         <label className="portal-field portal-field--inline portal-form__note">

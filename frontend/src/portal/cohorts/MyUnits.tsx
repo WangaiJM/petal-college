@@ -38,6 +38,7 @@ const MyUnits = () => {
                 <th>Type</th>
                 <th>Hours</th>
                 <th>Marks</th>
+                <th>Evidence</th>
               </tr>
             </thead>
             <tbody>
@@ -60,6 +61,7 @@ const MyUnits = () => {
                   <td>{kindName(row.unit.kind)}</td>
                   <td>{row.unit.hours}</td>
                   <td><Link to={`/portal/cohorts/${row.cohortId}/units/${row.unit.id}/marks`}>Enter marks</Link></td>
+                  <td><Link to={`/portal/cohorts/${row.cohortId}/units/${row.unit.id}/evidence`}>Check evidence</Link></td>
                 </tr>
               ))}
             </tbody>
