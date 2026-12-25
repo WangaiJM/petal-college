@@ -15,11 +15,11 @@ The website of Petal Ladies VTC, a ladies-only college in Naivasha, Kenya, offer
 
 ## What is here today
 - **Public website:** Home (with news), About Us, Admissions, Programs, Gallery, Donate, and Contacts with a message form.
-- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, trainee records with photos, departments, programmes with their modules and units, cohorts with a trainer for each unit, unit assessment with progress reports, portfolios of evidence with internal verification, CDACC registration lists with official results and certificates, progression to the next module, completion and transcripts, email log, audit log and maintenance mode.
+- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, trainee records with photos, departments, programmes with their modules and units, cohorts with a trainer for each unit, unit assessment with progress reports, portfolios of evidence with internal verification, CDACC registration lists with official results and certificates, progression to the next module, completion and transcripts, fees with invoices, receipts, balances and reminders, email log, audit log and maintenance mode.
 
 ## What is coming
 In order:
-1. Fees and online applications
+1. Online applications
 2. Attendance, timetable, industrial attachment and website editing
 
 ## Words used in the system
@@ -44,6 +44,11 @@ In order:
 | Outstanding | A unit the college has not yet found her Competent in. Outstanding units stay on her list when her cohort moves to the next module |
 | Completed | An admin has marked her as finished, once she is Competent in every unit. She can no longer log in |
 | Internal transcript | The college's own list of her results, with CDACC's beside them. Not a CDACC certificate |
+| Fee structure | What one programme and year of study pays in a term, item by item (e.g. tuition, lunch) |
+| Invoice | What one trainee is charged for one term. She has at most one for each term |
+| Bursary or sponsor share | A percentage taken off a trainee's invoices because someone else covers it |
+| Credit | Money a trainee has paid beyond what she was charged. It counts towards her next invoice |
+| Cancelled payment | One recorded by mistake. It stays on record with the reason, but no longer counts |
 | Guardian | Optional: a parent or other person who may follow a trainee in the portal |
 
 ## How the parts fit together

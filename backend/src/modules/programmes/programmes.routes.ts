@@ -3,6 +3,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
+import { FeeStructure } from "../fees/feeStructure.model.js";
 import { Cohort } from "../cohorts/cohort.model.js";
 import { Department } from "./department.model.js";
 import { MAX_MODULES, PROGRAMME_TYPES, Programme } from "./programme.model.js";
@@ -141,13 +142,14 @@ router.patch("/:id", requireRole("admin"), async (req, res) => {
   res.json({ message: `${programme.name} saved.` });
 });
 
-// Deletes a programme and its units.
+// Deletes a programme, its units and its fees.
 router.delete("/:id", requireRole("admin"), async (req, res) => {
   const programme = await findProgramme(req.params.id);
   if (await Cohort.exists({ programme: programme._id })) {
     throw new ApiError(400, "This programme has cohorts, so it cannot be deleted. Mark it as not offered instead.");
   }
   await Unit.deleteMany({ programme: programme._id });
+  await FeeStructure.deleteMany({ programme: programme._id });
   await programme.deleteOne();
   res.locals.auditLabel = programme.name;
   res.json({ message: `${programme.name} deleted.` });

@@ -14,6 +14,8 @@ import { Certificate } from "../src/modules/cdacc/certificate.model.js";
 import { Entry } from "../src/modules/cdacc/entry.model.js";
 import { Cohort, cohortName } from "../src/modules/cohorts/cohort.model.js";
 import { UnitTrainer, removeFromTeaching } from "../src/modules/cohorts/unitTrainer.model.js";
+import { Invoice } from "../src/modules/fees/invoice.model.js";
+import { Payment } from "../src/modules/fees/payment.model.js";
 import { deleteEvidence } from "../src/modules/portfolio/evidence.model.js";
 import { Verification } from "../src/modules/portfolio/verification.model.js";
 import { Programme } from "../src/modules/programmes/programme.model.js";
@@ -49,6 +51,8 @@ if (process.argv.includes("--remove")) {
   await Certificate.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
   await deleteEvidence({ trainee: { $in: trainees.map((t) => t._id) } });
   await Verification.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
+  await Invoice.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
+  await Payment.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
   await ProgressionRun.updateMany({}, { $pull: { entries: { trainee: { $in: trainees.map((t) => t._id) } } } });
   await Trainee.deleteMany({ admissionNo: DEMO_NUMBER });
   for (const user of demoUsers) {
@@ -76,6 +80,7 @@ const [, trainer, , guardian, traineeUser] = await Promise.all([
   addUser("Principal", "staff", { position: "Principal" }),
   addUser("Guardian", "guardian"),
   addUser("Trainee", "trainee", { admissionNo: "DEMO/001" }),
+  addUser("Bursar", "staff", { position: "Bursar" }),
 ]);
 
 // The trainer takes the units of the first cohort that nobody trains yet.
@@ -102,6 +107,6 @@ for (const [index, name] of names.entries()) {
 
 const programme = await Programme.findById(cohort.programme);
 console.log(`\nDemo logins, all with the password  ${password}\n`);
-for (const name of ["admin", "trainer", "principal", "trainee", "guardian"]) console.log(`  demo-${name}@example.com`);
+for (const name of ["admin", "trainer", "principal", "bursar", "trainee", "guardian"]) console.log(`  demo-${name}@example.com`);
 console.log(`\nThe trainee can also log in as DEMO/001. The trainer teaches ${cohortName(cohort, programme?.code ?? "")}.`);
 await mongoose.disconnect();

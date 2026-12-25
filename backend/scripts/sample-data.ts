@@ -3,12 +3,13 @@
 //   npm run sample-data
 //
 // The courses are those on the public website. The levels, units, codes, hours,
-// assessments and evidence checklists are made up: replace them with the college's real ones. Refuses to run on the live server, or when there are
-// programmes or departments already.
+// assessments, evidence checklists and fees are made up: replace them with the college's real
+// ones. Refuses to run on the live server, or when there are programmes or departments already.
 import mongoose from "mongoose";
 import { connectDatabase } from "../src/config/db.js";
 import { isProduction } from "../src/config/env.js";
 import { Series } from "../src/modules/cdacc/series.model.js";
+import { FeeStructure } from "../src/modules/fees/feeStructure.model.js";
 import { Cohort } from "../src/modules/cohorts/cohort.model.js";
 import { Department } from "../src/modules/programmes/department.model.js";
 import { Programme } from "../src/modules/programmes/programme.model.js";
@@ -78,6 +79,10 @@ for (const sample of samples) {
       evidence: coreEvidence,
     })),
   ]);
+  const feeYear = new Date().getFullYear() + 1;
+  await FeeStructure.insertMany(
+    [1, 2, 3].map((term) => ({ programme: programme._id, year: feeYear, term, yearOfStudy: 1, items: [{ name: "Tuition", amount: 5000 }, { name: "Lunch", amount: 3000 }] })),
+  );
   await Cohort.create({ programme: programme._id, intakeMonth: 1, intakeYear: new Date().getFullYear() + 1, currentModule: 1, yearOfStudy: 1 });
 }
 

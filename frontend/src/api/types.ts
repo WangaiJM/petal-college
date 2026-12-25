@@ -463,3 +463,68 @@ export type CompletedTrainee = {
   officialUnits: number; // units CDACC found her Competent in
   certificate?: "waiting" | "collected";
 };
+
+// ---------- Fees ----------
+export type FeeItem = { name: string; amount: number }; // whole shillings
+export type FeeStructure = { programmeId: string; yearOfStudy: number; term: number; items: FeeItem[]; total: number };
+export type FeeTrainee = {
+  id: string;
+  name: string;
+  admissionNo: string;
+  status: TraineeStatus;
+  cohortName?: string;
+  programmeName?: string;
+  aidPercent: number; // the share a bursary or sponsor covers
+  aidName?: string;
+};
+export type FeeBalance = FeeTrainee & { phone?: string; billed: number; paid: number; balance: number }; // below zero is credit
+export type BillingResult = {
+  dryRun: boolean;
+  rows: (FeeTrainee & { action: "create" | "skip" | "missing"; message?: string; total?: number })[];
+  summary: { create: number; skip: number; missing: number; total: number; emails: number };
+};
+export type FeeInvoice = {
+  id: string;
+  year: number;
+  term: number;
+  yearOfStudy: number;
+  items: FeeItem[];
+  aidPercent: number;
+  aidName?: string;
+  aidAmount: number;
+  total: number;
+  date: string;
+  // Only sent to those who manage fees
+  note?: string;
+  emailedAt?: string;
+  canEmail?: boolean; // false for an hour after it was emailed
+};
+export type PaymentMethod = "cash" | "bank" | "cheque" | "other";
+export type FeePayment = {
+  id: string;
+  receiptNo: string;
+  amount: number;
+  method: PaymentMethod;
+  reference?: string;
+  date: string;
+  payer?: string; // if someone else paid
+  // Only sent to those who manage fees
+  note?: string;
+  recordedByName?: string;
+  cancelledAt?: string;
+  cancelledByName?: string;
+  cancelReason?: string;
+};
+export type FeePaymentRow = FeePayment & { traineeId: string; name: string; admissionNo: string };
+export type FeeStatement = {
+  trainee: FeeTrainee;
+  invoices: FeeInvoice[];
+  payments: FeePayment[];
+  lines: { date: string; description: string; charge: number; payment: number; balance: number }[];
+  totals: { billed: number; paid: number; balance: number };
+};
+export type ReminderPreview = {
+  rows: (FeeTrainee & { balance: number; emails: number })[];
+  last?: { at: string; trainees: number; emails: number; minBalance: number };
+  canSendAt?: string; // left out when they can be sent now
+};

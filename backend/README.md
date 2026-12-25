@@ -18,7 +18,7 @@ npm run dev              # http://localhost:5100
 | `npm run dev` | Runs the API and restarts on changes |
 | `npm run typecheck` | Checks types in `src/` and `scripts/` |
 | `npm run build`, `npm start` | Builds into `dist/`, then runs the build |
-| `npm run sample-data` | Fills an empty portal with made-up programmes, units and cohorts, to try it out. Not for the live server |
+| `npm run sample-data` | Fills an empty portal with made-up programmes, units, fees and cohorts, to try it out. Not for the live server |
 | `npm run demo-logins` | Adds a demo login for each role and a few trainees, and prints their password; `-- --remove` takes them away. Not for the live server |
 | `npm run superadmin -- <email> [first] [last]` | Makes an account the super admin; also `--remove <email>` and `--list` |
 | `npm run reset-password -- <email or admission no.>` | Emergency reset: prints a temporary password |
@@ -60,8 +60,12 @@ All are in `.env` and explained in `.env.example`. While `SMTP_HOST` is empty, e
 | See a trainee's CDACC registrations, results and certificates | ✓ | ✓ | Her cohort's coordinator, and the Principal | Own | Linked |
 | Move a cohort to its next module, mark trainees as completed, undo | ✓ | ✓ | | | |
 | See a cohort's progression, print transcripts | ✓ | ✓ | Its coordinator, and the Principal | | |
+| Fees: structures, billing, payments, bursaries, balances, reminders | ✓ | ✓ | Bursar only | | |
+| See a trainee's fee statement and receipts | ✓ | ✓ | Bursar only | Own | Linked |
 | Website messages, user accounts | ✓ | ✓ | | | |
 | Change admin accounts, email log, audit log, maintenance mode | ✓ | | | | |
+
+The Principal and the Bursar are staff whose position, on the Users page, is exactly that word.
 
 The super admin's account is hidden from other admins: it isn't in the Users list or the list of trainers, and its address answers "not found".
 
@@ -81,6 +85,7 @@ All start with `/api`.
 | `/portfolio` | Evidence checklists, files, accepting and returning, the verifier's sample and sign-off, space used; `/portfolio/mine` is what trainees and guardians see |
 | `/cdacc` | Assessment series, readiness, registration lists and their download, official results, certificates; `/cdacc/mine` is what trainees and guardians see |
 | `/progression` | Each cohort's outstanding units, moving to the next module, completion, the log with undo, and PDF transcripts |
+| `/fees` | Fee structures, billing a term, invoices, payments, balances, reminders, and PDF receipts and statements; `/fees/mine` is what trainees and guardians see |
 | `/contact` | Website contact form (no login) and the admin inbox |
 | `/email-log` | Emails sent, waiting, failed and bounced |
 | `/dashboard/stats` | Figures on the dashboard |
@@ -95,7 +100,7 @@ All start with `/api`.
 4. Set `res.locals.auditLabel` on changes, so the audit log names the item.
 
 ## Things to know
-- **What can't be deleted:** a department with programmes, a programme with cohorts, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks, evidence or a CDACC entry, a trainee with a certificate, and an assessment series with entries. Deleting a programme deletes its units.
+- **What can't be deleted:** a department with programmes, a programme with cohorts, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks, evidence or a CDACC entry, a trainee with a certificate, a trainee or cohort with fee records, and an assessment series with entries. Deleting a programme deletes its units and fee structures.
 - **An account that is deleted or stops being staff** loses its units and cohorts (`removeFromTeaching`).
 - **A trainee's login follows her record.** Names, admission number, phone and email are changed on the record, not on the Users page. Completed and withdrawn switch the login off; active and deferred switch it on.
 - **Temporary passwords** made for trainees are random, different for each, sent in the answer once and never stored or logged. Admission numbers are easy to guess, so never give everyone the same one.
@@ -111,6 +116,11 @@ All start with `/api`.
 - **Who has units outstanding, and who is complete**, is decided in `progression/standing.ts`: the latest released college result in every unit of her programme. CDACC results are shown but don't decide it.
 - **Every move and completion is logged** (`ProgressionRun`) with what was there before. Only a cohort's latest step can be undone. A move is refused if the cohort was edited since; in a completion, a trainee whose status was changed since is left alone.
 - **Completing switches her login off**, and undoing switches on only the logins it switched off.
+- **A balance is never stored.** It is always added up from invoices and payments that aren't cancelled (`totalsOf()` in `fees/statement.ts`). Amounts are whole shillings.
+- **One invoice for each trainee per term**, enforced by the database, so billing twice does no harm. An invoice keeps its own copy of the items; changing a fee structure later doesn't alter it.
+- **Payments are cancelled with a reason, never deleted.** An invoice made by mistake can be deleted; her payments then stay as credit.
+- **Unpaid fees only warn**, at CDACC registration, and that check can be turned off. Those who see readiness see "Fees unpaid", not the amount.
+- **M-Pesa is left out for now**: no payment type and no automatic link.
 - **All PDFs are drawn with `services/pdf.ts`** (letterhead, tables, signature line, page numbers).
 - Imports end in `.js` even though the files are `.ts`; Node needs this.
 - Emails wait in a queue in the database and go out within `MAIL_MAX_PER_HOUR`.

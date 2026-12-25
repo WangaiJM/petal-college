@@ -15,7 +15,7 @@ const DETAIL_NAMES = {
 export type DetailKey = keyof typeof DETAIL_NAMES;
 export const DETAIL_KEYS = Object.keys(DETAIL_NAMES) as DetailKey[];
 
-export type Checks = { details: DetailKey[]; competent: boolean; portfolio: boolean };
+export type Checks = { details: DetailKey[]; competent: boolean; portfolio: boolean; fees: boolean };
 
 export function missingDetails(trainee: Partial<Record<DetailKey, unknown>>, checks: Checks) {
   return DETAIL_KEYS.filter((key) => checks.details.includes(key) && !trainee[key]).map((key) => DETAIL_NAMES[key]);
@@ -26,6 +26,7 @@ export type UnitState = {
   hasChecklist: boolean;
   portfolioComplete: boolean;
   verifierWantsAction: boolean;
+  owesFees?: boolean;
 };
 
 export function unitProblems(state: UnitState, checks: Checks) {
@@ -36,6 +37,7 @@ export function unitProblems(state: UnitState, checks: Checks) {
     else if (!state.portfolioComplete) problems.push("Evidence incomplete");
     else if (state.verifierWantsAction) problems.push("Verifier wants action");
   }
+  if (checks.fees && state.owesFees) problems.push("Fees unpaid");
   return problems;
 }
 
