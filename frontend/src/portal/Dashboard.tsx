@@ -1,4 +1,4 @@
-// Portal home page: figures for admins and staff, quick links, and the latest announcements.
+// Portal home page: figures for admins and staff, quick links, a small calendar, what is coming up, and the latest announcements.
 // The figures come from GET /api/dashboard/stats. Each later phase adds its own.
 import { useEffect, useState, type ComponentType, type SVGProps } from "react";
 import { Link } from "react-router";
@@ -7,7 +7,9 @@ import type { Announcement } from "../api/types";
 import { useAuth } from "../auth/authContext";
 import { formatDate } from "../utils/date";
 import Avatar from "./Avatar";
-import { AlertIcon, AwardIcon, BookIcon, CapIcon, FolderIcon, KeyIcon, MailIcon, MegaphoneIcon, PenIcon, StaffIcon, UserIcon, UsersIcon, WalletIcon } from "./icons";
+import { AlertIcon, AwardIcon, BookIcon, CalendarIcon, CapIcon, CheckCircleIcon, FolderIcon, KeyIcon, MailIcon, MegaphoneIcon, PenIcon, StaffIcon, UserIcon, UsersIcon, WalletIcon } from "./icons";
+import ComingUp from "./calendar/ComingUp";
+import MiniCalendar from "./calendar/MiniCalendar";
 import { managesFees } from "./fees/feeOptions";
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
@@ -55,6 +57,11 @@ const Dashboard = () => {
   }
 
   const quickLinks: QuickLink[] = [{ to: "/portal/announcements", label: "Announcements", icon: MegaphoneIcon }];
+  const isLearner = user.role === "trainee" || user.role === "guardian";
+  quickLinks.unshift(
+    { to: "/portal/my-timetable", label: user.role === "guardian" ? "Timetables" : "My timetable", icon: CalendarIcon },
+    { to: isLearner ? "/portal/my-attendance" : "/portal/attendance", label: user.role === "trainee" ? "My attendance" : "Attendance", icon: CheckCircleIcon },
+  );
   if (user.role === "trainee") quickLinks.unshift({ to: "/portal/my-details", label: "My details", icon: UserIcon });
   if (user.role === "guardian") quickLinks.unshift({ to: "/portal/my-details", label: "My trainees", icon: UserIcon });
   if (user.role === "trainee") quickLinks.unshift({ to: "/portal/my-cdacc", label: "My CDACC results", icon: AwardIcon });
@@ -128,6 +135,8 @@ const Dashboard = () => {
       </div>
 
       <aside className="dash__side">
+        <MiniCalendar />
+        <ComingUp />
         <section className="dash-side-card">
           <div className="dash-card__head">
             <h3>Notice board</h3>

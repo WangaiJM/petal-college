@@ -12,6 +12,7 @@ import {
   AwardIcon,
   BellIcon,
   BookIcon,
+  CalendarIcon,
   CapIcon,
   ChevronDownIcon,
   CloseIcon,
@@ -60,6 +61,20 @@ const menuSections: MenuSection[] = [
       { to: "/portal/programmes", label: "Programmes", roles: ["admin", "staff"] },
       { to: "/portal/programmes/import", label: "Import Units", roles: ["admin"] },
       { to: "/portal/departments", label: "Departments", roles: ["admin"] },
+    ],
+  },
+  {
+    title: "Timetable",
+    icon: CalendarIcon,
+    links: [
+      { to: "/portal/calendar", label: "Calendar", roles: everyone },
+      { to: "/portal/my-timetable", label: "My Timetable", roles: ["admin", "staff", "trainee"] },
+      { to: "/portal/my-timetable", label: "Timetables", roles: ["guardian"] },
+      { to: "/portal/attendance", label: "Attendance", roles: ["admin", "staff"] },
+      { to: "/portal/my-attendance", label: "My Attendance", roles: ["trainee"] },
+      { to: "/portal/my-attendance", label: "Attendance", roles: ["guardian"] },
+      { to: "/portal/timetables", label: "Cohort Timetables", roles: ["admin", "staff"] },
+      { to: "/portal/timetable-settings", label: "Periods and Rooms", roles: ["admin"] },
     ],
   },
   {

@@ -14,12 +14,13 @@ The website of Petal Ladies VTC, a ladies-only college in Naivasha, Kenya, offer
 | [backend/README.md](../backend/README.md) | The API and database only |
 
 ## What is here today
-- **Public website:** Home (with news), About Us, Admissions, Programs, Gallery, Donate, Contacts with a message form, and an online application form with a private page for each applicant.
-- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, applications with admission letters, trainee records with photos, departments, programmes with their modules and units, cohorts with a trainer for each unit, unit assessment with progress reports, portfolios of evidence with internal verification, CDACC registration lists with official results and certificates, progression to the next module, completion and transcripts, fees with invoices, receipts, balances and reminders, email log, audit log and maintenance mode.
+- **Public website:** Home (with news and upcoming events), About Us, Admissions, Programs, Gallery, Donate, Contacts with a message form, and an online application form with a private page for each applicant.
+- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, applications with admission letters, trainee records with photos, departments, programmes with their modules and units, cohorts with a trainer for each unit, unit assessment with progress reports, portfolios of evidence with internal verification, CDACC registration lists with official results and certificates, progression to the next module, completion and transcripts, fees with invoices, receipts, balances and reminders, timetables for cohorts and trainers, attendance registers, a calendar, email log, audit log and maintenance mode.
 
 ## What is coming
 In order:
-1. Attendance, timetable, industrial attachment and website editing
+1. Industrial attachment
+2. Website editing
 
 ## Words used in the system
 | Word | Meaning |
@@ -49,6 +50,12 @@ In order:
 | Bursary or sponsor share | A percentage taken off a trainee's invoices because someone else covers it |
 | Credit | Money a trainee has paid beyond what she was charged. It counts towards her next invoice |
 | Cancelled payment | One recorded by mistake. It stays on record with the reason, but no longer counts |
+| Period | A part of the college day, with a start and an end, e.g. Session 1, 08:00 to 10:00. The same for every cohort. Some are breaks |
+| Lesson | One unit in one period of a cohort's week. Two periods of the same unit in a row make one session |
+| Clash | A trainer or room with two cohorts at the same time. The timetable warns about it but still saves |
+| Register | Who came to one session of a unit: present, late, absent or excused |
+| Attendance | The sessions a trainee came to, out of those with a register that names her. Late counts as attended; excused does not |
+| Calendar event | A term date, meeting, activity, holiday or similar, with who should see it: staff, trainees, guardians or everyone on the website |
 | Guardian | Optional: a parent or other person who may follow a trainee in the portal |
 
 ## How the parts fit together

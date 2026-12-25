@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { Attempt } from "../assessment/attempt.model.js";
+import { Register } from "../attendance/register.model.js";
 import { Entry } from "../cdacc/entry.model.js";
 import { Invoice } from "../fees/invoice.model.js";
 import { Evidence } from "../portfolio/evidence.model.js";
@@ -11,6 +12,7 @@ import { Verification } from "../portfolio/verification.model.js";
 import { Programme } from "../programmes/programme.model.js";
 import { ProgressionRun } from "../progression/progressionRun.model.js";
 import { Unit, unitView, unitsOf } from "../programmes/unit.model.js";
+import { Lesson } from "../timetable/lesson.model.js";
 import { Trainee } from "../trainees/trainee.model.js";
 import { User } from "../users/user.model.js";
 import { Cohort, INTAKE_MONTHS, cohortName } from "./cohort.model.js";
@@ -260,7 +262,11 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
   if (await Invoice.exists({ cohort: cohort._id })) {
     throw new ApiError(400, "Trainees were billed in this cohort, so it cannot be deleted. Mark it as finished instead.");
   }
+  if (await Register.exists({ cohort: cohort._id })) {
+    throw new ApiError(400, "Registers were taken in this cohort, so it cannot be deleted. Mark it as finished instead.");
+  }
   const programme = await Programme.findById(cohort.programme);
+  await Lesson.deleteMany({ cohort: cohort._id });
   await UnitTrainer.deleteMany({ cohort: cohort._id });
   await Verification.deleteMany({ cohort: cohort._id });
   await ProgressionRun.deleteMany({ cohort: cohort._id });

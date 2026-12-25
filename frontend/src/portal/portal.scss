@@ -2573,3 +2573,456 @@ a.portal-button {
     }
   }
 }
+
+// ---------- Timetable ----------
+.timetable {
+  th[scope="row"] {
+    white-space: nowrap;
+  }
+
+  td {
+    min-width: 15rem;
+    vertical-align: top;
+  }
+
+  small {
+    display: block;
+    color: #666;
+    font-weight: normal;
+  }
+}
+
+.timetable__break th,
+.timetable__break td {
+  background: var(--surface-hover);
+  padding-block: 0.4rem;
+}
+
+.timetable__lesson + .timetable__lesson {
+  margin-top: 0.8rem;
+}
+
+.timetable__edit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  select {
+    font: inherit;
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: #fff;
+  }
+}
+
+.timetable .timetable__old {
+  color: #8a5a00;
+}
+
+.clash-list {
+  margin: 0.4rem 0 0.4rem 2rem;
+  list-style: disc;
+}
+
+// A short row of boxes: periods, rooms and other small settings.
+.settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  input:not([type="checkbox"]) {
+    font: inherit;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+  }
+
+  .settings-row__name {
+    flex: 1 1 18rem;
+    max-width: 32rem;
+    min-width: 0;
+
+    // On phones a period takes two lines: its name, then the rest.
+    @media (max-width: 600px) {
+      flex-basis: 70%;
+    }
+  }
+
+  .link-button {
+    margin-left: 0;
+  }
+}
+
+// ---------- Attendance ----------
+.nowrap {
+  white-space: nowrap;
+}
+
+.attendance-low {
+  color: #b00020;
+  font-weight: bold;
+}
+
+.attendance-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 2rem;
+  margin: 0 0 3rem;
+  padding: 0;
+  list-style: none;
+}
+
+.register td input {
+  font: inherit;
+  width: 100%;
+  min-width: 14rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+}
+
+.attendance-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+
+  button {
+    font: inherit;
+    font-size: 1.3rem;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: #fff;
+    color: #333;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  button[aria-pressed="true"] {
+    color: #fff;
+    font-weight: bold;
+  }
+
+  .attendance-choice__present[aria-pressed="true"] { background: #1b6b34; }
+  .attendance-choice__late[aria-pressed="true"] { background: #8a5a00; }
+  .attendance-choice__absent[aria-pressed="true"] { background: #b00020; }
+  .attendance-choice__excused[aria-pressed="true"] { background: #455a64; }
+}
+
+// Phones: each trainee is a block, so nothing has to be scrolled sideways while marking.
+@media (max-width: 600px) {
+  .register {
+    thead {
+      display: none;
+    }
+
+    tr,
+    td {
+      display: block;
+    }
+
+    td {
+      padding: 0.4rem 1.2rem;
+      border: none;
+    }
+
+    tr {
+      padding: 0.8rem 0;
+      border-bottom: 1px solid var(--line-color);
+    }
+  }
+}
+
+// ---------- Calendar ----------
+.calendar__nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0 1rem;
+
+  h3 {
+    min-width: 18rem;
+    text-align: center;
+  }
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--line-color);
+  border-left: 1px solid var(--line-color);
+  margin-bottom: 2rem;
+}
+
+.calendar__weekday,
+.calendar__day {
+  border-right: 1px solid var(--line-color);
+  border-bottom: 1px solid var(--line-color);
+}
+
+.calendar__weekday {
+  padding: 0.5rem;
+  background: var(--surface-muted);
+  font-size: 1.3rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+.calendar__day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-height: 9rem;
+  padding: 0.4rem;
+  border-top: none;
+  border-left: none;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &[aria-pressed="true"] {
+    outline: 2px solid var(--primary-color);
+    outline-offset: -2px;
+  }
+}
+
+.calendar__day--other {
+  background: #fafafa;
+  color: #767676;
+}
+
+.calendar__date {
+  align-self: flex-start;
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+
+.calendar__day--today .calendar__date {
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  background: var(--primary-color);
+  color: #fff;
+}
+
+.calendar__chip {
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  background: #eceff1;
+  color: #37474f;
+  font-size: 1.15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calendar__chip--term { background: #e3f2fd; color: #0d47a1; }
+.calendar__chip--assessment { background: #fde7ea; color: #b00020; }
+.calendar__chip--meeting { background: #fff4dc; color: #7a5000; }
+.calendar__chip--activity { background: #e3f4e5; color: #1b5e20; }
+.calendar__chip--holiday { background: #f3e5f5; color: #6a1b9a; }
+
+.calendar__more {
+  font-size: 1.1rem;
+  color: #666;
+}
+
+// Shown instead of the titles on phones.
+.calendar__dot {
+  display: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--primary-color);
+}
+
+.event-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.event-item {
+  padding: 1rem 1.4rem;
+  border: 1px solid var(--line-color);
+  border-left: 4px solid #90a4ae;
+  border-radius: 6px;
+  background: #fff;
+  text-align: left;
+
+  h4 {
+    margin: 0.4rem 0;
+  }
+}
+
+.event-item--term { border-left-color: #1565c0; }
+.event-item--assessment { border-left-color: #b00020; }
+.event-item--meeting { border-left-color: #b26a00; }
+.event-item--activity { border-left-color: #2e7d32; }
+.event-item--holiday { border-left-color: #6a1b9a; }
+
+.event-item__meta {
+  color: #555;
+  font-size: 1.3rem;
+}
+
+.event-item__body {
+  white-space: pre-line;
+}
+
+.event-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  margin-top: 0.6rem;
+
+  .link-button {
+    margin-left: 0;
+  }
+}
+
+// Month calendar in the side column.
+.mini-cal__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.2rem;
+
+  a {
+    font-weight: 700;
+    color: var(--accent-color);
+  }
+
+  button {
+    width: 3rem;
+    height: 3rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line-color);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--primary-color);
+    font-size: 1.5rem;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+  }
+}
+
+.mini-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.4rem 0;
+  text-align: center;
+}
+
+.mini-cal__weekday {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--portal-grey);
+  padding-bottom: 0.4rem;
+}
+
+.mini-cal__day {
+  position: relative;
+  justify-self: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  color: var(--text-color);
+
+  &.is-other {
+    color: #b5bfb9;
+  }
+
+  // A small dot under days with events.
+  &.has-events::after {
+    content: "";
+    position: absolute;
+    bottom: 0.2rem;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--primary-color);
+  }
+
+  &.is-today {
+    background: var(--portal-gradient);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 0.3rem 0.8rem rgb(27 107 52 / 30%);
+
+    &::after {
+      background: #fff;
+    }
+  }
+}
+
+.coming-up {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  strong,
+  small {
+    display: block;
+  }
+
+  small {
+    color: #666;
+  }
+}
+
+@media (max-width: 768px) {
+  .calendar__nav {
+    gap: 0.6rem;
+
+    .portal-button {
+      padding-inline: 1.2rem;
+    }
+
+    h3 {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      font-size: 1.6rem;
+    }
+  }
+
+  .calendar__day {
+    min-height: 4.5rem;
+    align-items: center;
+  }
+
+  .calendar__date {
+    align-self: center;
+  }
+
+  .calendar__chip,
+  .calendar__more {
+    display: none;
+  }
+
+  .calendar__dot {
+    display: block;
+  }
+}

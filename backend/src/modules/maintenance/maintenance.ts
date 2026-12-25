@@ -3,7 +3,7 @@
 // While it is on:
 // - the super admin uses the portal as normal;
 // - everyone else's portal requests get 503 { maintenance: true }, and they can't log in;
-// - the public website's news still loads; the contact and application forms say to try later.
+// - the public website's news and events still load; the contact and application forms say to try later.
 import type { NextFunction, Request, Response } from "express";
 import { Schema, model } from "mongoose";
 import { optionalUser } from "../../middleware/auth.js";
@@ -61,6 +61,7 @@ const OPEN_ALWAYS = [/^\/api\/health$/, /^\/api\/maintenance$/, /^\/api\/auth\/(
 const OPEN_FOR_READING = [
   /^\/api\/auth\/me$/, // so the site knows who is logged in and can show the right page
   /^\/api\/announcements\/(public|files\/)/,
+  /^\/api\/events\/public$/,
 ];
 
 export async function maintenanceGate(req: Request, res: Response, next: NextFunction) {
