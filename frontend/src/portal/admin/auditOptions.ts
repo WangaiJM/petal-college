@@ -32,12 +32,15 @@ export const areaNames: Record<string, string> = {
   progression: "Progression and completion",
   fees: "Fees",
   applications: "Applications",
+  timetable: "Timetables",
+  attendance: "Attendance",
+  events: "Calendar",
   contact: "Website messages",
   "email-log": "Email",
   maintenance: "Maintenance mode",
 };
 
-// [method, address pattern, words]. ":id" stands for any record id.
+// [method, address pattern, words]. ":id" stands for any record id, ":date" for a day.
 const actionList: [string, string, string][] = [
   ["", "login", "Logged in"],
   ["", "login-failed", "Failed login"],
@@ -122,6 +125,17 @@ const actionList: [string, string, string][] = [
   ["POST", "/api/applications/:id/reopen", "Opened an application again"],
   ["POST", "/api/applications/:id/admit", "Admitted an applicant"],
   ["DELETE", "/api/applications/:id", "Deleted an application"],
+  ["PUT", "/api/timetable/settings", "Changed the periods or rooms"],
+  ["PUT", "/api/timetable/cohorts/:id/lessons", "Changed a timetable"],
+  ["DELETE", "/api/timetable/cohorts/:id/lessons", "Cleared a timetable"],
+  ["PUT", "/api/attendance/settings", "Changed the lowest attendance"],
+  ["PUT", "/api/attendance/register", "Took or corrected a register"],
+  ["DELETE", "/api/attendance/registers/:id", "Deleted a register"],
+  ["POST", "/api/events", "Added a calendar event"],
+  ["PATCH", "/api/events/:id", "Edited a calendar event"],
+  ["DELETE", "/api/events/:id", "Deleted a calendar event"],
+  ["PUT", "/api/events/:id/dates/:date", "Changed one date of a repeating event"],
+  ["DELETE", "/api/events/:id/dates/:date", "Removed one date of a repeating event"],
   ["PATCH", "/api/contact/:id", "Marked a website message"],
   ["DELETE", "/api/contact/:id", "Deleted a website message"],
   ["POST", "/api/announcements", "Posted an announcement"],
@@ -137,7 +151,7 @@ const actionList: [string, string, string][] = [
 const actionWords = new Map(actionList.map(([method, path, words]) => [`${method} ${path}`.trim(), words]));
 
 export function actionName(entry: AuditEntry) {
-  return actionWords.get(entry.action.replace(/\/$/, "")) ?? entry.action;
+  return actionWords.get(entry.action.replace(/\/$/, "").replace(/\d{4}-\d{2}-\d{2}/, ":date")) ?? entry.action;
 }
 
 // The Audit Log as CSV, for Excel: one row per entry, newest first, with the same words as the page.

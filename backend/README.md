@@ -18,7 +18,7 @@ npm run dev              # http://localhost:5100
 | `npm run dev` | Runs the API and restarts on changes |
 | `npm run typecheck` | Checks types in `src/` and `scripts/` |
 | `npm run build`, `npm start` | Builds into `dist/`, then runs the build |
-| `npm run sample-data` | Fills an empty portal with made-up programmes, units, fees and cohorts, to try it out. Not for the live server |
+| `npm run sample-data` | Fills an empty portal with made-up programmes, units, fees, cohorts, rooms and timetables, to try it out. Not for the live server |
 | `npm run demo-logins` | Adds a demo login for each role and a few trainees, and prints their password; `-- --remove` takes them away. Not for the live server |
 | `npm run superadmin -- <email> [first] [last]` | Makes an account the super admin; also `--remove <email>` and `--list` |
 | `npm run reset-password -- <email or admission no.>` | Emergency reset: prints a temporary password |
@@ -64,6 +64,14 @@ All are in `.env` and explained in `.env.example`. While `SMTP_HOST` is empty, e
 | See who applied for what, record the application fee | ✓ | ✓ | Bursar only | | |
 | Fees: structures, billing, payments, bursaries, balances, reminders | ✓ | ✓ | Bursar only | | |
 | See a trainee's fee statement and receipts | ✓ | ✓ | Bursar only | Own | Linked |
+| Set periods, rooms and timetables | ✓ | ✓ | | | |
+| See timetables | ✓ | ✓ | ✓ | Own | Linked |
+| Take and correct registers | ✓ | ✓ | Units they train; whole cohort for its coordinator | | |
+| See attendance | ✓ | ✓ | Units they train; whole cohort for its coordinator and the Principal | Own | Linked |
+| Set the lowest attendance | ✓ | ✓ | | | |
+| See the calendar | ✓ | ✓ | ✓ | Addressed to trainees | Addressed to guardians |
+| Add calendar events for staff and trainees | ✓ | ✓ | ✓ | | |
+| Add calendar events for guardians and the website | ✓ | ✓ | Principal only | | |
 | Website messages, user accounts | ✓ | ✓ | | | |
 | Change admin accounts, email log, audit log, maintenance mode | ✓ | | | | |
 
@@ -91,6 +99,9 @@ All start with `/api`.
 | `/progression` | Each cohort's outstanding units, moving to the next module, completion, the log with undo, and PDF transcripts |
 | `/fees` | Fee structures, billing a term, invoices, payments, balances, reminders, and PDF receipts and statements; `/fees/mine` is what trainees and guardians see |
 | `/applications` | The website's application form (no login), an applicant's own page (`/applications/mine`, opened with her key), and the office's part: documents, the fee, decisions, admission letters, settings |
+| `/timetable` | Periods and rooms, each cohort's lessons, clashes, and timetables as PDFs; `/timetable/mine` is the logged-in person's own |
+| `/attendance` | The day's sessions, registers, and attendance by cohort, unit and trainee; `/attendance/mine` is what trainees and guardians see |
+| `/events` | The calendar, with CDACC's dates; `/events/public` needs no login |
 | `/contact` | Website contact form (no login) and the admin inbox |
 | `/email-log` | Emails sent, waiting, failed and bounced |
 | `/dashboard/stats` | Figures on the dashboard |
@@ -105,7 +116,7 @@ All start with `/api`.
 4. Set `res.locals.auditLabel` on changes, so the audit log names the item.
 
 ## Things to know
-- **What can't be deleted:** a department with programmes, a programme with cohorts or applications, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks, evidence or a CDACC entry, a trainee with a certificate, a trainee or cohort with fee records, an assessment series with entries, and an application that was admitted or has a payment. Deleting a programme deletes its units and fee structures.
+- **What can't be deleted:** a department with programmes, a programme with cohorts or applications, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks, evidence, attendance registers or a CDACC entry, a trainee with a certificate, a trainee or cohort with fee records, an assessment series with entries, and an application that was admitted or has a payment. Deleting a programme deletes its units and fee structures.
 - **An account that is deleted or stops being staff** loses its units and cohorts (`removeFromTeaching`).
 - **A trainee's login follows her record.** Names, admission number, phone and email are changed on the record, not on the Users page. Completed and withdrawn switch the login off; active and deferred switch it on.
 - **Temporary passwords** made for trainees are random, different for each, sent in the answer once and never stored or logged. Admission numbers are easy to guess, so never give everyone the same one.
@@ -129,6 +140,11 @@ All start with `/api`.
 - **Applications are closed until an admin opens them** in Application Settings, and also while no programme is marked as offered. Documents have their own collection and their own space limit, like evidence.
 - **Admitting is claimed first**, so pressing twice can't make two trainees. Deleting that trainee's record opens the application again.
 - **The application fee is an ordinary payment** with an `application` instead of a `trainee`: it has a receipt and is in the day's takings, but never in a fee balance.
+- **A lesson has no trainer of its own:** it is whoever trains that unit in that cohort (`UnitTrainer`), so a change of trainer changes the timetable too.
+- **Clashes only warn** (`findClashes()` in `timetable/lessons.ts`). A period or room used in a timetable can't be removed.
+- **A register keeps its own date and times**, so changing the timetable later doesn't alter past attendance. There is one for each cohort, unit, day and starting time.
+- **How attendance is counted** is decided in `attendance/tally.ts`. The lowest attendance is a placeholder of 75% that only colours figures red.
+- **CDACC dates in the calendar come from the assessment series**, so they are entered once. The registration deadline is shown to staff only.
 - **M-Pesa is left out for now**: no payment type and no automatic link.
 - **All PDFs are drawn with `services/pdf.ts`** (letterhead, tables, signature line, page numbers).
 - Imports end in `.js` even though the files are `.ts`; Node needs this.

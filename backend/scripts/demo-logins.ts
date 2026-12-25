@@ -10,6 +10,7 @@ import mongoose from "mongoose";
 import { connectDatabase } from "../src/config/db.js";
 import { isProduction } from "../src/config/env.js";
 import { Attempt } from "../src/modules/assessment/attempt.model.js";
+import { Register } from "../src/modules/attendance/register.model.js";
 import { Certificate } from "../src/modules/cdacc/certificate.model.js";
 import { Entry } from "../src/modules/cdacc/entry.model.js";
 import { Cohort, cohortName } from "../src/modules/cohorts/cohort.model.js";
@@ -53,6 +54,8 @@ if (process.argv.includes("--remove")) {
   await Verification.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
   await Invoice.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
   await Payment.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
+  await Register.updateMany({}, { $pull: { records: { trainee: { $in: trainees.map((t) => t._id) } } } });
+  await Register.deleteMany({ records: { $size: 0 } });
   await ProgressionRun.updateMany({}, { $pull: { entries: { trainee: { $in: trainees.map((t) => t._id) } } } });
   await Trainee.deleteMany({ admissionNo: DEMO_NUMBER });
   for (const user of demoUsers) {

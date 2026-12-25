@@ -7,6 +7,7 @@ import { useAuth } from "../../auth/authContext";
 import { managesFees } from "../fees/feeOptions";
 import { errorText } from "../../utils/errors";
 import ResultsCard from "../assessment/ResultsCard";
+import AttendanceCard from "../attendance/AttendanceCard";
 import OfficialCard from "../cdacc/OfficialCard";
 import GuardiansCard from "./GuardiansCard";
 import LoginCard from "./LoginCard";
@@ -91,6 +92,7 @@ const TraineePage = () => {
       )}
 
       <ResultsCard traineeId={trainee.id} />
+      <AttendanceCard traineeId={trainee.id} />
       <OfficialCard traineeId={trainee.id} programmeName={trainee.programmeName} canEdit={isAdmin} />
       {isAdmin && <LoginCard trainee={trainee} onChange={reload} />}
       <GuardiansCard trainee={trainee} canEdit={isAdmin} onChange={reload} />

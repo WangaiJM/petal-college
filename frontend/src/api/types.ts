@@ -596,3 +596,122 @@ export type ApplicationDetail = ApplicationRow & {
   cohorts?: { id: string; name: string; isHers: boolean }[];
   suggestedNumber?: string;
 };
+
+// ---------- Timetable ----------
+export type Period = { id: string; name: string; start: string; end: string; isBreak: boolean };
+export type Room = { id: string; name: string };
+export type Lesson = {
+  id: string;
+  day: number; // Monday is 1
+  periodId: string;
+  cohortId: string;
+  cohortName: string;
+  unitId: string;
+  unitName: string;
+  unitCode: string;
+  moduleNumber: number;
+  trainerName?: string;
+  roomId?: string;
+  roomName?: string;
+};
+export type TimetableClash = { kind: "trainer" | "room"; name: string; when: string; lessons: string[] };
+export type CohortTimetableData = {
+  cohortId: string;
+  cohortName: string;
+  isActive: boolean;
+  modules: string[];
+  currentModule: number;
+  periods: Period[];
+  rooms: Room[];
+  units: Unit[];
+  lessons: Lesson[];
+  clashes: TimetableClash[];
+};
+export type MyTimetables = { periods: Period[]; timetables: { title: string; ownLessons: boolean; lessons: Lesson[] }[] };
+
+// ---------- Attendance ----------
+export type AttendanceStatus = "present" | "late" | "absent" | "excused";
+export type AttendanceTally = Record<AttendanceStatus, number> & { sessions: number; percent: number | null };
+export type RegisterSummary = AttendanceTally & { id: string; takenByName?: string };
+export type AttendanceDayData = {
+  date: string;
+  today: string;
+  holiday?: string;
+  sessions: {
+    cohortId: string;
+    cohortName: string;
+    unitId: string;
+    unitName: string;
+    unitCode: string;
+    start: string;
+    end: string;
+    roomName?: string;
+    trainerName?: string;
+    register?: RegisterSummary;
+  }[];
+  cohorts: { cohortId: string; cohortName: string; currentModule: number; units: { id: string; name: string; code: string; moduleNumber: number }[] }[];
+};
+export type RegisterData = {
+  cohortId: string;
+  cohortName: string;
+  unit: Unit;
+  date: string;
+  start: string;
+  end?: string; // left out until it is taken
+  registerId?: string;
+  takenByName?: string;
+  takenAt?: string;
+  canTake: boolean;
+  trainees: { id: string; name: string; admissionNo: string; status?: AttendanceStatus; note: string }[];
+};
+export type CohortAttendanceData = {
+  cohortId: string;
+  cohortName: string;
+  modules: string[];
+  currentModule: number;
+  minPercent: number;
+  units: (Unit & { sessions: number })[];
+  trainees: { id: string; name: string; admissionNo: string; inCohort: boolean; cells: Record<string, AttendanceTally> }[]; // by unit id
+};
+export type UnitAttendanceData = {
+  cohortId: string;
+  cohortName: string;
+  unit: Unit;
+  minPercent: number;
+  canTake: boolean;
+  registers: (RegisterSummary & { date: string; start: string; end: string })[];
+  trainees: (AttendanceTally & { id: string; name: string; admissionNo: string })[];
+};
+export type TraineeAttendance = {
+  traineeId: string;
+  name: string;
+  admissionNo: string;
+  minPercent: number;
+  overall: AttendanceTally;
+  units: (AttendanceTally & { unit: Unit })[];
+  notPresent: { id: string; date: string; start: string; end: string; unitName: string; status: AttendanceStatus; note?: string }[];
+};
+
+// ---------- Calendar ----------
+export type EventCategory = "term" | "assessment" | "meeting" | "activity" | "holiday" | "other";
+export type EventRepeat = "none" | "weekly" | "fortnightly" | "monthly" | "yearly";
+// One date of an event. A repeating event is sent once for each date, always with the same id.
+export type CalendarEvent = {
+  id: string;
+  title: string;
+  description?: string;
+  category: EventCategory;
+  startDate: string; // YYYY-MM-DD
+  endDate: string;
+  startTime?: string; // left out when it lasts all day
+  endTime?: string;
+  location?: string;
+  audience?: Audience[]; // only sent to staff
+  authorName?: string;
+  canEdit?: boolean;
+  fromCdacc?: boolean; // from the assessment series, so it is changed there
+  repeat?: EventRepeat; // left out when it doesn't repeat
+  repeatUntil?: string;
+  seriesStartDate?: string;
+  seriesEndDate?: string;
+};

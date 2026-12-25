@@ -64,6 +64,16 @@ const MyFees = lazy(() => import("../portal/fees/MyFees"));
 const Applications = lazy(() => import("../portal/applications/Applications"));
 const ApplicationPage = lazy(() => import("../portal/applications/ApplicationPage"));
 const ApplicationSettings = lazy(() => import("../portal/applications/ApplicationSettings"));
+const Timetables = lazy(() => import("../portal/timetable/Timetables"));
+const CohortTimetable = lazy(() => import("../portal/timetable/CohortTimetable"));
+const TimetableSettings = lazy(() => import("../portal/timetable/TimetableSettings"));
+const MyTimetable = lazy(() => import("../portal/timetable/MyTimetable"));
+const AttendanceDay = lazy(() => import("../portal/attendance/AttendanceDay"));
+const TakeRegister = lazy(() => import("../portal/attendance/TakeRegister"));
+const CohortAttendance = lazy(() => import("../portal/attendance/CohortAttendance"));
+const UnitAttendance = lazy(() => import("../portal/attendance/UnitAttendance"));
+const MyAttendance = lazy(() => import("../portal/attendance/MyAttendance"));
+const Calendar = lazy(() => import("../portal/calendar/Calendar"));
 const Messages = lazy(() => import("../portal/admin/Messages"));
 const EmailLog = lazy(() => import("../portal/admin/EmailLog"));
 const Users = lazy(() => import("../portal/admin/Users"));
@@ -136,6 +146,16 @@ const AppRoutes = () => {
           <Route path="applications" element={<ProtectedRoute fees><Applications /></ProtectedRoute>} />
           <Route path="applications/settings" element={<ProtectedRoute roles={["admin"]}><ApplicationSettings /></ProtectedRoute>} />
           <Route path="applications/:id" element={<ProtectedRoute fees><ApplicationPage /></ProtectedRoute>} />
+          <Route path="calendar" element={<Calendar />} />
+          <Route path="my-timetable" element={<MyTimetable />} />
+          <Route path="timetables" element={<ProtectedRoute roles={["admin", "staff"]}><Timetables /></ProtectedRoute>} />
+          <Route path="timetable-settings" element={<ProtectedRoute roles={["admin"]}><TimetableSettings /></ProtectedRoute>} />
+          <Route path="cohorts/:id/timetable" element={<ProtectedRoute roles={["admin", "staff"]}><CohortTimetable /></ProtectedRoute>} />
+          <Route path="attendance" element={<ProtectedRoute roles={["admin", "staff"]}><AttendanceDay /></ProtectedRoute>} />
+          <Route path="attendance/register" element={<ProtectedRoute roles={["admin", "staff"]}><TakeRegister /></ProtectedRoute>} />
+          <Route path="cohorts/:id/attendance" element={<ProtectedRoute roles={["admin", "staff"]}><CohortAttendance /></ProtectedRoute>} />
+          <Route path="cohorts/:id/units/:unitId/attendance" element={<ProtectedRoute roles={["admin", "staff"]}><UnitAttendance /></ProtectedRoute>} />
+          <Route path="my-attendance" element={<ProtectedRoute roles={["trainee", "guardian"]}><MyAttendance /></ProtectedRoute>} />
           <Route path="messages" element={<ProtectedRoute roles={["admin"]}><Messages /></ProtectedRoute>} />
           <Route path="users" element={<ProtectedRoute roles={["admin"]}><Users /></ProtectedRoute>} />
           <Route path="email-log" element={<ProtectedRoute superAdmin><EmailLog /></ProtectedRoute>} />

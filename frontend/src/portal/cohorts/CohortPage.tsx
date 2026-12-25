@@ -109,6 +109,8 @@ const CohortPage = () => {
         <Link to={`/portal/trainees?cohortId=${cohort.id}`}>
           {cohort.traineeCount} active {cohort.traineeCount === 1 ? "trainee" : "trainees"}
         </Link>
+        {" · "}<Link to={`/portal/cohorts/${cohort.id}/timetable`}>Timetable</Link>
+        {seesResults && <>{" · "}<Link to={`/portal/cohorts/${cohort.id}/attendance`}>Attendance</Link></>}
         {seesResults && <>{" · "}<Link to={`/portal/cohorts/${cohort.id}/results`}>Results</Link></>}
         {seesEvidence && <>{" · "}<Link to={`/portal/cohorts/${cohort.id}/portfolio`}>Evidence</Link></>}
         {seesResults && <>{" · "}<Link to={`/portal/cohorts/${cohort.id}/cdacc`}>CDACC</Link></>}
@@ -152,6 +154,7 @@ const CohortPage = () => {
                     <th>Trainer</th>
                     <th>Marks</th>
                     <th>Evidence</th>
+                    <th>Attendance</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -185,6 +188,11 @@ const CohortPage = () => {
                       <td>
                         {(seesEvidence || unit.trainerId === user?.id) && (
                           <Link to={`/portal/cohorts/${cohort.id}/units/${unit.id}/evidence`}>Evidence</Link>
+                        )}
+                      </td>
+                      <td>
+                        {(seesResults || unit.trainerId === user?.id) && (
+                          <Link to={`/portal/cohorts/${cohort.id}/units/${unit.id}/attendance`}>Attendance</Link>
                         )}
                       </td>
                     </tr>

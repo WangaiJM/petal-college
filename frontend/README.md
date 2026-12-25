@@ -9,7 +9,7 @@ npm run dev      # http://localhost:5400
 npm run lint
 npm run build    # checks types, then builds into dist/
 ```
-The portal, the contact form and the news on the Home page need the backend running too; see [backend/README.md](../backend/README.md). `/api` addresses are passed on to it (`vite.config.ts`).
+The portal, the contact form and the news and events on the Home page need the backend running too; see [backend/README.md](../backend/README.md). `/api` addresses are passed on to it (`vite.config.ts`).
 
 ## Publishing
 **Don't publish this version until the backend is hosted:** the contact form and the Portal link need it. Without it, the form says the message was not sent and gives the phone number and email address.
