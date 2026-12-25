@@ -7,9 +7,12 @@ import type { Types } from "mongoose";
 import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
+import { today } from "../../utils/date.js";
 import { looksLike } from "../../utils/fileTypes.js";
 import { Attempt } from "../assessment/attempt.model.js";
 import { emailPasswordLink } from "../auth/passwordLink.js";
+import { Certificate } from "../cdacc/certificate.model.js";
+import { Entry } from "../cdacc/entry.model.js";
 import { Cohort } from "../cohorts/cohort.model.js";
 import { Evidence } from "../portfolio/evidence.model.js";
 import { Verification } from "../portfolio/verification.model.js";
@@ -33,7 +36,6 @@ const router = Router();
 router.use(requireAuth);
 
 const optionalText = (max: number) => z.string().trim().max(max, `At most ${max} characters`);
-const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Nairobi" }); // YYYY-MM-DD
 
 // The whole form is sent each time. "" means empty.
 const traineeSchema = z
@@ -241,6 +243,9 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
   }
   if (await Evidence.exists({ trainee: trainee._id })) {
     throw new ApiError(400, "This trainee has evidence in her portfolio, so her record cannot be deleted. Set her status to Withdrawn instead.");
+  }
+  if ((await Entry.exists({ trainee: trainee._id })) || (await Certificate.exists({ trainee: trainee._id }))) {
+    throw new ApiError(400, "This trainee has a CDACC registration or certificate, so her record cannot be deleted. Set her status to Withdrawn instead.");
   }
   await Verification.deleteMany({ trainee: trainee._id });
   await TraineePhoto.deleteMany({ trainee: trainee._id });

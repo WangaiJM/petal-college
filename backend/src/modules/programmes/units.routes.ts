@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { Attempt } from "../assessment/attempt.model.js";
+import { Entry } from "../cdacc/entry.model.js";
 import { UnitTrainer } from "../cohorts/unitTrainer.model.js";
 import { Evidence } from "../portfolio/evidence.model.js";
 import { Verification } from "../portfolio/verification.model.js";
@@ -85,6 +86,7 @@ router.delete("/:id", async (req, res) => {
   const unit = await findUnit(req.params.id);
   if (await Attempt.exists({ unit: unit._id })) throw new ApiError(400, `${unit.name} has marks, so it cannot be deleted.`);
   if (await Evidence.exists({ unit: unit._id })) throw new ApiError(400, `${unit.name} has evidence, so it cannot be deleted.`);
+  if (await Entry.exists({ unit: unit._id })) throw new ApiError(400, `Trainees are entered with CDACC for ${unit.name}, so it cannot be deleted.`);
   await UnitTrainer.deleteMany({ unit: unit._id });
   await Verification.deleteMany({ unit: unit._id });
   await unit.deleteOne();

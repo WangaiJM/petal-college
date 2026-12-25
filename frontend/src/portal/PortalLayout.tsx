@@ -9,6 +9,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { api } from "../api/client";
 import { useAuth, type Role } from "../auth/authContext";
 import {
+  AwardIcon,
   BellIcon,
   BookIcon,
   CapIcon,
@@ -75,6 +76,17 @@ const menuSections: MenuSection[] = [
       { to: "/portal/portfolio-settings", label: "Portfolio Settings", roles: ["admin"] },
       { to: "/portal/my-portfolio", label: "My Portfolio", roles: ["trainee"] },
       { to: "/portal/my-portfolio", label: "Portfolios", roles: ["guardian"] },
+    ],
+  },
+  {
+    title: "CDACC",
+    icon: AwardIcon,
+    links: [
+      { to: "/portal/cdacc", label: "Assessment Series", roles: ["admin"] },
+      { to: "/portal/certificates", label: "Certificates", roles: ["admin"] },
+      { to: "/portal/cdacc/checks", label: "Registration Checks", roles: ["admin"] },
+      { to: "/portal/my-cdacc", label: "My CDACC Results", roles: ["trainee"] },
+      { to: "/portal/my-cdacc", label: "CDACC Results", roles: ["guardian"] },
     ],
   },
   {
