@@ -3,6 +3,7 @@ import Footer from "./../../components/footer/Footer";
 
 import { FaPhoneAlt, FaEnvelope, FaMapMarkerAlt } from "react-icons/fa";
 
+import ContactForm from "./ContactForm";
 import "./Contacts.scss";
 
 const Contacts = () => {
@@ -26,22 +27,8 @@ const Contacts = () => {
           <section className="contact">
             <div className="contact__form">
               <h2>Contact Us</h2>
-              {/* The message form comes back in Phase 1, once there is a server to receive it. */}
-              <p>
-                For questions about courses, admissions or fees, please call or
-                email us.
-              </p>
-              <div className="contact__actions">
-                <a href="tel:+254768455739" className="contact__button">
-                  <FaPhoneAlt /> Call us
-                </a>
-                <a
-                  href="mailto:petalvtc@gmail.com"
-                  className="contact__button"
-                >
-                  <FaEnvelope /> Email us
-                </a>
-              </div>
+              <p>For questions about courses, admissions or fees, send us a message.</p>
+              <ContactForm />
             </div>
 
             <div className="contact__info">

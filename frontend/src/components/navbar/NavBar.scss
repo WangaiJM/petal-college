@@ -60,7 +60,8 @@
     font-weight: 600;
   }
 }
-@media (min-width: 720px) {
+// Below this width the full menu would squeeze the college name.
+@media (min-width: 1000px) {
   .nav {
     &__button {
       display: none;

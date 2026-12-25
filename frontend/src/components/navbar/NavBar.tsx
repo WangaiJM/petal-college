@@ -53,6 +53,11 @@ const NavBar = () => {
             Contacts
           </a>
         </li>
+        <li className="nav__item">
+          <a href="/login" className="nav__link">
+            Portal
+          </a>
+        </li>
       </ul>
     </nav>
   );

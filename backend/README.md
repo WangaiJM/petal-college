@@ -1,11 +1,69 @@
 # Backend
 
-**Not built yet.** This folder will hold the API and its database code. For the project as a whole, see [docs/README.md](../docs/README.md).
+The college's API: logins, accounts, announcements, website messages and email. Express 5, strict TypeScript, MongoDB (Mongoose) and zod. For the project as a whole, see [docs/README.md](../docs/README.md).
 
-## Planned
-- Express, strict TypeScript, MongoDB (through Mongoose) and zod to check input.
-- Runs on http://localhost:5100 during development.
-- One folder per feature in `src/modules/`, each with its data model and routes.
-- Settings and passwords in `.env`, with an `.env.example` listing the names only.
+## Setting up
+You need Node.js 22 and MongoDB running on your computer.
+```sh
+npm install
+cp .env.example .env     # then fill in JWT_SECRET; the file says how to make one
+npm run superadmin -- you@example.com Jane Doe
+npm run dev              # http://localhost:5100
+```
+`superadmin` creates the first account and prints a temporary password, which must be changed at the first login. All other accounts are made in the portal, under Users.
 
-Setup, commands, settings and routes will be described here as they are added.
+## Commands
+| Command | What it does |
+|---|---|
+| `npm run dev` | Runs the API and restarts on changes |
+| `npm run typecheck` | Checks types in `src/` and `scripts/` |
+| `npm run build`, `npm start` | Builds into `dist/`, then runs the build |
+| `npm run superadmin -- <email> [first] [last]` | Makes an account the super admin; also `--remove <email>` and `--list` |
+| `npm run reset-password -- <email or admission no.>` | Emergency reset: prints a temporary password |
+
+## Settings
+All are in `.env` and explained in `.env.example`. While `SMTP_HOST` is empty, emails are printed in the terminal and logged, not sent.
+
+## Layout
+| Folder | What it holds |
+|---|---|
+| `src/app.ts`, `src/server.ts` | Builds the app; starts it |
+| `src/config/` | Settings and the database connection |
+| `src/middleware/` | Login and role checks, error answers |
+| `src/modules/<feature>/` | One folder per feature: data models and routes |
+| `src/services/` | Sending email: template, queue, bounce check |
+| `scripts/` | Commands run by hand on the server |
+
+## Who may do what
+| | Super admin | Admin | Staff | Trainee | Guardian |
+|---|---|---|---|---|---|
+| Read announcements addressed to them | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Post to staff and trainees | ✓ | ✓ | ✓ | | |
+| Post to guardians and the website | ✓ | ✓ | Principal only | | |
+| Website messages, user accounts | ✓ | ✓ | | | |
+| Admin accounts, email log, audit log, maintenance mode | ✓ | | | | |
+
+## Routes
+All start with `/api`.
+| Address | Purpose |
+|---|---|
+| `/auth` | Log in and out, change password, password links by email |
+| `/users` | Accounts |
+| `/announcements` | Announcements and their files; `/announcements/public` needs no login |
+| `/contact` | Website contact form (no login) and the admin inbox |
+| `/email-log` | Emails sent, waiting, failed and bounced |
+| `/dashboard/stats` | Figures on the dashboard |
+| `/audit` | Every change and login |
+| `/maintenance` | Closes the portal to all but the super admin |
+| `/health` | Says the API is running |
+
+## Adding a feature
+1. Make `src/modules/<feature>/` with `<name>.model.ts` and `<feature>.routes.ts`, and mount it in `app.ts`.
+2. Check input with zod in the route. Don't put `.default()` in a schema used for edits: fields left out would be reset.
+3. Throw `new ApiError(status, message)` for expected problems.
+4. Set `res.locals.auditLabel` on changes, so the audit log names the item.
+
+## Things to know
+- Imports end in `.js` even though the files are `.ts`; Node needs this.
+- Emails wait in a queue in the database and go out within `MAIL_MAX_PER_HOUR`.
+- Limits: 10 logins per 15 minutes and 5 contact messages per hour from one address.

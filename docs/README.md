@@ -14,27 +14,31 @@ The website of Petal Ladies VTC, a ladies-only college in Naivasha, Kenya, offer
 | [backend/README.md](../backend/README.md) | The API and database only |
 
 ## What is here today
-A public website: Home, About Us, Admissions, Programs, Gallery, Donate and Contacts.
+- **Public website:** Home (with news), About Us, Admissions, Programs, Gallery, Donate, and Contacts with a message form.
+- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, email log, audit log and maintenance mode.
 
 ## What is coming
-A management system for staff and trainees, with optional access for guardians. In order:
-1. Logins, email, announcements and website messages
-2. Courses, units and intakes
-3. Trainee records
-4. Unit assessment and portfolios of evidence
-5. CDACC registration and official results, then progression to the next module
-6. Fees and online applications
-7. Attendance, timetable, industrial attachment and website editing
+In order:
+1. Courses, units and intakes
+2. Trainee records
+3. Unit assessment and portfolios of evidence
+4. CDACC registration and official results, then progression to the next module
+5. Fees and online applications
+6. Attendance, timetable, industrial attachment and website editing
 
 ## How the parts fit together
-- `frontend/` is what people see in the browser: the public website, and later the portal under `/login` and `/portal`.
-- `backend/` will be the API that stores data and checks who may see it. It is not built yet.
-- The frontend will reach the backend only through addresses starting with `/api`. All access rules are enforced in the backend.
+- `frontend/` is what people see in the browser: the public website, and the portal under `/login` and `/portal`.
+- `backend/` is the API that stores data, checks who may see it and sends email.
+- The frontend reaches the backend only through addresses starting with `/api`. All access rules are enforced in the backend.
 
 | On a developer's computer | Address |
 |---|---|
 | Website and portal | http://localhost:5400 |
-| API (planned) | http://localhost:5100 |
+| API | http://localhost:5100 |
+
+To run it all: start the backend first ([setup](../backend/README.md#setting-up)), then the frontend with `npm run dev`.
+
+To go online, the backend must be hosted before or together with the new website.
 
 ## Rules for both parts
 - Simple, strict TypeScript: no `.js`/`.jsx` source files, no `any`, no `@ts-ignore`.

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router";
 
+import AuthProvider from "./auth/AuthProvider";
 import AppRoutes from "./routes/AppRoutes";
 import { isPublicPage } from "./protect";
 
@@ -13,9 +14,9 @@ const App = () => {
   }, [pathname]);
 
   return (
-    <div>
+    <AuthProvider>
       <AppRoutes />
-    </div>
+    </AuthProvider>
   );
 };
 export default App;

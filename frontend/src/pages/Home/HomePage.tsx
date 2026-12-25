@@ -2,6 +2,7 @@ import NavBar from "../../components/navbar/NavBar";
 import Banner from "../../components/banner/Banner";
 import WelcomeSection from "../../components/welcome/WelcomeSection";
 import Card from "../../components/card/Card";
+import NewsSection from "../../components/NewsSection/NewsSection";
 import Partners from "../../components/partners/Partners";
 import Footer from "../../components/footer/Footer";
 
@@ -67,6 +68,10 @@ const HomePage = () => {
           </div>
         </div>
       </section>
+
+      <div className="container">
+        <NewsSection />
+      </div>
 
       <Partners />
       <Footer />
