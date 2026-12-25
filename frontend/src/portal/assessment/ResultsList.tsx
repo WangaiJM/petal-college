@@ -18,12 +18,18 @@ const ResultsList = ({ report }: Props) => {
     return <p className="portal-muted">There are no units to show yet.</p>;
   }
 
+  // Units of earlier modules she has not passed yet: they stay on her list as her cohort moves on.
+  const carried = report.units.filter((u) => u.unit.moduleNumber < (report.currentModule ?? 1) && u.attempts.at(-1)?.result.outcome !== "competent");
+
   return (
     <>
       <p>
         Competent in <strong>{report.competentCount} of {report.units.length}</strong> units ·{" "}
         <a href={reportUrl(report.traineeId)} target="_blank" rel="noreferrer">Progress report (PDF)</a>
       </p>
+      {carried.length > 0 && (
+        <p className="portal-notice">Outstanding from earlier modules: {carried.map((u) => u.unit.name).join(", ")}</p>
+      )}
       {groups.filter((g) => g.units.length > 0).map((group) => (
         <Fragment key={group.title}>
           <h4 className="results-list__title">{group.title}</h4>

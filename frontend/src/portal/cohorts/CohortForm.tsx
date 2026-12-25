@@ -106,6 +106,11 @@ const CohortForm = ({ cohort, programmes = [], trainers, onSaved, onCancel }: Pr
           This cohort has finished
         </label>
       )}
+      {cohort && (
+        <p className="portal-muted portal-form__note">
+          To move on to the next module, use the cohort's Progression page: it shows who has units outstanding and can be undone. Change the module here only to correct a mistake.
+        </p>
+      )}
       {error && <p className="portal-error portal-form__note" role="alert">{error}</p>}
       <div className="portal-form__actions">
         <button className="portal-button" type="submit" disabled={saving}>

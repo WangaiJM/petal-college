@@ -33,7 +33,7 @@ All are in `.env` and explained in `.env.example`. While `SMTP_HOST` is empty, e
 | `src/config/` | Settings and the database connection |
 | `src/middleware/` | Login and role checks, error answers |
 | `src/modules/<feature>/` | One folder per feature: data models and routes |
-| `src/services/` | Sending email: template, queue, bounce check |
+| `src/services/` | Sending email (template, queue, bounce check) and drawing PDFs |
 | `scripts/` | Commands run by hand on the server |
 
 ## Who may do what
@@ -58,6 +58,8 @@ All are in `.env` and explained in `.env.example`. While `SMTP_HOST` is empty, e
 | Assessment series, registering, official results, certificates | ✓ | ✓ | | | |
 | See a cohort's readiness and official results | ✓ | ✓ | Its coordinator, and the Principal | | |
 | See a trainee's CDACC registrations, results and certificates | ✓ | ✓ | Her cohort's coordinator, and the Principal | Own | Linked |
+| Move a cohort to its next module, mark trainees as completed, undo | ✓ | ✓ | | | |
+| See a cohort's progression, print transcripts | ✓ | ✓ | Its coordinator, and the Principal | | |
 | Website messages, user accounts | ✓ | ✓ | | | |
 | Change admin accounts, email log, audit log, maintenance mode | ✓ | | | | |
 
@@ -78,6 +80,7 @@ All start with `/api`.
 | `/assessment` | Assessment rules, each unit's assessments, mark sheets (with import from a CSV file), releasing, results and PDF progress reports; `/assessment/mine` is what trainees and guardians see |
 | `/portfolio` | Evidence checklists, files, accepting and returning, the verifier's sample and sign-off, space used; `/portfolio/mine` is what trainees and guardians see |
 | `/cdacc` | Assessment series, readiness, registration lists and their download, official results, certificates; `/cdacc/mine` is what trainees and guardians see |
+| `/progression` | Each cohort's outstanding units, moving to the next module, completion, the log with undo, and PDF transcripts |
 | `/contact` | Website contact form (no login) and the admin inbox |
 | `/email-log` | Emails sent, waiting, failed and bounced |
 | `/dashboard/stats` | Figures on the dashboard |
@@ -105,6 +108,10 @@ All start with `/api`.
 - **Official CDACC results never touch the college's own.** They are on the entry (`CdaccEntry`); the college's are on the attempt. Sitting a unit again is a new entry in a later series.
 - **Readiness is a warning** (`cdacc/readiness.ts`), and what it asks for is a setting. What can't be overruled: a unit CDACC has already found her Competent in, one still awaiting a result, and a series past its last day.
 - **The registration download holds ID numbers.** It is for admins only and each one is written in the audit log. Its columns are a list in `cdacc.routes.ts`.
+- **Who has units outstanding, and who is complete**, is decided in `progression/standing.ts`: the latest released college result in every unit of her programme. CDACC results are shown but don't decide it.
+- **Every move and completion is logged** (`ProgressionRun`) with what was there before. Only a cohort's latest step can be undone. A move is refused if the cohort was edited since; in a completion, a trainee whose status was changed since is left alone.
+- **Completing switches her login off**, and undoing switches on only the logins it switched off.
+- **All PDFs are drawn with `services/pdf.ts`** (letterhead, tables, signature line, page numbers).
 - Imports end in `.js` even though the files are `.ts`; Node needs this.
 - Emails wait in a queue in the database and go out within `MAIL_MAX_PER_HOUR`.
 - Limits: 10 logins per 15 minutes and 5 contact messages per hour from one address.

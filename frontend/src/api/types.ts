@@ -170,6 +170,7 @@ export type Trainee = {
   admissionDate?: string;
   cdaccRegNo?: string;
   status: TraineeStatus;
+  completedOn?: string; // only while her status is completed
   statusNote?: string; // only sent to admins
   contactName?: string;
   contactPhone?: string;
@@ -263,6 +264,7 @@ export type TraineeReport = {
   cohortName?: string;
   programmeName?: string;
   modules: string[];
+  currentModule?: number; // left out when she has no cohort
   units: UnitResults[];
   otherUnits: UnitResults[]; // from a programme she has left
   competentCount: number;
@@ -393,3 +395,71 @@ export type Certificate = {
 };
 export type CertificateListItem = Certificate & { traineeId: string; name: string; admissionNo: string; phone?: string };
 export type OfficialRecord = { entries: OfficialEntry[]; certificates: Certificate[] };
+
+// ---------- Progression and completion ----------
+export type OutstandingUnit = {
+  code: string;
+  name: string;
+  moduleNumber: number;
+  assessed: boolean; // she has a released result, Not Yet Competent
+  waiting: boolean; // has marks that are not released yet
+};
+export type ProgressionTrainee = {
+  id: string;
+  name: string;
+  admissionNo: string;
+  status: TraineeStatus;
+  unitCount: number;
+  outstanding: OutstandingUnit[];
+  complete: boolean; // Competent in every unit
+};
+// A cohort moved to its next module, or trainees marked as completed.
+export type ProgressionStep = {
+  id: string;
+  kind: "module" | "completion";
+  fromModule?: number;
+  toModule?: number;
+  fromYear?: number;
+  toYear?: number;
+  completedOn?: string;
+  finishedCohort: boolean;
+  entries: { traineeId: string; name: string; admissionNo: string; carried: string[] }[];
+  at: string;
+  byName?: string; // left out when the account is gone or hidden
+  undoneAt?: string;
+  undoneByName?: string;
+  canUndo: boolean;
+};
+export type CohortProgressionData = {
+  today: string;
+  cohortId: string;
+  cohortName: string;
+  modules: string[];
+  currentModule: number;
+  yearOfStudy: number;
+  isActive: boolean;
+  trainees: ProgressionTrainee[];
+  runs: ProgressionStep[];
+};
+export type ProgressionCohort = {
+  id: string;
+  name: string;
+  programmeName: string;
+  modules: string[];
+  currentModule: number;
+  yearOfStudy: number;
+  active: number;
+  behind: number; // trainees with outstanding units up to this module
+  ready: number; // trainees who can be marked as completed
+};
+export type CompletedTrainee = {
+  id: string;
+  name: string;
+  admissionNo: string;
+  phone?: string;
+  cohortName?: string;
+  programmeName?: string;
+  completedOn?: string;
+  officialUnits: number; // units CDACC found her Competent in
+  certificate?: "waiting" | "collected";
+};

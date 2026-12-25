@@ -31,6 +31,7 @@ const traineeSchema = new Schema(
     admissionDate: { type: String },
     cdaccRegNo: { type: String, trim: true, uppercase: true },
     status: { type: String, enum: TRAINEE_STATUSES, default: "active" },
+    completedOn: { type: String }, // only while her status is completed
     statusNote: { type: String, trim: true }, // e.g. why she deferred and when she is due back
 
     // Who to call in an emergency, and who pays if not her or her family.
@@ -76,6 +77,7 @@ export type TraineeRecord = {
   admissionDate?: string;
   cdaccRegNo?: string;
   status: TraineeStatus;
+  completedOn?: string;
   statusNote?: string;
   contactName?: string;
   contactPhone?: string;
@@ -115,6 +117,7 @@ export function traineeView(t: TraineeRecord, viewer: "admin" | "self" | "other"
     admissionDate: t.admissionDate,
     cdaccRegNo: t.cdaccRegNo,
     status: t.status,
+    completedOn: t.completedOn,
     statusNote: viewer === "admin" ? t.statusNote : undefined,
     contactName: t.contactName,
     contactPhone: t.contactPhone,

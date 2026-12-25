@@ -28,6 +28,7 @@ const TraineeForm = ({ trainee, onSaved, onCancel }: Props) => {
     admissionDate: trainee?.admissionDate ?? "",
     cdaccRegNo: trainee?.cdaccRegNo ?? "",
     status: trainee?.status ?? "active",
+    completedOn: trainee?.completedOn ?? "",
     statusNote: trainee?.statusNote ?? "",
     contactName: trainee?.contactName ?? "",
     contactPhone: trainee?.contactPhone ?? "",
@@ -121,6 +122,12 @@ const TraineeForm = ({ trainee, onSaved, onCancel }: Props) => {
           ))}
         </select>
       </label>
+      {values.status === "completed" && (
+        <label className="portal-field">
+          Completed on (blank means today)
+          <input type="date" value={values.completedOn} onChange={(e) => update("completedOn", e.target.value)} />
+        </label>
+      )}
       <label className="portal-field">
         Note on her status
         <input

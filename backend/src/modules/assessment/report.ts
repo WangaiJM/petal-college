@@ -52,6 +52,7 @@ export async function buildReports(trainees: ReportTrainee[], withWaiting: boole
       cohortName: t.cohort ? cohortName(t.cohort, programme?.code ?? "") : undefined,
       programmeName: programme?.name,
       modules: programme?.modules ?? [],
+      currentModule: t.cohort?.currentModule,
       units,
       otherUnits: others,
       competentCount: units.filter((u) => u.attempts.at(-1)?.result.outcome === "competent").length,

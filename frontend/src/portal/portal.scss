@@ -2399,3 +2399,60 @@ a.portal-button {
   border: 1px solid var(--border-color);
   border-radius: 6px;
 }
+
+// ---------- Progression ----------
+.progression-picks,
+.progression-units,
+.progression-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.progression-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
+  gap: 0.8rem 2rem;
+  margin: 1.5rem 0;
+}
+
+.progression-finish {
+  display: block;
+}
+
+// Unit names wrap instead of stretching the table.
+.progression-units {
+  width: 34rem;
+  max-width: 60vw;
+  white-space: normal;
+
+  li + li {
+    margin-top: 0.4rem;
+  }
+}
+
+.progression-history {
+  margin-top: 2rem;
+}
+
+.progression-log {
+  > li {
+    padding: 1.2rem 0;
+  }
+
+  > li + li {
+    border-top: 1px solid var(--border-color);
+  }
+
+  details {
+    margin-top: 0.6rem;
+  }
+
+  summary {
+    cursor: pointer;
+  }
+
+  details ul {
+    margin: 0.6rem 0 0 2rem;
+  }
+}

@@ -52,6 +52,7 @@ const menuSections: MenuSection[] = [
     links: [
       { to: "/portal/my-units", label: "My Units", roles: ["admin", "staff"] },
       { to: "/portal/cohorts", label: "Cohorts", roles: ["admin", "staff"] },
+      { to: "/portal/progression", label: "Progression", roles: ["admin"] },
       { to: "/portal/programmes", label: "Programmes", roles: ["admin", "staff"] },
       { to: "/portal/programmes/import", label: "Import Units", roles: ["admin"] },
       { to: "/portal/departments", label: "Departments", roles: ["admin"] },

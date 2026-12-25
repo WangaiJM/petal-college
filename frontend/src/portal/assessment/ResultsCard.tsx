@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ApiRequestError, api } from "../../api/client";
 import type { TraineeReport } from "../../api/types";
 import { errorText } from "../../utils/errors";
+import { transcriptUrl } from "../progression/progressionOptions";
 import ResultsList from "./ResultsList";
 
 type Props = { traineeId: string };
@@ -24,6 +25,7 @@ const ResultsCard = ({ traineeId }: Props) => {
   return (
     <section className="portal-card">
       <h3>Results</h3>
+      {report && <p><a href={transcriptUrl(traineeId)} target="_blank" rel="noreferrer">Transcript (PDF)</a></p>}
       {report ? <ResultsList report={report} /> : <p className="portal-error" role="alert">{error}</p>}
     </section>
   );
