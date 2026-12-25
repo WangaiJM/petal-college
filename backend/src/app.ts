@@ -19,6 +19,7 @@ import maintenanceRoutes from "./modules/maintenance/maintenance.routes.js";
 import departmentRoutes from "./modules/programmes/departments.routes.js";
 import programmeRoutes from "./modules/programmes/programmes.routes.js";
 import unitRoutes from "./modules/programmes/units.routes.js";
+import traineeRoutes from "./modules/trainees/trainees.routes.js";
 import userRoutes from "./modules/users/users.routes.js";
 
 const app = express();
@@ -49,6 +50,7 @@ app.use("/api/departments", departmentRoutes);
 app.use("/api/programmes", programmeRoutes);
 app.use("/api/units", unitRoutes);
 app.use("/api/cohorts", cohortRoutes);
+app.use("/api/trainees", traineeRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/announcements", announcementRoutes);
 app.use("/api/email-log", emailRoutes);

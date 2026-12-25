@@ -11,6 +11,7 @@ import { useAuth, type Role } from "../auth/authContext";
 import {
   BellIcon,
   BookIcon,
+  CapIcon,
   ChevronDownIcon,
   CloseIcon,
   DashboardIcon,
@@ -32,8 +33,16 @@ type MenuSection = { title: string; icon: ComponentType<SVGProps<SVGSVGElement>>
 const everyone: Role[] = ["admin", "staff", "trainee", "guardian"];
 
 // Add new portal pages here as modules are built: put each in the section it belongs to,
-// or add a new section (e.g. "Trainees", "Assessment", "Fees").
+// or add a new section (e.g. "Assessment", "Fees").
 const menuSections: MenuSection[] = [
+  {
+    title: "Trainees",
+    icon: CapIcon,
+    links: [
+      { to: "/portal/trainees", label: "All Trainees", roles: ["admin", "staff"] },
+      { to: "/portal/trainees/import", label: "Import Trainees", roles: ["admin"] },
+    ],
+  },
   {
     title: "Academics",
     icon: BookIcon,
@@ -68,6 +77,8 @@ const menuSections: MenuSection[] = [
     title: "My Account",
     icon: KeyIcon,
     links: [
+      { to: "/portal/my-details", label: "My Details", roles: ["trainee"] },
+      { to: "/portal/my-details", label: "My Trainees", roles: ["guardian"] },
       { to: "/portal/change-password", label: "Change Password", roles: everyone },
     ],
   },

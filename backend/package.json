@@ -11,7 +11,8 @@
     "typecheck": "tsc",
     "superadmin": "tsx scripts/super-admin.ts",
     "reset-password": "tsx scripts/reset-password.ts",
-    "sample-data": "tsx scripts/sample-data.ts"
+    "sample-data": "tsx scripts/sample-data.ts",
+    "demo-logins": "tsx scripts/demo-logins.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

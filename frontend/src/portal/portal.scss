@@ -1997,7 +1997,8 @@
 // ---------- Programmes and cohorts ----------
 // Links inside a page's text and tables, and the pickers in a table.
 .portal__content {
-  :is(p, td) > a:not(.portal-button) {
+  :is(p, td, li) > a:not(.portal-button),
+  .text-link {
     color: var(--link-color);
     text-decoration: underline;
   }
@@ -2025,4 +2026,119 @@
 // A rarely used button kept away from the others, e.g. "Delete this programme".
 .portal-page-end {
   margin-top: 4rem;
+}
+
+// ---------- Trainee records ----------
+.details-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.6rem 2rem;
+  margin: 0;
+
+  dt {
+    font-weight: bold;
+    color: var(--accent-color);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.details-people {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+
+  li {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--line-color);
+  }
+}
+
+.photo-editor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
+  width: 14rem;
+}
+
+.photo-editor__photo {
+  width: 14rem;
+  height: 18rem;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.photo-editor__photo--empty {
+  display: grid;
+  place-items: center;
+  background: #ececfa;
+  color: var(--accent-color);
+  font-size: 3.6rem;
+  font-weight: 700;
+}
+
+.photo-editor__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+
+  .portal-button {
+    white-space: nowrap;
+  }
+}
+
+// The photo beside the details.
+.profile-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 3rem;
+}
+
+.profile-card__details {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+// Each label and value share a row of the list's grid.
+.details-list__row {
+  display: contents;
+}
+
+img.avatar-photo {
+  object-fit: cover;
+}
+
+// A password shown once, to be copied or written down.
+.one-time-password {
+  font-family: monospace;
+  font-size: 2rem;
+  font-weight: bold;
+  user-select: all;
+}
+
+@media (max-width: 600px) {
+  .profile-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .photo-editor {
+    margin: 0 auto;
+  }
+
+  .details-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+
+    dd {
+      margin-bottom: 1rem;
+    }
+  }
 }

@@ -5,6 +5,7 @@ import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { Programme } from "../programmes/programme.model.js";
 import { Unit, unitView, unitsOf } from "../programmes/unit.model.js";
+import { Trainee } from "../trainees/trainee.model.js";
 import { User } from "../users/user.model.js";
 import { Cohort, INTAKE_MONTHS, cohortName } from "./cohort.model.js";
 import { UnitTrainer } from "./unitTrainer.model.js";
@@ -51,7 +52,7 @@ function personName(person: Person) {
   return person ? `${person.firstName} ${person.lastName}` : undefined;
 }
 
-function cohortView(c: CohortRecord) {
+function cohortView(c: CohortRecord, traineeCount: number) {
   return {
     id: String(c._id),
     name: cohortName(c, c.programme?.code ?? ""),
@@ -66,6 +67,7 @@ function cohortView(c: CohortRecord) {
     coordinatorId: c.coordinator ? String(c.coordinator._id) : undefined,
     coordinatorName: personName(c.coordinator),
     isActive: c.isActive,
+    traineeCount, // active ones
   };
 }
 
@@ -110,7 +112,12 @@ router.get("/", async (_req, res) => {
     .populate("programme", "name code modules")
     .populate({ path: "coordinator", ...personPopulate })
     .lean()) as unknown as CohortRecord[];
-  res.json({ cohorts: cohorts.map(cohortView) });
+  const counts = await Trainee.aggregate<{ _id: unknown; count: number }>([
+    { $match: { status: "active", cohort: { $ne: null } } },
+    { $group: { _id: "$cohort", count: { $sum: 1 } } },
+  ]);
+  const countById = new Map(counts.map((c) => [String(c._id), c.count]));
+  res.json({ cohorts: cohorts.map((c) => cohortView(c, countById.get(String(c._id)) ?? 0)) });
 });
 
 // GET /api/cohorts/trainers — staff who can be picked.
@@ -150,14 +157,15 @@ router.get("/:id", async (req, res) => {
   await cohort.populate([{ path: "programme", select: "name code modules" }, { path: "coordinator", ...personPopulate }]);
   const record = cohort.toObject() as unknown as CohortRecord;
 
-  const [units, trainers] = await Promise.all([
+  const [units, trainers, traineeCount] = await Promise.all([
     unitsOf(record.programme?._id),
     UnitTrainer.find({ cohort: cohort._id }).populate({ path: "trainer", ...personPopulate }).lean(),
+    Trainee.countDocuments({ cohort: cohort._id, status: "active" }),
   ]);
   const trainerByUnit = new Map(trainers.map((t) => [String(t.unit), t.trainer as unknown as Person]));
 
   res.json({
-    cohort: cohortView(record),
+    cohort: cohortView(record, traineeCount),
     units: units.map((unit) => {
       const trainer = trainerByUnit.get(String(unit._id));
       return { ...unitView(unit), trainerId: trainer ? String(trainer._id) : undefined, trainerName: personName(trainer) };
@@ -221,9 +229,12 @@ router.put("/:id/trainers", requireRole("admin"), async (req, res) => {
   res.json({ message: `${trainer.firstName} ${trainer.lastName} now trains ${unit.name}.` });
 });
 
-// Later modules that record something against a cohort (trainees, marks) must stop this.
+// Later modules that record something against a cohort (marks) must stop this too.
 router.delete("/:id", requireRole("admin"), async (req, res) => {
   const cohort = await findCohort(req.params.id);
+  if (await Trainee.exists({ cohort: cohort._id })) {
+    throw new ApiError(400, "This cohort has trainees. Move them to another cohort first, or mark this one as finished.");
+  }
   const programme = await Programme.findById(cohort.programme);
   await UnitTrainer.deleteMany({ cohort: cohort._id });
   await cohort.deleteOne();

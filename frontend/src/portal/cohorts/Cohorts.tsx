@@ -108,6 +108,7 @@ const Cohorts = () => {
                 <th>Now in</th>
                 <th>Year</th>
                 <th>Coordinator</th>
+                <th>Trainees</th>
               </tr>
             </thead>
             <tbody>
@@ -122,6 +123,7 @@ const Cohorts = () => {
                   <td>{moduleName(c.modules, c.currentModule)}</td>
                   <td>{c.yearOfStudy}</td>
                   <td>{c.coordinatorName ?? <span className="portal-muted">Nobody yet</span>}</td>
+                  <td><Link to={`/portal/trainees?cohortId=${c.id}`}>{c.traineeCount}</Link></td>
                 </tr>
               ))}
             </tbody>
