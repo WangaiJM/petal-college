@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { Attempt } from "../assessment/attempt.model.js";
+import { Entry } from "../cdacc/entry.model.js";
 import { Evidence } from "../portfolio/evidence.model.js";
 import { Verification } from "../portfolio/verification.model.js";
 import { Programme } from "../programmes/programme.model.js";
@@ -250,6 +251,9 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
   }
   if (await Evidence.exists({ cohort: cohort._id })) {
     throw new ApiError(400, "Trainees gave evidence in this cohort, so it cannot be deleted. Mark it as finished instead.");
+  }
+  if (await Entry.exists({ cohort: cohort._id })) {
+    throw new ApiError(400, "Trainees were registered with CDACC from this cohort, so it cannot be deleted. Mark it as finished instead.");
   }
   const programme = await Programme.findById(cohort.programme);
   await UnitTrainer.deleteMany({ cohort: cohort._id });

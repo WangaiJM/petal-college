@@ -341,3 +341,55 @@ export type EvidenceTodo = {
   rows: { cohortId: string; cohortName: string; unitId: string; unitName: string; unitCode: string; waiting: number; action: number }[];
   verifying: { cohortId: string; cohortName: string; picked: number; action: number }[];
 };
+
+// ---------- CDACC registration and official results ----------
+export type OfficialOutcome = "competent" | "not-yet-competent" | "absent";
+export type SeriesInfo = { id: string; name: string; opens?: string; closes: string; starts?: string; ends?: string; note?: string };
+export type SeriesListItem = SeriesInfo & { toRegister: number; awaiting: number; results: number };
+export type SeriesEntry = {
+  id: string;
+  traineeId: string;
+  name: string;
+  admissionNo: string;
+  cdaccRegNo?: string;
+  withdrawn: boolean;
+  cohortId: string;
+  cohortName: string;
+  unitName: string;
+  unitCode: string;
+  registeredOn?: string; // left out until she has been entered in CDACC's portal
+  outcome?: OfficialOutcome;
+  grade?: string;
+  resultOn?: string;
+};
+export type SeriesData = { today: string; series: SeriesInfo; cohorts: { id: string; name: string }[]; rows: SeriesEntry[] };
+
+export type RegistrationCell = {
+  problems: string[]; // why she isn't ready in this unit
+  blocked?: string; // why she can't be entered at all
+  entry?: { seriesName: string; registeredOn?: string; outcome?: OfficialOutcome }; // her latest
+};
+export type CohortRegistrationData = {
+  cohortId: string;
+  cohortName: string;
+  isCdacc: boolean;
+  modules: string[];
+  currentModule: number;
+  units: Unit[];
+  openSeries: SeriesInfo[]; // empty for staff, who can only look
+  trainees: { id: string; name: string; admissionNo: string; status: string; missingDetails: string[]; cells: Record<string, RegistrationCell> }[]; // by unit id
+};
+
+export type OfficialEntry = { id: string; unit: Unit; seriesName: string; registeredOn?: string; outcome?: OfficialOutcome; grade?: string; resultOn?: string };
+export type Certificate = {
+  id: string;
+  kind: "full" | "partial";
+  course: string;
+  number?: string;
+  receivedOn: string;
+  collectedOn?: string;
+  collectedBy?: string; // left out when she came herself
+  note?: string; // only sent to staff
+};
+export type CertificateListItem = Certificate & { traineeId: string; name: string; admissionNo: string; phone?: string };
+export type OfficialRecord = { entries: OfficialEntry[]; certificates: Certificate[] };

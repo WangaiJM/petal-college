@@ -43,6 +43,12 @@ const CohortPortfolio = lazy(() => import("../portal/portfolio/CohortPortfolio")
 const UnitPortfolio = lazy(() => import("../portal/portfolio/UnitPortfolio"));
 const TraineePortfolio = lazy(() => import("../portal/portfolio/TraineePortfolio"));
 const MyPortfolio = lazy(() => import("../portal/portfolio/MyPortfolio"));
+const SeriesList = lazy(() => import("../portal/cdacc/SeriesList"));
+const SeriesPage = lazy(() => import("../portal/cdacc/SeriesPage"));
+const CohortRegistration = lazy(() => import("../portal/cdacc/CohortRegistration"));
+const RegistrationChecks = lazy(() => import("../portal/cdacc/RegistrationChecks"));
+const Certificates = lazy(() => import("../portal/cdacc/Certificates"));
+const MyCdacc = lazy(() => import("../portal/cdacc/MyCdacc"));
 const Messages = lazy(() => import("../portal/admin/Messages"));
 const EmailLog = lazy(() => import("../portal/admin/EmailLog"));
 const Users = lazy(() => import("../portal/admin/Users"));
@@ -95,6 +101,12 @@ const AppRoutes = () => {
           <Route path="cohorts/:id/units/:unitId/evidence" element={<ProtectedRoute roles={["admin", "staff"]}><UnitPortfolio /></ProtectedRoute>} />
           <Route path="trainees/:id/units/:unitId/evidence" element={<ProtectedRoute roles={["admin", "staff"]}><TraineePortfolio /></ProtectedRoute>} />
           <Route path="my-portfolio" element={<ProtectedRoute roles={["trainee", "guardian"]}><MyPortfolio /></ProtectedRoute>} />
+          <Route path="cdacc" element={<ProtectedRoute roles={["admin"]}><SeriesList /></ProtectedRoute>} />
+          <Route path="cdacc/checks" element={<ProtectedRoute roles={["admin"]}><RegistrationChecks /></ProtectedRoute>} />
+          <Route path="cdacc/:id" element={<ProtectedRoute roles={["admin"]}><SeriesPage /></ProtectedRoute>} />
+          <Route path="certificates" element={<ProtectedRoute roles={["admin"]}><Certificates /></ProtectedRoute>} />
+          <Route path="cohorts/:id/cdacc" element={<ProtectedRoute roles={["admin", "staff"]}><CohortRegistration /></ProtectedRoute>} />
+          <Route path="my-cdacc" element={<ProtectedRoute roles={["trainee", "guardian"]}><MyCdacc /></ProtectedRoute>} />
           <Route path="messages" element={<ProtectedRoute roles={["admin"]}><Messages /></ProtectedRoute>} />
           <Route path="users" element={<ProtectedRoute roles={["admin"]}><Users /></ProtectedRoute>} />
           <Route path="email-log" element={<ProtectedRoute superAdmin><EmailLog /></ProtectedRoute>} />

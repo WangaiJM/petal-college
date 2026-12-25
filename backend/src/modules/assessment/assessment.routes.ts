@@ -5,7 +5,7 @@
 // A trainee and her guardians see released results only.
 import { Router } from "express";
 import { z } from "zod";
-import { isPrincipal, requireAuth, requireRole } from "../../middleware/auth.js";
+import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { Cohort, cohortName } from "../cohorts/cohort.model.js";
 import { UnitTrainer } from "../cohorts/unitTrainer.model.js";
@@ -13,6 +13,7 @@ import { Programme } from "../programmes/programme.model.js";
 import { Unit, itemsOf, unitView } from "../programmes/unit.model.js";
 import { Trainee, hasLeft, traineeLabel } from "../trainees/trainee.model.js";
 import type { UserDoc } from "../users/user.model.js";
+import { seesResults } from "./access.js";
 import { Attempt, findAttempts, marksOf } from "./attempt.model.js";
 import { FIXED_COLUMNS, checkRow, columnKey, importMarks, loadSheet, personName, saveRow, sheetView, type MarksInput } from "./markSheet.js";
 import { ITEM_TYPES, decide } from "./outcome.js";
@@ -76,10 +77,6 @@ async function findCohort(id: unknown) {
   return { cohort, programme, name: cohortName(cohort, programme.code) };
 }
 
-function seesCohort(user: UserDoc, cohort: { coordinator?: unknown } | null | undefined) {
-  return isPrincipal(user) || (user.role === "staff" && Boolean(cohort?.coordinator) && String(cohort?.coordinator) === user.id);
-}
-
 // One unit in one cohort, and whether this person may enter its marks or only look.
 async function openUnit(params: { cohortId?: unknown; unitId?: unknown }, user: UserDoc, toEnter: boolean) {
   const { cohort, name } = await findCohort(params.cohortId);
@@ -87,7 +84,7 @@ async function openUnit(params: { cohortId?: unknown; unitId?: unknown }, user: 
   if (!unit) throw new ApiError(404, "That unit is not in this cohort's programme.");
   const canEnter = user.role === "admin" || Boolean(await UnitTrainer.exists({ cohort: cohort._id, unit: unit._id, trainer: user._id }));
   if (toEnter && !canEnter) throw new ApiError(403, "Only this unit's trainer or an admin can change its marks.");
-  if (!canEnter && !seesCohort(user, cohort)) throw new ApiError(403, "You don't train this unit in this cohort.");
+  if (!canEnter && !seesResults(user, cohort)) throw new ApiError(403, "You don't train this unit in this cohort.");
   return { cohort, unit, canEnter, name, label: `${name}: ${unit.name}` };
 }
 
@@ -317,7 +314,7 @@ router.get("/waiting", adminOnly, async (_req, res) => {
 
 async function cohortReports(id: unknown, user: UserDoc) {
   const { cohort, programme, name } = await findCohort(id);
-  if (!seesCohort(user, cohort)) throw new ApiError(403, "Only admins, the principal and this cohort's coordinator can see its results.");
+  if (!seesResults(user, cohort)) throw new ApiError(403, "Only admins, the principal and this cohort's coordinator can see its results.");
   const trainees = (await findForReport({ cohort: cohort._id })).filter((t) => t.status !== "withdrawn");
   return { cohort, programme, name, reports: await buildReports(trainees, true) };
 }
@@ -371,7 +368,7 @@ async function traineeReport(id: unknown, user: UserDoc) {
   const isStaff = user.role === "admin" || user.role === "staff";
   const isHers = trainee && (String(trainee.user) === user.id || trainee.guardians.some((g) => String(g) === user.id));
   if (!trainee || (!isStaff && !isHers)) throw new ApiError(404, "Trainee not found.");
-  if (isStaff && !seesCohort(user, await Cohort.findById(trainee.cohort))) {
+  if (isStaff && !seesResults(user, await Cohort.findById(trainee.cohort))) {
     throw new ApiError(403, "Only admins, the principal and her cohort's coordinator can see all her results.");
   }
   const [report] = await buildReports(await findForReport({ _id: trainee._id }), isStaff);

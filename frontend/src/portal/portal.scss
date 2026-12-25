@@ -2355,3 +2355,47 @@ a.portal-button {
     grid-template-columns: 1fr;
   }
 }
+
+// ---------- CDACC registration ----------
+
+// What can be done with the ticked rows, above the table.
+.cdacc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.6rem;
+  margin: 1.5rem 0;
+
+  input {
+    font: inherit;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+  }
+
+  .link-button {
+    margin-left: 0;
+  }
+}
+
+.cdacc-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 16rem;
+  white-space: normal;
+}
+
+.cdacc-missing {
+  display: block;
+  white-space: normal;
+  color: #b3261e;
+}
+
+.cdacc-grade {
+  width: 12rem;
+  font: inherit;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}

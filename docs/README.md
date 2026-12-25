@@ -15,11 +15,11 @@ The website of Petal Ladies VTC, a ladies-only college in Naivasha, Kenya, offer
 
 ## What is here today
 - **Public website:** Home (with news), About Us, Admissions, Programs, Gallery, Donate, and Contacts with a message form.
-- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, trainee records with photos, departments, programmes with their modules and units, cohorts with a trainer for each unit, unit assessment with progress reports, portfolios of evidence with internal verification, email log, audit log and maintenance mode.
+- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, trainee records with photos, departments, programmes with their modules and units, cohorts with a trainer for each unit, unit assessment with progress reports, portfolios of evidence with internal verification, CDACC registration lists with official results and certificates, email log, audit log and maintenance mode.
 
 ## What is coming
 In order:
-1. CDACC registration and official results, then progression to the next module
+1. Progression to the next module, completion and transcripts
 2. Fees and online applications
 3. Attendance, timetable, industrial attachment and website editing
 
@@ -38,6 +38,10 @@ In order:
 | Evidence | A photo or PDF showing what a trainee can do. Each unit has a checklist of what is needed. The trainer accepts a file, or returns it with a comment |
 | Portfolio | All of a trainee's evidence |
 | Internal verifier | The staff member who checks a sample of a cohort's evidence and signs it off. Never someone who trained or judged it |
+| Assessment series | One of CDACC's assessment periods, e.g. July/August 2027, with a last day of registration |
+| Ready | A trainee whose details, college result and evidence for a unit are all in order, so she can be registered with CDACC. An admin can still add one who isn't |
+| To register / Registered | On the college's list / entered in CDACC's own portal. Nothing is sent to CDACC automatically |
+| Official result | What CDACC decided: Competent, Not Yet Competent or Absent. Kept apart from the college's own result, one for each time she was entered |
 | Guardian | Optional: a parent or other person who may follow a trainee in the portal |
 
 ## How the parts fit together

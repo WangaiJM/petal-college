@@ -8,6 +8,7 @@
 import mongoose from "mongoose";
 import { connectDatabase } from "../src/config/db.js";
 import { isProduction } from "../src/config/env.js";
+import { Series } from "../src/modules/cdacc/series.model.js";
 import { Cohort } from "../src/modules/cohorts/cohort.model.js";
 import { Department } from "../src/modules/programmes/department.model.js";
 import { Programme } from "../src/modules/programmes/programme.model.js";
@@ -80,5 +81,8 @@ for (const sample of samples) {
   await Cohort.create({ programme: programme._id, intakeMonth: 1, intakeYear: new Date().getFullYear() + 1, currentModule: 1, yearOfStudy: 1 });
 }
 
-console.log(`Added ${samples.length} sample programmes with their units and a January cohort each.`);
+const nextYear = new Date().getFullYear() + 1;
+await Series.create({ name: `Sample series ${nextYear}`, closes: `${nextYear}-06-30`, starts: `${nextYear}-07-20`, ends: `${nextYear}-08-14`, note: "Made-up dates" });
+
+console.log(`Added ${samples.length} sample programmes with their units and a January cohort each, and one assessment series.`);
 await mongoose.disconnect();

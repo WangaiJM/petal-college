@@ -161,6 +161,13 @@ export const FolderIcon = (p: IconProps) => (
   </Svg>
 );
 
+export const AwardIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="9" r="6" />
+    <path d="M8.5 14L7 21l5-3 5 3-1.5-7" />
+  </Svg>
+);
+
 export const KeyIcon = (p: IconProps) => (
   <Svg {...p}>
     <circle cx="8" cy="15" r="4" />

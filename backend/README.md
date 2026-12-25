@@ -55,6 +55,9 @@ All are in `.env` and explained in `.env.example`. While `SMTP_HOST` is empty, e
 | Accept and return evidence | ✓ | ✓ | Units they train | | |
 | See evidence | ✓ | ✓ | Units they train; whole cohort for its coordinator, its verifier and the Principal | Own | Progress only, not the files |
 | Pick the sample and sign off | | If they are the cohort's verifier | The cohort's verifier, but not their own units | | |
+| Assessment series, registering, official results, certificates | ✓ | ✓ | | | |
+| See a cohort's readiness and official results | ✓ | ✓ | Its coordinator, and the Principal | | |
+| See a trainee's CDACC registrations, results and certificates | ✓ | ✓ | Her cohort's coordinator, and the Principal | Own | Linked |
 | Website messages, user accounts | ✓ | ✓ | | | |
 | Change admin accounts, email log, audit log, maintenance mode | ✓ | | | | |
 
@@ -74,6 +77,7 @@ All start with `/api`.
 | `/trainees` | Trainee records, logins, guardians, photos, and `/trainees/import` from a CSV file; `/trainees/mine` is a trainee's own record or a guardian's trainees |
 | `/assessment` | Assessment rules, each unit's assessments, mark sheets (with import from a CSV file), releasing, results and PDF progress reports; `/assessment/mine` is what trainees and guardians see |
 | `/portfolio` | Evidence checklists, files, accepting and returning, the verifier's sample and sign-off, space used; `/portfolio/mine` is what trainees and guardians see |
+| `/cdacc` | Assessment series, readiness, registration lists and their download, official results, certificates; `/cdacc/mine` is what trainees and guardians see |
 | `/contact` | Website contact form (no login) and the admin inbox |
 | `/email-log` | Emails sent, waiting, failed and bounced |
 | `/dashboard/stats` | Figures on the dashboard |
@@ -88,7 +92,7 @@ All start with `/api`.
 4. Set `res.locals.auditLabel` on changes, so the audit log names the item.
 
 ## Things to know
-- **What can't be deleted:** a department with programmes, a programme with cohorts, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks or evidence. Deleting a programme deletes its units.
+- **What can't be deleted:** a department with programmes, a programme with cohorts, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks, evidence or a CDACC entry, a trainee with a certificate, and an assessment series with entries. Deleting a programme deletes its units.
 - **An account that is deleted or stops being staff** loses its units and cohorts (`removeFromTeaching`).
 - **A trainee's login follows her record.** Names, admission number, phone and email are changed on the record, not on the Users page. Completed and withdrawn switch the login off; active and deferred switch it on.
 - **Temporary passwords** made for trainees are random, different for each, sent in the answer once and never stored or logged. Admission numbers are easy to guess, so never give everyone the same one.
@@ -98,6 +102,9 @@ All start with `/api`.
 - **A missing mark is not a zero:** the result stays undecided until every assessment is marked or the trainee is recorded as absent.
 - **Evidence takes most of the database's space.** Files are kept in their own collection (`EvidenceFile`), so lists stay fast. Uploads stop at the limit set in Portfolio Settings; keep it below what the database plan holds. Trainees can't upload until an admin allows it there.
 - **Who may do what with evidence** is decided in one place, `portfolio/access.ts`. A signed-off portfolio is locked until the sign-off is withdrawn.
+- **Official CDACC results never touch the college's own.** They are on the entry (`CdaccEntry`); the college's are on the attempt. Sitting a unit again is a new entry in a later series.
+- **Readiness is a warning** (`cdacc/readiness.ts`), and what it asks for is a setting. What can't be overruled: a unit CDACC has already found her Competent in, one still awaiting a result, and a series past its last day.
+- **The registration download holds ID numbers.** It is for admins only and each one is written in the audit log. Its columns are a list in `cdacc.routes.ts`.
 - Imports end in `.js` even though the files are `.ts`; Node needs this.
 - Emails wait in a queue in the database and go out within `MAIL_MAX_PER_HOUR`.
 - Limits: 10 logins per 15 minutes and 5 contact messages per hour from one address.
