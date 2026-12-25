@@ -7,13 +7,13 @@ import type { Announcement } from "../api/types";
 import { useAuth } from "../auth/authContext";
 import { formatDate } from "../utils/date";
 import Avatar from "./Avatar";
-import { AlertIcon, CapIcon, KeyIcon, MailIcon, MegaphoneIcon, PenIcon, StaffIcon, UserIcon, UsersIcon } from "./icons";
+import { AlertIcon, BookIcon, CapIcon, KeyIcon, MailIcon, MegaphoneIcon, PenIcon, StaffIcon, UserIcon, UsersIcon } from "./icons";
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 type Tile = { label: string; value: number; icon: Icon; colour: "lavender" | "green" | "blue" | "peach" };
 type QuickLink = { to: string; label: string; icon: Icon };
 // unreadMessages is null for staff, who can't open website messages.
-type Stats = { staff: number; trainees: number; guardians: number; unreadMessages: number | null };
+type Stats = { staff: number; trainees: number; guardians: number; programmes: number; cohorts: number; unreadMessages: number | null };
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -42,13 +42,17 @@ const Dashboard = () => {
       { label: "Trainees", value: stats.trainees, icon: CapIcon, colour: "green" },
       { label: "Staff", value: stats.staff, icon: StaffIcon, colour: "lavender" },
       { label: "Guardians", value: stats.guardians, icon: UserIcon, colour: "blue" },
+      { label: "Programmes", value: stats.programmes, icon: BookIcon, colour: "peach" },
+      { label: "Running cohorts", value: stats.cohorts, icon: UsersIcon, colour: "green" },
     );
     if (stats.unreadMessages !== null) {
-      tiles.push({ label: "Unread messages", value: stats.unreadMessages, icon: MailIcon, colour: "peach" });
+      tiles.push({ label: "Unread messages", value: stats.unreadMessages, icon: MailIcon, colour: "lavender" });
     }
   }
 
   const quickLinks: QuickLink[] = [{ to: "/portal/announcements", label: "Announcements", icon: MegaphoneIcon }];
+  if (user.role === "staff") quickLinks.unshift({ to: "/portal/my-units", label: "My units", icon: BookIcon });
+  if (user.role === "admin") quickLinks.unshift({ to: "/portal/cohorts", label: "Cohorts", icon: BookIcon });
   if (showStats) quickLinks.push({ to: "/portal/announcements/manage", label: "Post an announcement", icon: PenIcon });
   if (user.role === "admin") {
     quickLinks.push(

@@ -10,7 +10,8 @@
     "start": "node dist/server.js",
     "typecheck": "tsc",
     "superadmin": "tsx scripts/super-admin.ts",
-    "reset-password": "tsx scripts/reset-password.ts"
+    "reset-password": "tsx scripts/reset-password.ts",
+    "sample-data": "tsx scripts/sample-data.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -10,11 +10,15 @@ import announcementRoutes from "./modules/announcements/announcements.routes.js"
 import { auditTrail } from "./modules/audit/audit.js";
 import auditRoutes from "./modules/audit/audit.routes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
+import cohortRoutes from "./modules/cohorts/cohorts.routes.js";
 import contactRoutes from "./modules/contact/contact.routes.js";
 import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
 import emailRoutes from "./modules/email/email.routes.js";
 import { maintenanceGate } from "./modules/maintenance/maintenance.js";
 import maintenanceRoutes from "./modules/maintenance/maintenance.routes.js";
+import departmentRoutes from "./modules/programmes/departments.routes.js";
+import programmeRoutes from "./modules/programmes/programmes.routes.js";
+import unitRoutes from "./modules/programmes/units.routes.js";
 import userRoutes from "./modules/users/users.routes.js";
 
 const app = express();
@@ -41,6 +45,10 @@ app.use("/api/maintenance", maintenanceRoutes);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/departments", departmentRoutes);
+app.use("/api/programmes", programmeRoutes);
+app.use("/api/units", unitRoutes);
+app.use("/api/cohorts", cohortRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/announcements", announcementRoutes);
 app.use("/api/email-log", emailRoutes);

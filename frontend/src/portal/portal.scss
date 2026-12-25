@@ -1243,6 +1243,13 @@
   margin-bottom: 2rem;
 }
 
+// The dashboard has more tiles than the Email Log: rows of three. Small screens show pairs (below).
+@media (min-width: 901px) {
+  .dash__main .dash-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .dash-tile {
   display: flex;
   flex-direction: column;
@@ -1985,4 +1992,37 @@
   .maintenance-admin-bar {
     margin: 1rem 1.5rem 0;
   }
+}
+
+// ---------- Programmes and cohorts ----------
+// Links inside a page's text and tables, and the pickers in a table.
+.portal__content {
+  :is(p, td) > a:not(.portal-button) {
+    color: var(--link-color);
+    text-decoration: underline;
+  }
+
+  a.portal-button {
+    display: inline-block;
+    text-decoration: none;
+  }
+
+  .portal-table select {
+    max-width: 26rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: #fff;
+    font: inherit;
+  }
+}
+
+.portal-list {
+  margin: 0 0 1.5rem 2rem;
+  list-style: disc;
+}
+
+// A rarely used button kept away from the others, e.g. "Delete this programme".
+.portal-page-end {
+  margin-top: 4rem;
 }

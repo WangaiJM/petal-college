@@ -19,6 +19,13 @@ const Dashboard = lazy(() => import("../portal/Dashboard"));
 const ChangePassword = lazy(() => import("../portal/ChangePassword"));
 const Announcements = lazy(() => import("../portal/announcements/Announcements"));
 const ManageAnnouncements = lazy(() => import("../portal/announcements/ManageAnnouncements"));
+const Departments = lazy(() => import("../portal/programmes/Departments"));
+const Programmes = lazy(() => import("../portal/programmes/Programmes"));
+const ProgrammePage = lazy(() => import("../portal/programmes/ProgrammePage"));
+const ImportUnits = lazy(() => import("../portal/programmes/ImportUnits"));
+const Cohorts = lazy(() => import("../portal/cohorts/Cohorts"));
+const CohortPage = lazy(() => import("../portal/cohorts/CohortPage"));
+const MyUnits = lazy(() => import("../portal/cohorts/MyUnits"));
 const Messages = lazy(() => import("../portal/admin/Messages"));
 const EmailLog = lazy(() => import("../portal/admin/EmailLog"));
 const Users = lazy(() => import("../portal/admin/Users"));
@@ -47,6 +54,13 @@ const AppRoutes = () => {
           <Route path="change-password" element={<ChangePassword />} />
           <Route path="announcements" element={<Announcements />} />
           <Route path="announcements/manage" element={<ProtectedRoute roles={["admin", "staff"]}><ManageAnnouncements /></ProtectedRoute>} />
+          <Route path="departments" element={<ProtectedRoute roles={["admin"]}><Departments /></ProtectedRoute>} />
+          <Route path="programmes" element={<ProtectedRoute roles={["admin", "staff"]}><Programmes /></ProtectedRoute>} />
+          <Route path="programmes/import" element={<ProtectedRoute roles={["admin"]}><ImportUnits /></ProtectedRoute>} />
+          <Route path="programmes/:id" element={<ProtectedRoute roles={["admin", "staff"]}><ProgrammePage /></ProtectedRoute>} />
+          <Route path="cohorts" element={<ProtectedRoute roles={["admin", "staff"]}><Cohorts /></ProtectedRoute>} />
+          <Route path="cohorts/:id" element={<ProtectedRoute roles={["admin", "staff"]}><CohortPage /></ProtectedRoute>} />
+          <Route path="my-units" element={<ProtectedRoute roles={["admin", "staff"]}><MyUnits /></ProtectedRoute>} />
           <Route path="messages" element={<ProtectedRoute roles={["admin"]}><Messages /></ProtectedRoute>} />
           <Route path="users" element={<ProtectedRoute roles={["admin"]}><Users /></ProtectedRoute>} />
           <Route path="email-log" element={<ProtectedRoute superAdmin><EmailLog /></ProtectedRoute>} />

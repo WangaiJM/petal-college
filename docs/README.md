@@ -15,16 +15,23 @@ The website of Petal Ladies VTC, a ladies-only college in Naivasha, Kenya, offer
 
 ## What is here today
 - **Public website:** Home (with news), About Us, Admissions, Programs, Gallery, Donate, and Contacts with a message form.
-- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, email log, audit log and maintenance mode.
+- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, departments, programmes with their modules and units, cohorts with a trainer for each unit, email log, audit log and maintenance mode.
 
 ## What is coming
 In order:
-1. Courses, units and intakes
-2. Trainee records
-3. Unit assessment and portfolios of evidence
-4. CDACC registration and official results, then progression to the next module
-5. Fees and online applications
-6. Attendance, timetable, industrial attachment and website editing
+1. Trainee records
+2. Unit assessment and portfolios of evidence
+3. CDACC registration and official results, then progression to the next module
+4. Fees and online applications
+5. Attendance, timetable, industrial attachment and website editing
+
+## Words used in the system
+| Word | Meaning |
+|---|---|
+| Programme | A course, e.g. Diploma in ICT. Either TVET CDACC, with a level, or one of the college's short courses |
+| Module | A stage of a programme, taught in order |
+| Unit | A unit of competency: what a trainee learns and is assessed on. Basic, common or core |
+| Cohort | The trainees who joined one programme in one intake (January, May or September), e.g. `ICT6 Jan 2027` |
 
 ## How the parts fit together
 - `frontend/` is what people see in the browser: the public website, and the portal under `/login` and `/portal`.

@@ -10,6 +10,7 @@ import { api } from "../api/client";
 import { useAuth, type Role } from "../auth/authContext";
 import {
   BellIcon,
+  BookIcon,
   ChevronDownIcon,
   CloseIcon,
   DashboardIcon,
@@ -33,6 +34,17 @@ const everyone: Role[] = ["admin", "staff", "trainee", "guardian"];
 // Add new portal pages here as modules are built: put each in the section it belongs to,
 // or add a new section (e.g. "Trainees", "Assessment", "Fees").
 const menuSections: MenuSection[] = [
+  {
+    title: "Academics",
+    icon: BookIcon,
+    links: [
+      { to: "/portal/my-units", label: "My Units", roles: ["admin", "staff"] },
+      { to: "/portal/cohorts", label: "Cohorts", roles: ["admin", "staff"] },
+      { to: "/portal/programmes", label: "Programmes", roles: ["admin", "staff"] },
+      { to: "/portal/programmes/import", label: "Import Units", roles: ["admin"] },
+      { to: "/portal/departments", label: "Departments", roles: ["admin"] },
+    ],
+  },
   {
     title: "Communication",
     icon: MegaphoneIcon,
@@ -60,6 +72,9 @@ const menuSections: MenuSection[] = [
     ],
   },
 ];
+
+// Is this the page a link leads to, or a page under it, e.g. one cohort?
+const isCurrent = (link: MenuLink, pathname: string) => pathname === link.to || pathname.startsWith(`${link.to}/`);
 
 const roleNames: Record<Role, string> = {
   admin: "Administrator",
@@ -148,7 +163,7 @@ const PortalLayout = () => {
 
   const isSectionOpen = (section: MenuSection) => {
     if (section.title in toggled) return toggled[section.title];
-    return section.links.some((link) => link.to === pathname);
+    return section.links.some((link) => isCurrent(link, pathname));
   };
 
   const toggleSection = (section: MenuSection) => {
@@ -245,7 +260,7 @@ const PortalLayout = () => {
 
             {sections.map((section) => {
               const open = iconsOnly ? flyout === section.title : isSectionOpen(section);
-              const current = section.links.some((link) => link.to === pathname);
+              const current = section.links.some((link) => isCurrent(link, pathname));
               const listId = `menu-${section.title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
               const Icon = section.icon;
               return (
