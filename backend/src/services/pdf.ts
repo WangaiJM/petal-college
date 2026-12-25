@@ -104,7 +104,7 @@ export function drawText(doc: Doc, text: string) {
 }
 
 // A note, and the line to sign on.
-export function drawEnd(doc: Doc, note: string) {
+export function drawEnd(doc: Doc, note: string, signature = "Signature and college stamp") {
   if (doc.y + 80 > BOTTOM) newPage(doc);
   doc.font("Helvetica").fontSize(8.5).fillColor(GREY).text(note, MARGIN, doc.y, { width: PDF_WIDTH });
   const y = doc.y + 45;
@@ -112,7 +112,7 @@ export function drawEnd(doc: Doc, note: string) {
   doc.moveTo(MARGIN, y).lineTo(MARGIN + 230, y).stroke();
   doc.moveTo(MARGIN + 260, y).lineTo(MARGIN + 380, y).stroke();
   doc.fontSize(9).fillColor("black");
-  doc.text("Signature and college stamp", MARGIN, y + 4, { lineBreak: false });
+  doc.text(signature, MARGIN, y + 4, { lineBreak: false });
   doc.text("Date", MARGIN + 260, y + 4, { lineBreak: false });
 }
 

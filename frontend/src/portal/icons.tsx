@@ -100,6 +100,13 @@ export const StaffIcon = (p: IconProps) => (
   </Svg>
 );
 
+export const BriefcaseIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3" y="7" width="18" height="13" rx="2" />
+    <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18" />
+  </Svg>
+);
+
 export const DoorIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M3 21h18M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17" />

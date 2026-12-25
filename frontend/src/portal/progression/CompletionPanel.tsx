@@ -45,13 +45,14 @@ const CompletionPanel = ({ data, onDone }: Props) => {
       <p>
         The college has found {ready.length === 1 ? "this trainee" : "these trainees"} Competent in every unit. Completing switches off
         their logins, so untick anyone who should still follow her CDACC results in the portal.
+        Industrial attachment is shown for information and blocks nothing.
       </p>
       <ul className="progression-picks">
         {ready.map((t) => (
           <li key={t.id}>
             <label>
               <input type="checkbox" checked={!left.has(t.id)} onChange={() => toggle(t.id)} /> {t.name}{" "}
-              <small className="portal-muted">{t.admissionNo}</small>
+              <small className="portal-muted">{t.admissionNo}{!t.attachmentDone && " · no Competent attachment"}</small>
             </label>
           </li>
         ))}

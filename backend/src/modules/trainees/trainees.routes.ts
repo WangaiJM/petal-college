@@ -11,6 +11,7 @@ import { today } from "../../utils/date.js";
 import { looksLike } from "../../utils/fileTypes.js";
 import { Application } from "../applications/application.model.js";
 import { Attempt } from "../assessment/attempt.model.js";
+import { Attachment } from "../attachments/attachment.model.js";
 import { Register } from "../attendance/register.model.js";
 import { emailPasswordLink } from "../auth/passwordLink.js";
 import { Certificate } from "../cdacc/certificate.model.js";
@@ -262,6 +263,9 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
   }
   if (await Register.exists({ "records.trainee": trainee._id })) {
     throw new ApiError(400, "This trainee is on attendance registers, so her record cannot be deleted. Set her status to Withdrawn instead.");
+  }
+  if (await Attachment.exists({ trainee: trainee._id })) {
+    throw new ApiError(400, "This trainee has an industrial attachment, so her record cannot be deleted. Set her status to Withdrawn instead.");
   }
   await Verification.deleteMany({ trainee: trainee._id });
   await TraineePhoto.deleteMany({ trainee: trainee._id });

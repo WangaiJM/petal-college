@@ -7,7 +7,7 @@ import type { Announcement } from "../api/types";
 import { useAuth } from "../auth/authContext";
 import { formatDate } from "../utils/date";
 import Avatar from "./Avatar";
-import { AlertIcon, AwardIcon, BookIcon, CalendarIcon, CapIcon, CheckCircleIcon, FolderIcon, KeyIcon, MailIcon, MegaphoneIcon, PenIcon, StaffIcon, UserIcon, UsersIcon, WalletIcon } from "./icons";
+import { AlertIcon, AwardIcon, BookIcon, BriefcaseIcon, CalendarIcon, CapIcon, CheckCircleIcon, FolderIcon, KeyIcon, MailIcon, MegaphoneIcon, PenIcon, StaffIcon, UserIcon, UsersIcon, WalletIcon } from "./icons";
 import ComingUp from "./calendar/ComingUp";
 import MiniCalendar from "./calendar/MiniCalendar";
 import { managesFees } from "./fees/feeOptions";
@@ -62,6 +62,7 @@ const Dashboard = () => {
     { to: "/portal/my-timetable", label: user.role === "guardian" ? "Timetables" : "My timetable", icon: CalendarIcon },
     { to: isLearner ? "/portal/my-attendance" : "/portal/attendance", label: user.role === "trainee" ? "My attendance" : "Attendance", icon: CheckCircleIcon },
   );
+  quickLinks.push({ to: isLearner ? "/portal/my-attachment" : "/portal/attachments", label: user.role === "trainee" ? "My attachment" : isLearner ? "Attachment" : "Attachments", icon: BriefcaseIcon });
   if (user.role === "trainee") quickLinks.unshift({ to: "/portal/my-details", label: "My details", icon: UserIcon });
   if (user.role === "guardian") quickLinks.unshift({ to: "/portal/my-details", label: "My trainees", icon: UserIcon });
   if (user.role === "trainee") quickLinks.unshift({ to: "/portal/my-cdacc", label: "My CDACC results", icon: AwardIcon });

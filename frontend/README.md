@@ -35,7 +35,7 @@ Upload the contents of `dist/` to the website's folder on the hosting. The serve
 
 ## Adding a portal page
 1. Make the page in `src/portal/<area>/`. Call the backend with `api()`.
-2. Add its route in `AppRoutes.tsx` with `lazy()`, inside `<ProtectedRoute roles={...}>` (or `fees`, for admins and the bursar). The backend must check the role too.
+2. Add its route in `AppRoutes.tsx` with `lazy()`, inside `<ProtectedRoute roles={...}>` (or `fees`, for admins and the bursar, or `hosts`, for admins and the liaison officer). The backend must check the role too.
 3. Add its link to `menuSections` in `PortalLayout.tsx`.
 4. Add words for its changes to `portal/admin/auditOptions.ts`.
 

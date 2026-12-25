@@ -73,6 +73,12 @@ const TakeRegister = lazy(() => import("../portal/attendance/TakeRegister"));
 const CohortAttendance = lazy(() => import("../portal/attendance/CohortAttendance"));
 const UnitAttendance = lazy(() => import("../portal/attendance/UnitAttendance"));
 const MyAttendance = lazy(() => import("../portal/attendance/MyAttendance"));
+const Attachments = lazy(() => import("../portal/attachment/Attachments"));
+const AttachmentPage = lazy(() => import("../portal/attachment/AttachmentPage"));
+const AttachmentSettings = lazy(() => import("../portal/attachment/AttachmentSettings"));
+const CohortAttachments = lazy(() => import("../portal/attachment/CohortAttachments"));
+const Hosts = lazy(() => import("../portal/attachment/Hosts"));
+const MyAttachment = lazy(() => import("../portal/attachment/MyAttachment"));
 const Calendar = lazy(() => import("../portal/calendar/Calendar"));
 const Messages = lazy(() => import("../portal/admin/Messages"));
 const EmailLog = lazy(() => import("../portal/admin/EmailLog"));
@@ -156,6 +162,12 @@ const AppRoutes = () => {
           <Route path="cohorts/:id/attendance" element={<ProtectedRoute roles={["admin", "staff"]}><CohortAttendance /></ProtectedRoute>} />
           <Route path="cohorts/:id/units/:unitId/attendance" element={<ProtectedRoute roles={["admin", "staff"]}><UnitAttendance /></ProtectedRoute>} />
           <Route path="my-attendance" element={<ProtectedRoute roles={["trainee", "guardian"]}><MyAttendance /></ProtectedRoute>} />
+          <Route path="attachments" element={<ProtectedRoute roles={["admin", "staff"]}><Attachments /></ProtectedRoute>} />
+          <Route path="attachments/hosts" element={<ProtectedRoute hosts><Hosts /></ProtectedRoute>} />
+          <Route path="attachments/settings" element={<ProtectedRoute roles={["admin"]}><AttachmentSettings /></ProtectedRoute>} />
+          <Route path="attachments/:id" element={<ProtectedRoute roles={["admin", "staff"]}><AttachmentPage /></ProtectedRoute>} />
+          <Route path="cohorts/:id/attachments" element={<ProtectedRoute roles={["admin", "staff"]}><CohortAttachments /></ProtectedRoute>} />
+          <Route path="my-attachment" element={<ProtectedRoute roles={["trainee", "guardian"]}><MyAttachment /></ProtectedRoute>} />
           <Route path="messages" element={<ProtectedRoute roles={["admin"]}><Messages /></ProtectedRoute>} />
           <Route path="users" element={<ProtectedRoute roles={["admin"]}><Users /></ProtectedRoute>} />
           <Route path="email-log" element={<ProtectedRoute superAdmin><EmailLog /></ProtectedRoute>} />

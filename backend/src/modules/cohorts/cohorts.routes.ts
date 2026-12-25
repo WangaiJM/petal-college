@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { Attempt } from "../assessment/attempt.model.js";
+import { Attachment } from "../attachments/attachment.model.js";
 import { Register } from "../attendance/register.model.js";
 import { Entry } from "../cdacc/entry.model.js";
 import { Invoice } from "../fees/invoice.model.js";
@@ -264,6 +265,9 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
   }
   if (await Register.exists({ cohort: cohort._id })) {
     throw new ApiError(400, "Registers were taken in this cohort, so it cannot be deleted. Mark it as finished instead.");
+  }
+  if (await Attachment.exists({ cohort: cohort._id })) {
+    throw new ApiError(400, "Trainees went on attachment from this cohort, so it cannot be deleted. Mark it as finished instead.");
   }
   const programme = await Programme.findById(cohort.programme);
   await Lesson.deleteMany({ cohort: cohort._id });

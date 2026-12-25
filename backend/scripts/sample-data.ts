@@ -3,11 +3,12 @@
 //   npm run sample-data
 //
 // The courses are those on the public website. The levels, units, codes, hours,
-// assessments, evidence checklists, fees, rooms and timetables are made up: replace them with the college's real
+// assessments, evidence checklists, fees, rooms, timetables and host organisations are made up: replace them with the college's real
 // ones. Refuses to run on the live server, or when there are programmes or departments already.
 import mongoose from "mongoose";
 import { connectDatabase } from "../src/config/db.js";
 import { isProduction } from "../src/config/env.js";
+import { Host } from "../src/modules/attachments/host.model.js";
 import { Series } from "../src/modules/cdacc/series.model.js";
 import { ApplicationSettings } from "../src/modules/applications/settings.model.js";
 import { FeeStructure } from "../src/modules/fees/feeStructure.model.js";
@@ -108,6 +109,12 @@ for (const sample of samples) {
 }
 
 await ApplicationSettings.updateOne({}, { open: true }, { upsert: true }); // so the form on the website can be tried
+
+await Host.insertMany([
+  { name: "Sample Salon and Spa", town: "Naivasha", contactName: "The Manager" },
+  { name: "Sample Lakeside Hotel", town: "Naivasha", contactName: "Human Resource Office" },
+  { name: "Sample Computer Centre", town: "Nakuru" },
+]);
 
 const nextYear = new Date().getFullYear() + 1;
 await Series.create({ name: `Sample series ${nextYear}`, closes: `${nextYear}-06-30`, starts: `${nextYear}-07-20`, ends: `${nextYear}-08-14`, note: "Made-up dates" });

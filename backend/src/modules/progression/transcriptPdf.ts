@@ -1,6 +1,7 @@
 // Transcripts as a PDF: one line for each unit with the college's result, and CDACC's own beside it.
 import { PDF_WIDTH, drawEnd, drawHeading, drawTable, makePdf, pdfDate, pdfText, type PdfCells } from "../../services/pdf.js";
 import type { TraineeReport } from "../assessment/report.js";
+import type { Outcome } from "../attachments/placement.js";
 import type { officialRecords } from "../cdacc/officialRecord.js";
 
 type Official = ReturnType<Awaited<ReturnType<typeof officialRecords>>>["entries"];
@@ -12,6 +13,7 @@ export type Transcript = {
   admissionDate?: string;
   status: string;
   completedOn?: string;
+  attachments: { hostName: string; town: string; startDate: string; endDate: string; percent?: number; outcome?: Outcome }[]; // with a released result
 };
 
 const UNIT = { title: "Unit", x: 0 };
@@ -25,6 +27,12 @@ const shortColumns = [
   { ...UNIT, width: 300 },
   { title: "Hours", x: 300, width: 50 },
   { title: "Result", x: 350, width: PDF_WIDTH - 350 },
+];
+
+const attachmentColumns = [
+  { title: "Host organisation", x: 0, width: 215 },
+  { title: "Dates", x: 215, width: 170 },
+  { title: "College result", x: 385, width: PDF_WIDTH - 385 },
 ];
 
 const officialNames = { competent: "Competent", "not-yet-competent": "Not Yet Competent", absent: "Absent" };
@@ -78,6 +86,16 @@ function drawTranscript(doc: PDFKit.PDFDocument, t: Transcript) {
     drawTable(doc, name ? `Module ${i + 1}: ${name}` : `Module ${i + 1}`, columns, rowsOf(units, t));
   });
   drawTable(doc, "Units from an earlier programme", columns, rowsOf(report.otherUnits, t));
+  drawTable(
+    doc,
+    "Industrial attachment",
+    attachmentColumns,
+    t.attachments.map((a) => [
+      { text: pdfText(a.hostName), small: pdfText(a.town) },
+      { text: `${pdfDate(a.startDate)} to ${pdfDate(a.endDate)}` },
+      { text: a.outcome === "competent" ? "Competent" : "Not Yet Competent", small: `${a.percent}%`, bold: true },
+    ]),
+  );
   drawEnd(
     doc,
     t.isCdacc

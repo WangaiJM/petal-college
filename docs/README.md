@@ -15,12 +15,10 @@ The website of Petal Ladies VTC, a ladies-only college in Naivasha, Kenya, offer
 
 ## What is here today
 - **Public website:** Home (with news and upcoming events), About Us, Admissions, Programs, Gallery, Donate, Contacts with a message form, and an online application form with a private page for each applicant.
-- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, applications with admission letters, trainee records with photos, departments, programmes with their modules and units, cohorts with a trainer for each unit, unit assessment with progress reports, portfolios of evidence with internal verification, CDACC registration lists with official results and certificates, progression to the next module, completion and transcripts, fees with invoices, receipts, balances and reminders, timetables for cohorts and trainers, attendance registers, a calendar, email log, audit log and maintenance mode.
+- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, applications with admission letters, trainee records with photos, departments, programmes with their modules and units, cohorts with a trainer for each unit, unit assessment with progress reports, portfolios of evidence with internal verification, CDACC registration lists with official results and certificates, progression to the next module, completion and transcripts, fees with invoices, receipts, balances and reminders, timetables for cohorts and trainers, attendance registers, industrial attachment with logbooks and visits, a calendar, email log, audit log and maintenance mode.
 
 ## What is coming
-In order:
-1. Industrial attachment
-2. Website editing
+Website editing: changing the public pages from the portal.
 
 ## Words used in the system
 | Word | Meaning |
@@ -55,6 +53,11 @@ In order:
 | Clash | A trainer or room with two cohorts at the same time. The timetable warns about it but still saves |
 | Register | Who came to one session of a unit: present, late, absent or excused |
 | Attendance | The sessions a trainee came to, out of those with a register that names her. Late counts as attended; excused does not |
+| Attachment | A trainee's time working at a host organisation, with dates, a supervisor there and an assessor from the college. Coming, there now, over, released or ended early |
+| Host organisation | A salon, hotel, office or other place that takes trainees on attachment |
+| Assessor | The staff member who follows a trainee's attachment: checks her logbook, visits her and enters the marks |
+| Logbook | What a trainee did and learned on attachment, written week by week. Her assessor accepts a week, or returns it with a comment |
+| Industrial liaison officer | The staff member who places trainees and keeps the list of host organisations |
 | Calendar event | A term date, meeting, activity, holiday or similar, with who should see it: staff, trainees, guardians or everyone on the website |
 | Guardian | Optional: a parent or other person who may follow a trainee in the portal |
 
