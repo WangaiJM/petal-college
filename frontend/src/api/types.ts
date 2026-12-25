@@ -190,3 +190,78 @@ export type TraineeImportResult = {
   }[];
   summary: { create: number; skip: number; error: number };
 };
+
+export type AssessmentType = "theory" | "practical" | "oral" | "project";
+export type AssessmentItem = { id: string; name: string; type: AssessmentType; outOf: number; weight: number };
+export type AssessmentRules = { passMark: number; minPractical: number; bands: { name: string; min: number }[] };
+
+export type Outcome = "competent" | "not-yet-competent";
+export type AssessmentResult = {
+  outcome: Outcome;
+  overall: number; // %
+  practical?: number; // %, left out when the unit has no practical items
+  grade?: string;
+  reasons: string[]; // why she is not yet competent
+  items: { name: string; type: AssessmentType; outOf: number; weight: number; score?: number; absent?: boolean }[];
+};
+
+// One trainee's line on a unit's mark sheet: her latest attempt.
+export type MarkSheetRow = {
+  traineeId: string;
+  name: string;
+  admissionNo: string;
+  hasLeft: boolean;
+  attemptId?: string; // left out while she has no marks
+  number: number;
+  marks: Record<string, { score?: number; absent?: boolean }>; // by assessment item id
+  comment?: string;
+  released: boolean;
+  result: AssessmentResult | null; // null while marks are missing
+  earlier: { number: number; result?: AssessmentResult }[];
+};
+export type MarkSheetData = {
+  cohortId: string;
+  cohortName: string;
+  unit: Unit;
+  items: AssessmentItem[];
+  canEnter: boolean;
+  rules: AssessmentRules;
+  rulesConfirmed: boolean;
+  rows: MarkSheetRow[];
+};
+
+export type MarksImportResult = {
+  dryRun: boolean;
+  rows: { line: number; admissionNo: string; name: string; action: "save" | "skip" | "error"; messages: string[] }[];
+  unknownColumns: string[];
+  summary: { save: number; skip: number; error: number };
+};
+
+export type WaitingUnit = { cohortId: string; cohortName: string; unitId: string; unitName: string; unitCode: string; ready: number; incomplete: number };
+
+export type CompetencyCell = { outcome?: Outcome; overall?: number; grade?: string; number?: number; waiting: boolean };
+export type CompetencyGridData = {
+  cohortId: string;
+  cohortName: string;
+  modules: string[];
+  currentModule: number;
+  units: Unit[];
+  trainees: { id: string; name: string; admissionNo: string; cells: Record<string, CompetencyCell> }[]; // by unit id
+};
+
+export type UnitResults = {
+  unit: Unit;
+  attempts: { id: string; number: number; releasedAt: string; comment?: string; result: AssessmentResult }[]; // released ones
+  waiting: boolean; // has marks not released yet; only told to staff
+};
+export type TraineeReport = {
+  traineeId: string;
+  name: string;
+  admissionNo: string;
+  cohortName?: string;
+  programmeName?: string;
+  modules: string[];
+  units: UnitResults[];
+  otherUnits: UnitResults[]; // from a programme she has left
+  competentCount: number;
+};

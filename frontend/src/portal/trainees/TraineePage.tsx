@@ -5,6 +5,7 @@ import { api } from "../../api/client";
 import type { Trainee } from "../../api/types";
 import { useAuth } from "../../auth/authContext";
 import { errorText } from "../../utils/errors";
+import ResultsCard from "../assessment/ResultsCard";
 import GuardiansCard from "./GuardiansCard";
 import LoginCard from "./LoginCard";
 import PhotoEditor from "./PhotoEditor";
@@ -85,6 +86,7 @@ const TraineePage = () => {
         </div>
       )}
 
+      <ResultsCard traineeId={trainee.id} />
       {isAdmin && <LoginCard trainee={trainee} onChange={reload} />}
       <GuardiansCard trainee={trainee} canEdit={isAdmin} onChange={reload} />
 

@@ -9,6 +9,7 @@ import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { connectDatabase } from "../src/config/db.js";
 import { isProduction } from "../src/config/env.js";
+import { Attempt } from "../src/modules/assessment/attempt.model.js";
 import { Cohort, cohortName } from "../src/modules/cohorts/cohort.model.js";
 import { UnitTrainer, removeFromTeaching } from "../src/modules/cohorts/unitTrainer.model.js";
 import { Programme } from "../src/modules/programmes/programme.model.js";
@@ -38,6 +39,7 @@ const demoUsers = await User.find({ email: DEMO_EMAIL });
 if (process.argv.includes("--remove")) {
   const trainees = await Trainee.find({ admissionNo: DEMO_NUMBER });
   await TraineePhoto.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
+  await Attempt.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
   await Trainee.deleteMany({ admissionNo: DEMO_NUMBER });
   for (const user of demoUsers) {
     await removeFromTeaching(user._id);

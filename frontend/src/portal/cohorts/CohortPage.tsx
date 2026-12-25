@@ -5,6 +5,7 @@ import { api } from "../../api/client";
 import type { Cohort, CohortUnit, Trainer } from "../../api/types";
 import { useAuth } from "../../auth/authContext";
 import { errorText } from "../../utils/errors";
+import { seesCohortResults } from "../assessment/assessmentOptions";
 import { kindName, moduleName } from "../programmes/programmeOptions";
 import CohortForm from "./CohortForm";
 import TrainerSelect from "./TrainerSelect";
@@ -85,6 +86,7 @@ const CohortPage = () => {
   }
 
   const { cohort, units } = data;
+  const seesResults = seesCohortResults(user, cohort.coordinatorId);
 
   return (
     <div>
@@ -105,6 +107,7 @@ const CohortPage = () => {
         <Link to={`/portal/trainees?cohortId=${cohort.id}`}>
           {cohort.traineeCount} active {cohort.traineeCount === 1 ? "trainee" : "trainees"}
         </Link>
+        {seesResults && <>{" · "}<Link to={`/portal/cohorts/${cohort.id}/results`}>Results</Link></>}
       </p>
       <p className="portal-muted">
         {intakeName(cohort.intakeMonth, cohort.intakeYear)} intake · Now in {moduleName(cohort.modules, cohort.currentModule)} ·
@@ -141,6 +144,7 @@ const CohortPage = () => {
                     <th>Unit</th>
                     <th>Type</th>
                     <th>Trainer</th>
+                    <th>Marks</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -164,6 +168,11 @@ const CohortPage = () => {
                           />
                         ) : (
                           unit.trainerName ?? <span className="portal-muted">Nobody yet</span>
+                        )}
+                      </td>
+                      <td>
+                        {(seesResults || unit.trainerId === user?.id) && (
+                          <Link to={`/portal/cohorts/${cohort.id}/units/${unit.id}/marks`}>Marks</Link>
                         )}
                       </td>
                     </tr>

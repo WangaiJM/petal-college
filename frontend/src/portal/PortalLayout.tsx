@@ -19,6 +19,7 @@ import {
   LogoutIcon,
   MegaphoneIcon,
   MenuIcon,
+  PenIcon,
   SearchIcon,
   UsersIcon,
 } from "./icons";
@@ -33,7 +34,7 @@ type MenuSection = { title: string; icon: ComponentType<SVGProps<SVGSVGElement>>
 const everyone: Role[] = ["admin", "staff", "trainee", "guardian"];
 
 // Add new portal pages here as modules are built: put each in the section it belongs to,
-// or add a new section (e.g. "Assessment", "Fees").
+// or add a new section (e.g. "Fees").
 const menuSections: MenuSection[] = [
   {
     title: "Trainees",
@@ -52,6 +53,17 @@ const menuSections: MenuSection[] = [
       { to: "/portal/programmes", label: "Programmes", roles: ["admin", "staff"] },
       { to: "/portal/programmes/import", label: "Import Units", roles: ["admin"] },
       { to: "/portal/departments", label: "Departments", roles: ["admin"] },
+    ],
+  },
+  {
+    title: "Assessment",
+    icon: PenIcon,
+    links: [
+      { to: "/portal/my-units", label: "Enter Marks", roles: ["staff"] },
+      { to: "/portal/results-to-release", label: "Results to Release", roles: ["admin"] },
+      { to: "/portal/assessment-rules", label: "Assessment Rules", roles: ["admin"] },
+      { to: "/portal/my-results", label: "My Results", roles: ["trainee"] },
+      { to: "/portal/my-results", label: "Results", roles: ["guardian"] },
     ],
   },
   {

@@ -3,6 +3,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
+import { Attempt } from "../assessment/attempt.model.js";
 import { Programme } from "../programmes/programme.model.js";
 import { Unit, unitView, unitsOf } from "../programmes/unit.model.js";
 import { Trainee } from "../trainees/trainee.model.js";
@@ -229,11 +230,13 @@ router.put("/:id/trainers", requireRole("admin"), async (req, res) => {
   res.json({ message: `${trainer.firstName} ${trainer.lastName} now trains ${unit.name}.` });
 });
 
-// Later modules that record something against a cohort (marks) must stop this too.
 router.delete("/:id", requireRole("admin"), async (req, res) => {
   const cohort = await findCohort(req.params.id);
   if (await Trainee.exists({ cohort: cohort._id })) {
     throw new ApiError(400, "This cohort has trainees. Move them to another cohort first, or mark this one as finished.");
+  }
+  if (await Attempt.exists({ cohort: cohort._id })) {
+    throw new ApiError(400, "Trainees were assessed in this cohort, so it cannot be deleted. Mark it as finished instead.");
   }
   const programme = await Programme.findById(cohort.programme);
   await UnitTrainer.deleteMany({ cohort: cohort._id });
