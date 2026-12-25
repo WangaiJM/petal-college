@@ -112,6 +112,7 @@ const CohortPage = () => {
         {seesResults && <>{" · "}<Link to={`/portal/cohorts/${cohort.id}/results`}>Results</Link></>}
         {seesEvidence && <>{" · "}<Link to={`/portal/cohorts/${cohort.id}/portfolio`}>Evidence</Link></>}
         {seesResults && <>{" · "}<Link to={`/portal/cohorts/${cohort.id}/cdacc`}>CDACC</Link></>}
+        {seesResults && <>{" · "}<Link to={`/portal/cohorts/${cohort.id}/progression`}>Progression</Link></>}
       </p>
       <p className="portal-muted">
         {intakeName(cohort.intakeMonth, cohort.intakeYear)} intake · Now in {moduleName(cohort.modules, cohort.currentModule)} ·

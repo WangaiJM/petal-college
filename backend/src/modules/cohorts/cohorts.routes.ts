@@ -8,6 +8,7 @@ import { Entry } from "../cdacc/entry.model.js";
 import { Evidence } from "../portfolio/evidence.model.js";
 import { Verification } from "../portfolio/verification.model.js";
 import { Programme } from "../programmes/programme.model.js";
+import { ProgressionRun } from "../progression/progressionRun.model.js";
 import { Unit, unitView, unitsOf } from "../programmes/unit.model.js";
 import { Trainee } from "../trainees/trainee.model.js";
 import { User } from "../users/user.model.js";
@@ -258,6 +259,7 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
   const programme = await Programme.findById(cohort.programme);
   await UnitTrainer.deleteMany({ cohort: cohort._id });
   await Verification.deleteMany({ cohort: cohort._id });
+  await ProgressionRun.deleteMany({ cohort: cohort._id });
   await cohort.deleteOne();
   const name = cohortName(cohort, programme?.code ?? "");
   res.locals.auditLabel = name;

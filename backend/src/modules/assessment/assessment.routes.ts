@@ -6,6 +6,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
+import { sendPdf } from "../../services/pdf.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { Cohort, cohortName } from "../cohorts/cohort.model.js";
 import { UnitTrainer } from "../cohorts/unitTrainer.model.js";
@@ -343,12 +344,6 @@ router.get("/cohorts/:cohortId/results", staffOnly, async (req, res) => {
     })),
   });
 });
-
-const sendPdf = (res: import("express").Response, pdf: Buffer, name: string) => {
-  res.set("Cache-Control", "private, no-store");
-  res.set("Content-Disposition", `inline; filename="${name.replace(/[^A-Za-z0-9-]+/g, "-")}.pdf"`);
-  res.type("application/pdf").send(pdf);
-};
 
 router.get("/cohorts/:cohortId/reports.pdf", staffOnly, async (req, res) => {
   const { name, reports } = await cohortReports(req.params.cohortId, req.user!);

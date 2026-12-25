@@ -10,6 +10,7 @@ const TraineeDetails = ({ trainee: t }: Props) => {
   const rows: [string, string | undefined][] = [
     ["Admission no.", t.admissionNo],
     ["Status", t.statusNote ? `${statusNames[t.status]} (${t.statusNote})` : statusNames[t.status]],
+    ["Completed on", formatDate(t.completedOn)],
     ["Programme", t.programmeName],
     ["Cohort", t.cohortName ? `${t.cohortName}, module ${t.currentModule}, year ${t.yearOfStudy}` : "Not placed yet"],
     ["Admitted", formatDate(t.admissionDate)],

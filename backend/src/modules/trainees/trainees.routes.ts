@@ -16,6 +16,7 @@ import { Entry } from "../cdacc/entry.model.js";
 import { Cohort } from "../cohorts/cohort.model.js";
 import { Evidence } from "../portfolio/evidence.model.js";
 import { Verification } from "../portfolio/verification.model.js";
+import { ProgressionRun } from "../progression/progressionRun.model.js";
 import { User, type UserDoc } from "../users/user.model.js";
 import {
   ID_TYPES,
@@ -54,6 +55,7 @@ const traineeSchema = z
     admissionDate: z.iso.date("Enter a valid admission date").or(z.literal("")),
     cdaccRegNo: optionalText(40),
     status: z.enum(TRAINEE_STATUSES),
+    completedOn: z.iso.date("Enter a valid completion date").or(z.literal("")).optional(), // left out means no change
     statusNote: optionalText(300),
     contactName: optionalText(100),
     contactPhone: optionalText(30),
@@ -63,6 +65,7 @@ const traineeSchema = z
     message: "The date of birth must be in the past",
     path: ["dateOfBirth"],
   })
+  .refine((data) => !data.completedOn || data.completedOn <= today(), { message: "The completion date can't be in the future", path: ["completedOn"] })
   .refine((data) => !data.idNumber || data.idType, { message: "Pick what kind of ID the number is from", path: ["idType"] });
 
 const importSchema = z.object({
@@ -99,11 +102,14 @@ async function checkAdmissionNoFree(admissionNo: string, exceptId?: string) {
 }
 
 // What is saved, from what the form sent. Empty texts become undefined, which removes the field.
-async function fieldsFrom(data: z.infer<typeof traineeSchema>) {
-  const { cohortId, status, ...texts } = data;
+async function fieldsFrom(data: z.infer<typeof traineeSchema>, before?: { status: string; completedOn?: string | null }) {
+  const { cohortId, status, completedOn, ...texts } = data;
   if (!texts.idNumber) texts.idType = "";
   const fields: Record<string, unknown> = { status, cohort: undefined };
   for (const [key, value] of Object.entries(texts)) fields[key] = value || undefined;
+  // The day she completed: as typed, or today when she has only just been marked as completed.
+  if (status === "completed") fields.completedOn = completedOn || (before?.status === "completed" ? before.completedOn : today()) || undefined;
+  else fields.completedOn = undefined;
   if (cohortId) {
     const cohort = await Cohort.findById(cohortId).catch(() => null);
     if (!cohort) throw new ApiError(400, "That cohort no longer exists.");
@@ -198,7 +204,7 @@ router.patch("/:id", requireRole("admin"), async (req, res) => {
   const data = traineeSchema.parse(req.body);
   const trainee = await findTrainee(req.params.id);
   await checkAdmissionNoFree(data.admissionNo, trainee.id);
-  const fields = await fieldsFrom(data);
+  const fields = await fieldsFrom(data, trainee);
 
   const user = trainee.user ? await User.findById(trainee.user) : null;
   const wasOut = hasLeft(trainee.status);
@@ -249,6 +255,7 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
   }
   await Verification.deleteMany({ trainee: trainee._id });
   await TraineePhoto.deleteMany({ trainee: trainee._id });
+  await ProgressionRun.updateMany({ "entries.trainee": trainee._id }, { $pull: { entries: { trainee: trainee._id } } });
   if (trainee.user) await User.deleteOne({ _id: trainee.user, role: "trainee" });
   await trainee.deleteOne();
   res.locals.auditLabel = traineeLabel(trainee);
