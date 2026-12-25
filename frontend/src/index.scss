@@ -14,13 +14,14 @@
   }
 }
 
-/* Discourage copying: disable text selection and image dragging site-wide */
-body {
+/* Discourage copying on the public pages: disable text selection and image dragging.
+   App adds this class to <body> everywhere except the portal. */
+body.public-page {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
-img {
+body.public-page img {
   -webkit-user-drag: none;
   user-drag: none;
 }

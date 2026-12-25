@@ -26,25 +26,31 @@ const Contacts = () => {
           <section className="contact">
             <div className="contact__form">
               <h2>Contact Us</h2>
-              <form>
-                <input type="text" placeholder="Your Name" required />
-                <input type="email" placeholder="Your Email" required />
-                <textarea
-                  rows={5}
-                  placeholder="Your Message"
-                  required
-                ></textarea>
-                <button type="submit">Send Message</button>
-              </form>
+              {/* The message form comes back in Phase 1, once there is a server to receive it. */}
+              <p>
+                For questions about courses, admissions or fees, please call or
+                email us.
+              </p>
+              <div className="contact__actions">
+                <a href="tel:+254768455739" className="contact__button">
+                  <FaPhoneAlt /> Call us
+                </a>
+                <a
+                  href="mailto:petalvtc@gmail.com"
+                  className="contact__button"
+                >
+                  <FaEnvelope /> Email us
+                </a>
+              </div>
             </div>
 
             <div className="contact__info">
               <h2>Get in Touch</h2>
               <div className="contact__info-item">
-                <FaPhoneAlt /> <span>+254 768 455 739</span>
+                <FaPhoneAlt /> <a href="tel:+254768455739">+254 768 455 739</a>
               </div>
               <div className="contact__info-item">
-                <FaEnvelope /> <span>petalvtc@gmail.com</span>
+                <FaEnvelope /> <a href="mailto:petalvtc@gmail.com">petalvtc@gmail.com</a>
               </div>
               <div className="contact__info-item">
                 <FaMapMarkerAlt /> <span>Naivasha, Kenya</span>
