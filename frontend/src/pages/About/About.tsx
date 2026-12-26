@@ -3,52 +3,40 @@ import Banner from "../../components/banner/Banner";
 import WelcomeSection from "../../components/welcome/WelcomeSection";
 import Partners from "../../components/partners/Partners";
 import Footer from "../../components/footer/Footer";
-
-import welcomeImage from "./../../assets/images/logo.jpg";
+import PageLoading from "../../siteContent/PageLoading";
+import { Paragraphs } from "../../siteContent/RichText";
+import { aboutPage } from "../../siteContent/pages/aboutPage";
+import { usePageContent } from "../../siteContent/usePageContent";
 
 import "./About.scss";
 
 const About = () => {
-  const welcome__message = [
-    "Petal ladies Vocational Training Center (PLVTC) is a ladies-only institution dedicated to equipping young women with practical, market-ready skills through the TVET (Technical and Vocational Education and Training) system. We have fully embraced the Competency-Based Education and Training (CBET) approach to ensure our trainees are empowered with hands-on experience, critical thinking, and 21st-century workplace skills.",
-    "Our CBET model ensures that every learner is assessed through real-world tasks, supported in their individual learning journey, and prepared for both employment and entrepreneurship. We believe in learning by doing—nurturing creativity, resilience, and independence in every trainee.",
-    "With modern facilities and a dedicated team of trainers, we aim to develop competent, confident, and value-driven graduates who are ready to contribute meaningfully to their families, communities, and the economy.",
-  ];
+  const c = usePageContent(aboutPage);
+
   return (
     <div>
       <NavBar />
-      <Banner
-        title={"A Center of Excellence"}
-        message={""}
-        bannerTitle={"about"}
-      />
-      <WelcomeSection
-        title={"Petal Ladies VTC"}
-        message={welcome__message}
-        image={welcomeImage}
-        img_alt={"Welcome Image"}
-      />
-      <div className="container">
-        <article className="mission">
-          <div className="mission__card">
-            <h2 className="mission__card-title">Mission</h2>
-            <p>
-              To nurture young women through quality, well-rounded education in
-              a safe and supportive setting, equipping them to lead with
-              integrity and contribute meaningfully to their families and
-              communities.
-            </p>
+      {!c ? (
+        <PageLoading />
+      ) : (
+        <>
+          <Banner bannerTitle="about" image={c.bannerImage} title={c.bannerTitle} />
+          <WelcomeSection title={c.introHeading} text={c.introText} image={c.introImage} imageAlt={c.introImageAlt} />
+          <div className="container">
+            <article className="mission">
+              <div className="mission__card">
+                <h2 className="mission__card-title">{c.missionHeading}</h2>
+                <Paragraphs text={c.missionText} />
+              </div>
+              <div className="mission__card">
+                <h2 className="mission__card-title">{c.visionHeading}</h2>
+                <Paragraphs text={c.visionText} />
+              </div>
+            </article>
           </div>
-          <div className="mission__card">
-            <h2 className="mission__card-title">Vision</h2>
-            <p>
-              To be a centre of excellence in educating and empowering women in
-              need through transformative,holistic learning.
-            </p>
-          </div>
-        </article>
-      </div>
-      <Partners />
+          <Partners />
+        </>
+      )}
       <Footer />
     </div>
   );

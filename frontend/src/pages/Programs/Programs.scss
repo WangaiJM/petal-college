@@ -5,3 +5,19 @@
   flex-wrap: wrap;
   margin-bottom: 2rem;
 }
+
+.programs {
+  min-height: 50vh;
+
+  &__heading {
+    padding-top: 2.4rem;
+    text-align: center;
+    color: var(--link-color);
+  }
+
+  &__text {
+    max-width: 76rem;
+    margin: 1rem auto;
+    text-align: center;
+  }
+}

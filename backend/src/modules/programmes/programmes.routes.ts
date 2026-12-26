@@ -7,6 +7,7 @@ import { FeeStructure } from "../fees/feeStructure.model.js";
 import { Application } from "../applications/application.model.js";
 import { Cohort } from "../cohorts/cohort.model.js";
 import { Department } from "./department.model.js";
+import { Media } from "../site/media.model.js";
 import { MAX_MODULES, PROGRAMME_TYPES, Programme } from "./programme.model.js";
 import { Unit, unitView, unitsOf } from "./unit.model.js";
 
@@ -23,6 +24,10 @@ const programmeSchema = z
     durationMonths: z.number().int("Enter whole months").min(1).max(120).optional(),
     modules: z.array(z.string().trim().max(100)).min(1, "A programme has at least one module").max(MAX_MODULES),
     isActive: z.boolean(),
+    // The website part. What a form leaves out stays as it was.
+    onWebsite: z.boolean().optional(),
+    description: z.string().trim().max(350, "Keep the description under 350 characters").optional(),
+    picture: z.string().regex(/^(media:[a-f0-9]{24})?$/, "Pick a picture from the uploaded files").optional(),
   })
   .refine((data) => data.type === "short" || data.level, { message: "Pick the CDACC level", path: ["level"] });
 
@@ -38,6 +43,9 @@ type ProgrammeRecord = {
   durationMonths?: number | null;
   modules: string[];
   isActive: boolean;
+  onWebsite?: boolean | null;
+  description?: string | null;
+  picture?: string | null;
 };
 
 function programmeView(p: ProgrammeRecord) {
@@ -52,6 +60,9 @@ function programmeView(p: ProgrammeRecord) {
     durationMonths: p.durationMonths ?? undefined,
     modules: p.modules,
     isActive: p.isActive,
+    onWebsite: p.onWebsite !== false,
+    description: p.description ?? "",
+    picture: p.picture ?? "",
   };
 }
 
@@ -72,6 +83,9 @@ async function checkCodeFree(code: string, exceptId?: string) {
 async function fieldsFrom(data: ProgrammeInput) {
   const department = await Department.findById(data.departmentId).catch(() => null);
   if (!department) throw new ApiError(400, "That department no longer exists.");
+  if (data.picture && !(await Media.exists({ _id: data.picture.slice(6), mimeType: /^image\// }))) {
+    throw new ApiError(400, "That picture is no longer in the uploaded files.");
+  }
   return {
     name: data.name,
     code: data.code,
@@ -81,6 +95,9 @@ async function fieldsFrom(data: ProgrammeInput) {
     durationMonths: data.durationMonths,
     modules: data.modules,
     isActive: data.isActive,
+    ...(data.onWebsite !== undefined && { onWebsite: data.onWebsite }),
+    ...(data.description !== undefined && { description: data.description }),
+    ...(data.picture !== undefined && { picture: data.picture }),
   };
 }
 

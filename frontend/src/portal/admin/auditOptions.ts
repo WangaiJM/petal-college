@@ -38,6 +38,9 @@ export const areaNames: Record<string, string> = {
   attachments: "Industrial attachment",
   events: "Calendar",
   contact: "Website messages",
+  site: "Website pages",
+  media: "Website pictures and files",
+  gallery: "Gallery",
   "email-log": "Email",
   maintenance: "Maintenance mode",
 };
@@ -58,6 +61,18 @@ const actionList: [string, string, string][] = [
   ["PATCH", "/api/profile", "Changed their phone number"],
   ["POST", "/api/profile/photo", "Changed their photo"],
   ["DELETE", "/api/profile/photo", "Removed their photo"],
+  ["PUT", "/api/site/pages/:page", "Edited a website page"],
+  ["POST", "/api/site/pages/:page/undo", "Undid the last change to a website page"],
+  ["POST", "/api/media", "Uploaded a picture or file for the website"],
+  ["DELETE", "/api/media/:id", "Deleted a website picture or file"],
+  ["POST", "/api/gallery/albums", "Added an album"],
+  ["PATCH", "/api/gallery/albums/:id", "Changed an album"],
+  ["DELETE", "/api/gallery/albums/:id", "Deleted an album"],
+  ["POST", "/api/gallery/albums/:id/photos", "Added a photo to an album"],
+  ["PUT", "/api/gallery/albums/:id/order", "Reordered an album's photos"],
+  ["PATCH", "/api/gallery/photos/:id", "Changed a photo's caption"],
+  ["POST", "/api/gallery/photos/:id/move", "Moved a photo to another album"],
+  ["DELETE", "/api/gallery/photos/:id", "Deleted a photo"],
   ["POST", "/api/departments", "Added a department"],
   ["PATCH", "/api/departments/:id", "Renamed a department"],
   ["DELETE", "/api/departments/:id", "Deleted a department"],
@@ -174,7 +189,7 @@ const actionList: [string, string, string][] = [
 const actionWords = new Map(actionList.map(([method, path, words]) => [`${method} ${path}`.trim(), words]));
 
 export function actionName(entry: AuditEntry) {
-  return actionWords.get(entry.action.replace(/\/$/, "").replace(/\d{4}-\d{2}-\d{2}/, ":date")) ?? entry.action;
+  return actionWords.get(entry.action.replace(/\/$/, "").replace(/\d{4}-\d{2}-\d{2}/, ":date").replace(/(site\/pages\/)[a-z]+/, "$1:page")) ?? entry.action;
 }
 
 // The Audit Log as CSV, for Excel: one row per entry, newest first, with the same words as the page.

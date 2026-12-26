@@ -1,22 +1,34 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { FaBars } from "react-icons/fa6";
 import { IoMdClose } from "react-icons/io";
 
-import Logo from "./../../assets/images/logo.jpg";
+import { api } from "../../api/client";
+import { mediaUrl } from "../../siteContent/contentHelpers";
+import { useSite } from "../../siteContent/usePageContent";
 
 import "./NavBar.scss";
 
 const NavBar = () => {
   const [isOpen, setIsOPen] = useState(false);
+  const site = useSite();
+  const logo = mediaUrl(site.logo);
+
+  // The Gallery is in the menu only while it has a published album.
+  const [hasGallery, setHasGallery] = useState(false);
+  useEffect(() => {
+    api<{ albums: unknown[] }>("/gallery/albums")
+      .then((data) => setHasGallery(data.albums.length > 0))
+      .catch(() => setHasGallery(false));
+  }, []);
 
   return (
     <nav className="nav">
       <h1 className="nav__logo">
         <a href="/" className="nav__link">
-          <img src={Logo} alt="Petal Logo" />
-          Petal Ladies Vocational Training Center
-          <img src={Logo} alt="Petal Logo" />
+          <img src={logo} alt="" />
+          {site.collegeName}
+          <img src={logo} alt="" />
         </a>
       </h1>
       <button className="nav__button" onClick={() => setIsOPen(!isOpen)}>
@@ -38,11 +50,13 @@ const NavBar = () => {
             Programs
           </a>
         </li>
-        {/* <li className="nav__item">
-          <a href="/gallery" className="nav__link">
-            Gallery
-          </a>
-        </li> */}
+        {hasGallery && (
+          <li className="nav__item">
+            <a href="/gallery" className="nav__link">
+              Gallery
+            </a>
+          </li>
+        )}
         <li className="nav__item">
           <a href="/donate" className="nav__link">
             Donate

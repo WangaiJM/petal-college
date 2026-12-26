@@ -1,51 +1,72 @@
 import NavBar from "./../../components/navbar/NavBar";
 import Footer from "./../../components/footer/Footer";
+import PageLoading from "../../siteContent/PageLoading";
+import { Paragraphs } from "../../siteContent/RichText";
+import { contactHref, safeMapUrl, splitLines } from "../../siteContent/contentHelpers";
+import { contactsPage } from "../../siteContent/pages/contactsPage";
+import { usePageContent } from "../../siteContent/usePageContent";
 
 import { FaPhoneAlt, FaEnvelope, FaMapMarkerAlt } from "react-icons/fa";
 
 import ContactForm from "./ContactForm";
 import "./Contacts.scss";
 
+// A phone number, an email address or a place, each with its own icon.
+const Detail = ({ text }: { text: string }) => {
+  const href = contactHref(text);
+  const Icon = href?.startsWith("tel:") ? FaPhoneAlt : href?.startsWith("mailto:") ? FaEnvelope : FaMapMarkerAlt;
+  return (
+    <div className="contact__info-item">
+      <Icon /> {href ? <a href={href}>{text}</a> : <span>{text}</span>}
+    </div>
+  );
+};
+
 const Contacts = () => {
+  const c = usePageContent(contactsPage);
+  const mapUrl = c && safeMapUrl(c.mapUrl);
+
   return (
     <div>
       <NavBar />
-      <div className="banner">
-        <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3527.1142323527056!2d36.43433177435821!3d-0.798117335286151!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182925d70a2afc71%3A0xa189939d7b8b4ed8!2sPETAL%20GIRLS%20HIGH%20SCHOOL!5e1!3m2!1sen!2ske!4v1742299290072!5m2!1sen!2ske"
-          width="100%"
-          height="450"
-          style={{ border: 0 }}
-          allowFullScreen
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-          title="Petal Ladies VTC Map"
-        ></iframe>
-      </div>
-      <main>
-        <div className="container">
-          <section className="contact">
-            <div className="contact__form">
-              <h2>Contact Us</h2>
-              <p>For questions about courses, admissions or fees, send us a message.</p>
-              <ContactForm />
+      {!c ? (
+        <PageLoading />
+      ) : (
+        <>
+          {mapUrl && (
+            <div className="banner">
+              <iframe
+                src={mapUrl}
+                width="100%"
+                height="450"
+                style={{ border: 0 }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                title="Petal Ladies VTC Map"
+              ></iframe>
             </div>
+          )}
+          <main>
+            <div className="container">
+              <section className="contact">
+                <div className="contact__form">
+                  <h2>{c.formHeading}</h2>
+                  <Paragraphs text={c.formText} />
+                  <ContactForm />
+                </div>
 
-            <div className="contact__info">
-              <h2>Get in Touch</h2>
-              <div className="contact__info-item">
-                <FaPhoneAlt /> <a href="tel:+254768455739">+254 768 455 739</a>
-              </div>
-              <div className="contact__info-item">
-                <FaEnvelope /> <a href="mailto:petalvtc@gmail.com">petalvtc@gmail.com</a>
-              </div>
-              <div className="contact__info-item">
-                <FaMapMarkerAlt /> <span>Naivasha, Kenya</span>
-              </div>
+                <div className="contact__info">
+                  <h2>{c.infoHeading}</h2>
+                  {splitLines(c.details).map((line) => (
+                    <Detail key={line} text={line} />
+                  ))}
+                </div>
+              </section>
             </div>
-          </section>
-        </div>
-      </main>
+          </main>
+        </>
+      )}
       <Footer />
     </div>
   );

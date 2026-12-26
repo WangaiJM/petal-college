@@ -11,6 +11,11 @@ export function announcementFileUrl(id: string) {
   return `${API_BASE}/announcements/files/${id}`;
 }
 
+// A photo in the Gallery: "thumb" is the small copy used in grids.
+export function galleryPhotoUrl(id: string, size: "thumb" | "full" = "full") {
+  return `${API_BASE}/gallery/photos/${id}${size === "thumb" ? "?size=thumb" : ""}`;
+}
+
 // Phone photos are often 4–8 MB, which makes pages slow. Large JPG and WebP photos are
 // shrunk to at most 1600 pixels wide before upload.
 // PNG and GIF are sent as they are (they may have see-through parts or animation).

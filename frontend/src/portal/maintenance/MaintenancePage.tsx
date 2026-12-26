@@ -3,7 +3,7 @@
 import "../portal.scss";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { COLLEGE_PHONE, COLLEGE_PHONE_LINK } from "../../utils/college";
+import OfficePhone from "../../components/OfficePhone";
 import { formatUntil, type MaintenanceStatus } from "./maintenanceOptions";
 
 type Props = { status: MaintenanceStatus; children?: ReactNode };
@@ -34,7 +34,7 @@ const MaintenancePage = ({ status, children }: Props) => {
           </Link>
         </div>
         <p className="portal-muted maintenance-card__contact">
-          Something urgent? Call the college office on <a href={COLLEGE_PHONE_LINK}>{COLLEGE_PHONE}</a>.
+          Something urgent? Call the college office on <OfficePhone />.
         </p>
         {children}
       </div>

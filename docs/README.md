@@ -15,10 +15,10 @@ The website of Petal Ladies VTC, a ladies-only college in Naivasha, Kenya, offer
 
 ## What is here today
 - **Public website:** Home (with news and upcoming events), About Us, Admissions, Programs, Gallery, Donate, Contacts with a message form, and an online application form with a private page for each applicant.
-- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, a profile page for everyone's own photo and phone number, applications with admission letters, trainee records with photos, departments, programmes with their modules and units, cohorts with a trainer for each unit, unit assessment with progress reports, portfolios of evidence with internal verification, CDACC registration lists with official results and certificates, progression to the next module, completion and transcripts, fees with invoices, receipts, balances and reminders, timetables for cohorts and trainers, attendance registers, industrial attachment with logbooks and visits, a calendar, email log, audit log and maintenance mode.
+- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, a profile page for everyone's own photo and phone number, applications with admission letters, trainee records with photos, departments, programmes with their modules and units, cohorts with a trainer for each unit, unit assessment with progress reports, portfolios of evidence with internal verification, CDACC registration lists with official results and certificates, progression to the next module, completion and transcripts, fees with invoices, receipts, balances and reminders, timetables for cohorts and trainers, attendance registers, industrial attachment with logbooks and visits, a calendar, website editing (pages, photo gallery and uploaded files), email log, audit log and maintenance mode.
 
 ## What is coming
-Website editing: changing the public pages from the portal.
+Going live: hosting the backend, then opening the portal to staff and trainees.
 
 ## Words used in the system
 | Word | Meaning |
@@ -60,6 +60,20 @@ Website editing: changing the public pages from the portal.
 | Industrial liaison officer | The staff member who places trainees and keeps the list of host organisations |
 | Calendar event | A term date, meeting, activity, holiday or similar, with who should see it: staff, trainees, guardians or everyone on the website |
 | Guardian | Optional: a parent or other person who may follow a trainee in the portal |
+
+## Changing the website
+Admins do this in the portal, under **Website**. Changes are live as soon as they are saved.
+
+| What | Where |
+|---|---|
+| Words, pictures and search-engine text of a page; the phone, email, social links and partners shown on every page | Website Pages |
+| Photo albums. A new album is a draft until it is published; the Gallery link appears in the website's menu with the first published one | Gallery |
+| Uploaded pictures and PDFs | Media Library |
+| Courses on the Programs page, with their description and picture | Academics → Programmes |
+| Fees on the Programs page | Fees → Fee Structures: the newest year entered, first year of study |
+| News and events on the Home page | Announcements, and the Calendar |
+
+"Undo last save" brings back the version before the last one.
 
 ## How the parts fit together
 - `frontend/` is what people see in the browser: the public website, and the portal under `/login` and `/portal`.

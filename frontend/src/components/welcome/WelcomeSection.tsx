@@ -1,27 +1,29 @@
+import { mediaUrl } from "../../siteContent/contentHelpers";
+import { Paragraphs } from "../../siteContent/RichText";
 import "./WelcomeSection.scss";
 
 type Props = {
   title: string;
-  message: string[]; // one entry per paragraph
+  text: string; // a blank line starts a new paragraph
   image: string;
-  img_alt: string;
+  imageAlt: string;
 };
 
-const WelcomeSection = ({ title, message, image, img_alt }: Props) => {
+const WelcomeSection = ({ title, text, image, imageAlt }: Props) => {
   return (
     <div className="welcome">
       <div className="container">
         <div className="welcome__content">
           <h2 className="welcome__title">{title}</h2>
           <div className="welcome__message">
-            {message.map((para, index) => (
-              <p key={index}>{para}</p>
-            ))}
+            <Paragraphs text={text} />
           </div>
         </div>
-        <div className="welcome__image">
-          <img src={image} alt={img_alt} />
-        </div>
+        {image && (
+          <div className="welcome__image">
+            <img src={mediaUrl(image)} alt={imageAlt} />
+          </div>
+        )}
       </div>
     </div>
   );

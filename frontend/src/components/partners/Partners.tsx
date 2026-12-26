@@ -1,33 +1,29 @@
+import { mediaUrl, splitLines } from "../../siteContent/contentHelpers";
+import { useSite } from "../../siteContent/usePageContent";
 import "./Partners.scss";
 
-import gdgLogo from "./../../assets/images/gdg_logo.png";
-import petalsImage from "./../../assets/images/petal_logo.jpg";
-import armsLogo from "./../../assets/images/arms.png";
-
 const Partners = () => {
-  const logos = [
-    { src: petalsImage, alt: "Petals Logo" },
-    { src: gdgLogo, alt: "GDG Logo" },
-    { src: armsLogo, alt: "ARMS Logo" },
-  ];
+  const site = useSite();
+  const logos = site.partnerLogos.filter((partner) => partner.logo);
+  const names = splitLines(site.partnerNames);
+  if (logos.length === 0 && names.length === 0) return null;
 
   return (
     <section className="partners">
-      <h2 className="partners__title">Our Partners</h2>
+      <h2 className="partners__title">{site.partnersHeading}</h2>
       <div className="partners__grid">
-        {logos.map((logo, index) => (
+        {logos.map((partner, index) => (
           <div className="partners__logo-box" key={index}>
-            <img src={logo.src} alt={logo.alt} className="partners__logo" />
+            <img src={mediaUrl(partner.logo)} alt={partner.name} className="partners__logo" />
           </div>
         ))}
       </div>
       <div className="center">
-        <p>
-          <strong>Barbara Dougan Foundation</strong>
-        </p>
-        <p>
-          <strong>Barry Topple Family</strong>
-        </p>
+        {names.map((name) => (
+          <p key={name}>
+            <strong>{name}</strong>
+          </p>
+        ))}
       </div>
     </section>
   );

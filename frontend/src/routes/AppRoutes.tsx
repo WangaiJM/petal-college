@@ -6,6 +6,7 @@ import About from "../pages/About/About";
 import Contacts from "../pages/Contacts/Contacts";
 import Admissions from "../pages/Admissions/Admissions";
 import Gallery from "../pages/Gallery/Gallery";
+import AlbumPage from "../pages/Gallery/AlbumPage";
 import Programs from "../pages/Programs/Programs";
 import Donate from "../pages/Donate/Donate";
 import ProtectedRoute from "../portal/ProtectedRoute";
@@ -81,6 +82,11 @@ const CohortAttachments = lazy(() => import("../portal/attachment/CohortAttachme
 const Hosts = lazy(() => import("../portal/attachment/Hosts"));
 const MyAttachment = lazy(() => import("../portal/attachment/MyAttachment"));
 const Calendar = lazy(() => import("../portal/calendar/Calendar"));
+const SitePages = lazy(() => import("../portal/site/SitePages"));
+const EditSitePage = lazy(() => import("../portal/site/EditSitePage"));
+const MediaLibrary = lazy(() => import("../portal/site/MediaLibrary"));
+const GalleryAlbums = lazy(() => import("../portal/site/GalleryAlbums"));
+const GalleryAlbumEdit = lazy(() => import("../portal/site/GalleryAlbumEdit"));
 const Messages = lazy(() => import("../portal/admin/Messages"));
 const EmailLog = lazy(() => import("../portal/admin/EmailLog"));
 const Users = lazy(() => import("../portal/admin/Users"));
@@ -96,6 +102,7 @@ const AppRoutes = () => {
         <Route path="/admissions" element={<Admissions />} />
         <Route path="/programs" element={<Programs />} />
         <Route path="/gallery" element={<Gallery />} />
+        <Route path="/gallery/:albumId" element={<AlbumPage />} />
         <Route path="/donate" element={<Donate />} />
         <Route path="/apply" element={<Apply />} />
         <Route path="/application" element={<MyApplication />} />
@@ -110,6 +117,11 @@ const AppRoutes = () => {
           <Route index element={<Dashboard />} />
           <Route path="change-password" element={<ChangePassword />} />
           <Route path="profile" element={<MyProfile />} />
+          <Route path="site" element={<ProtectedRoute roles={["admin"]}><SitePages /></ProtectedRoute>} />
+          <Route path="site/:page" element={<ProtectedRoute roles={["admin"]}><EditSitePage /></ProtectedRoute>} />
+          <Route path="media" element={<ProtectedRoute roles={["admin"]}><MediaLibrary /></ProtectedRoute>} />
+          <Route path="gallery" element={<ProtectedRoute roles={["admin"]}><GalleryAlbums /></ProtectedRoute>} />
+          <Route path="gallery/:albumId" element={<ProtectedRoute roles={["admin"]}><GalleryAlbumEdit /></ProtectedRoute>} />
           <Route path="announcements" element={<Announcements />} />
           <Route path="announcements/manage" element={<ProtectedRoute roles={["admin", "staff"]}><ManageAnnouncements /></ProtectedRoute>} />
           <Route path="departments" element={<ProtectedRoute roles={["admin"]}><Departments /></ProtectedRoute>} />

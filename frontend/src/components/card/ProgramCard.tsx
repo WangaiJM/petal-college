@@ -1,60 +1,59 @@
+import type { PublicCourse } from "../../api/types";
+import { mediaUrl } from "../../siteContent/contentHelpers";
+import { useSite } from "../../siteContent/usePageContent";
 import "./ProgramCard.scss";
 
-import Logo from "./../../assets/images/logo.jpg";
-
-type Fee = {
-  module: string; // e.g. "Year I", "Lunch"
-  amount: string; // already formatted, e.g. "15,000"
-};
-
 type Props = {
-  title: string;
-  image?: string;
-  description: string;
-  fees: Fee[];
+  course: PublicCourse;
+  noFees: string; // shown when the course has no fee structure yet
 };
 
-const ProgramCard = ({ title, image, description, fees }: Props) => {
+const kes = (amount: number) => `${amount.toLocaleString("en-KE")} KES`;
+
+// The front shows the course, the back its fees. It turns over when pointed at, tapped, or
+// reached with the Tab key.
+const ProgramCard = ({ course, noFees }: Props) => {
+  const { logo } = useSite();
+  const { fees } = course;
+  const facts = [course.level && `CDACC Level ${course.level}`, course.duration].filter(Boolean).join(" · ");
+
   return (
-    <div className="courseCard">
+    <div className="courseCard" tabIndex={0}>
       <div className="courseCard__inner">
         <div className="courseCard__front">
-          {image && (
-            <img src={image} alt={title} className="courseCard__image" />
-          )}
+          {course.picture && <img src={mediaUrl(course.picture)} alt="" className="courseCard__image" loading="lazy" />}
           <div className="courseCard__front-content">
-            <h2 className="courseCard__front-title">{title}</h2>
-            <p className="courseCard__front-description">{description}</p>
+            <h2 className="courseCard__front-title">{course.name}</h2>
+            {facts && <p className="courseCard__facts">{facts}</p>}
+            <p className="courseCard__front-description">{course.description}</p>
           </div>
-          <span className="courseCard__flip-hint">Hover to see fees →</span>
+          <span className="courseCard__flip-hint">Hover or tap to see fees →</span>
         </div>
 
         <div className="courseCard__back">
           <div className="courseCard__back-header">
-            <img
-              src={Logo}
-              alt="Petals Logo"
-              className="courseCard__back-logo"
-            />
-            <h3 className="courseCard__back-title">Course Fees</h3>
+            <img src={mediaUrl(logo)} alt="" className="courseCard__back-logo" />
+            <h3 className="courseCard__back-title">{fees ? fees.title : "Course Fees"}</h3>
           </div>
 
           <div className="courseCard__back-body">
-            {fees.map((fee, index) => (
-              <div
-                key={index}
-                className={`fee__item ${
-                  fee.module.toLowerCase().includes("total")
-                    ? "fee__item--highlight"
-                    : ""
-                }`}
-              >
+            {!fees && <p className="fee__none">{noFees}</p>}
+            {fees?.lines.map((line) => (
+              <div key={line.name} className="fee__item">
                 <p className="fee__line">
-                  <span className="fee__label">{fee.module}</span>
-                  <span className="fee__amount">{fee.amount} KES</span>
+                  <span className="fee__label">{line.name}</span>
+                  <span className="fee__amount">{kes(line.amount)}</span>
                 </p>
               </div>
             ))}
+            {fees?.total !== undefined && (
+              <div className="fee__item fee__item--highlight">
+                <p className="fee__line">
+                  <span className="fee__label">Total</span>
+                  <span className="fee__amount">{kes(fees.total)}</span>
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>

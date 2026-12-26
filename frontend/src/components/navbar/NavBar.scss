@@ -60,8 +60,8 @@
     font-weight: 600;
   }
 }
-// Below this width the full menu would squeeze the college name.
-@media (min-width: 1000px) {
+// Below this width the full menu (with the Gallery link) would squeeze the college name.
+@media (min-width: 1100px) {
   .nav {
     &__button {
       display: none;
