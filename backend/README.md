@@ -92,6 +92,7 @@ All start with `/api`.
 | Address | Purpose |
 |---|---|
 | `/auth` | Log in and out, change password, password links by email |
+| `/profile` | A person's own photo and phone number. A trainee's are kept on her record; other people's photos can be seen by themselves and the admins |
 | `/users` | Accounts |
 | `/announcements` | Announcements and their files; `/announcements/public` needs no login |
 | `/departments` | Departments |

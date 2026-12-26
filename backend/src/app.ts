@@ -24,6 +24,7 @@ import feeRoutes from "./modules/fees/fees.routes.js";
 import { maintenanceGate } from "./modules/maintenance/maintenance.js";
 import maintenanceRoutes from "./modules/maintenance/maintenance.routes.js";
 import portfolioRoutes from "./modules/portfolio/portfolio.routes.js";
+import profileRoutes from "./modules/profile/profile.routes.js";
 import progressionRoutes from "./modules/progression/progression.routes.js";
 import departmentRoutes from "./modules/programmes/departments.routes.js";
 import programmeRoutes from "./modules/programmes/programmes.routes.js";
@@ -56,6 +57,7 @@ app.use("/api/maintenance", maintenanceRoutes);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/profile", profileRoutes);
 app.use("/api/departments", departmentRoutes);
 app.use("/api/programmes", programmeRoutes);
 app.use("/api/units", unitRoutes);

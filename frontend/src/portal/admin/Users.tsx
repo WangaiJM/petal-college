@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import { useAuth, type User } from "../../auth/authContext";
 import Avatar from "../Avatar";
+import { photoUrl } from "../profile/photo";
 import UserForm from "./UserForm";
 import { roleOptions } from "./roleOptions";
 
@@ -131,6 +132,19 @@ const Users = () => {
     }
   };
 
+  const removePhoto = async (user: User) => {
+    if (!window.confirm(`Remove the photo of ${user.firstName} ${user.lastName}?`)) return;
+    setMessage("");
+    setError("");
+    try {
+      await api(`/users/${user.id}/photo`, { method: "DELETE" });
+      setMessage(`The photo of ${user.firstName} ${user.lastName} was removed.`);
+      await loadUsers();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not remove the photo.");
+    }
+  };
+
   const deleteUser = async (user: User) => {
     if (!window.confirm(`Delete the account for ${user.firstName} ${user.lastName}? This cannot be undone.`)) {
       return;
@@ -220,7 +234,7 @@ const Users = () => {
                   <tr key={user.id} className={editingUser?.id === user.id ? "is-selected" : undefined}>
                     <td>
                       <span className="user-name-cell">
-                        <Avatar name={`${user.firstName} ${user.lastName}`} className="user-avatar" />
+                        <Avatar name={`${user.firstName} ${user.lastName}`} className="user-avatar" photoUrl={photoUrl(user.photo)} />
                         <span>
                           {user.firstName} {user.lastName}
                           {isMe && <small> (you)</small>}
@@ -260,6 +274,9 @@ const Users = () => {
                           <button type="button" onClick={() => resetPassword(user)}>Reset password</button>
                           {user.email && user.isActive && (
                             <button type="button" onClick={() => sendPasswordLink(user)}>Send password link</button>
+                          )}
+                          {user.photo && user.role !== "trainee" && (
+                            <button type="button" onClick={() => removePhoto(user)}>Remove photo</button>
                           )}
                           <button type="button" className="danger" onClick={() => deleteUser(user)}>Delete</button>
                         </>

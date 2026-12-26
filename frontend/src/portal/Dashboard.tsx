@@ -8,6 +8,7 @@ import type { Announcement, DashboardStats } from "../api/types";
 import { useAuth } from "../auth/authContext";
 import { formatDate } from "../utils/date";
 import Avatar from "./Avatar";
+import { photoUrl } from "./profile/photo";
 import { AlertIcon, AwardIcon, BookIcon, BriefcaseIcon, CalendarIcon, CapIcon, CheckCircleIcon, FolderIcon, KeyIcon, MailIcon, MegaphoneIcon, PenIcon, UserIcon, UsersIcon, WalletIcon } from "./icons";
 import ComingUp from "./calendar/ComingUp";
 import MiniCalendar from "./calendar/MiniCalendar";
@@ -91,7 +92,9 @@ const Dashboard = () => {
     <div className="dash">
       <div className="dash__main">
         <div className="dash__title">
-          <Avatar name={`${user.firstName} ${user.lastName}`} className="dash__avatar" />
+          <Link to="/portal/profile" title="My Profile" aria-label="My Profile">
+            <Avatar name={`${user.firstName} ${user.lastName}`} className="dash__avatar" photoUrl={photoUrl(user.photo)} />
+          </Link>
           <div>
             <h2>Dashboard</h2>
             <p className="portal-muted">

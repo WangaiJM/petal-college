@@ -2284,6 +2284,10 @@
   overflow-wrap: anywhere;
 }
 
+.profile-card__form {
+  margin-top: 2.4rem;
+}
+
 // Each label and value share a row of the list's grid.
 .details-list__row {
   display: contents;
@@ -2291,6 +2295,7 @@
 
 img.avatar-photo {
   object-fit: cover;
+  object-position: center 25%; // faces are in the upper half of a passport photo
 }
 
 // A password shown once, to be copied or written down.

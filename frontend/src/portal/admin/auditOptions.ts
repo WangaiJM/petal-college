@@ -20,6 +20,7 @@ export type AuditEntry = {
 export const areaNames: Record<string, string> = {
   auth: "Logins and passwords",
   users: "User accounts",
+  profile: "Own profile",
   announcements: "Announcements",
   departments: "Departments",
   programmes: "Programmes",
@@ -53,6 +54,10 @@ const actionList: [string, string, string][] = [
   ["PATCH", "/api/users/:id", "Edited a user account"],
   ["POST", "/api/users/:id/reset-password", "Reset a password"],
   ["DELETE", "/api/users/:id", "Deleted a user account"],
+  ["DELETE", "/api/users/:id/photo", "Removed a person's photo"],
+  ["PATCH", "/api/profile", "Changed their phone number"],
+  ["POST", "/api/profile/photo", "Changed their photo"],
+  ["DELETE", "/api/profile/photo", "Removed their photo"],
   ["POST", "/api/departments", "Added a department"],
   ["PATCH", "/api/departments/:id", "Renamed a department"],
   ["DELETE", "/api/departments/:id", "Deleted a department"],
