@@ -32,6 +32,7 @@ const MyUnits = lazy(() => import("../portal/cohorts/MyUnits"));
 const Trainees = lazy(() => import("../portal/trainees/Trainees"));
 const TraineePage = lazy(() => import("../portal/trainees/TraineePage"));
 const ImportTrainees = lazy(() => import("../portal/trainees/ImportTrainees"));
+const MyProfile = lazy(() => import("../portal/profile/MyProfile"));
 const MyDetails = lazy(() => import("../portal/trainees/MyDetails"));
 const AssessmentRulesPage = lazy(() => import("../portal/assessment/AssessmentRulesPage"));
 const UnitAssessment = lazy(() => import("../portal/assessment/UnitAssessment"));
@@ -108,6 +109,7 @@ const AppRoutes = () => {
         <Route path="/portal" element={<ProtectedRoute><PortalLayout /></ProtectedRoute>}>
           <Route index element={<Dashboard />} />
           <Route path="change-password" element={<ChangePassword />} />
+          <Route path="profile" element={<MyProfile />} />
           <Route path="announcements" element={<Announcements />} />
           <Route path="announcements/manage" element={<ProtectedRoute roles={["admin", "staff"]}><ManageAnnouncements /></ProtectedRoute>} />
           <Route path="departments" element={<ProtectedRoute roles={["admin"]}><Departments /></ProtectedRoute>} />

@@ -4,12 +4,13 @@ import { api } from "../../api/client";
 import type { Trainee } from "../../api/types";
 import { useAuth } from "../../auth/authContext";
 import { errorText } from "../../utils/errors";
-import PhotoEditor from "./PhotoEditor";
+import PhotoEditor from "../profile/PhotoEditor";
 import TraineeDetails from "./TraineeDetails";
 import { fullName } from "./traineeOptions";
+import { traineePhotoUrl } from "./traineePhoto";
 
 const MyDetails = () => {
-  const { user } = useAuth();
+  const { user, setUser } = useAuth();
   const isTrainee = user?.role === "trainee";
   const [trainees, setTrainees] = useState<Trainee[] | null>(null);
   const [error, setError] = useState("");
@@ -20,8 +21,11 @@ const MyDetails = () => {
       .catch((err) => setError(errorText(err, "Could not load the details.")));
   }, []);
 
-  const setPhoto = (id: string, photo?: string) =>
+  // Only a trainee can do this, and it is her own photo, so the one in the top bar changes too.
+  const setPhoto = (id: string, photo?: string) => {
     setTrainees((list) => list && list.map((t) => (t.id === id ? { ...t, photo } : t)));
+    if (user) setUser({ ...user, photo: photo && `/trainees/photos/${photo}` });
+  };
 
   return (
     <div>
@@ -44,7 +48,13 @@ const MyDetails = () => {
             <section key={t.id} className="portal-card">
               <h3>{fullName(t)}</h3>
               <div className="profile-card">
-                <PhotoEditor trainee={t} canEdit={isTrainee} onChange={(photo) => setPhoto(t.id, photo)} />
+                <PhotoEditor
+                  name={fullName(t)}
+                  photoUrl={traineePhotoUrl(t.photo)}
+                  path={`/trainees/${t.id}/photo`}
+                  canEdit={isTrainee}
+                  onChange={(data: { photo?: string }) => setPhoto(t.id, data.photo)}
+                />
                 <TraineeDetails trainee={t} />
               </div>
             </section>

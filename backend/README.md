@@ -92,6 +92,7 @@ All start with `/api`.
 | Address | Purpose |
 |---|---|
 | `/auth` | Log in and out, change password, password links by email |
+| `/profile` | A person's own photo and phone number. A trainee's are kept on her record; other people's photos can be seen by themselves and the admins |
 | `/users` | Accounts |
 | `/announcements` | Announcements and their files; `/announcements/public` needs no login |
 | `/departments` | Departments |
@@ -111,7 +112,7 @@ All start with `/api`.
 | `/events` | The calendar, with CDACC's dates; `/events/public` needs no login |
 | `/contact` | Website contact form (no login) and the admin inbox |
 | `/email-log` | Emails sent, waiting, failed and bounced |
-| `/dashboard/stats` | Figures on the dashboard |
+| `/dashboard/stats` | Figures on the dashboard; the fee summary only for admins and the bursar |
 | `/audit` | Every change and login |
 | `/maintenance` | Closes the portal to all but the super admin |
 | `/health` | Says the API is running |

@@ -31,6 +31,7 @@ import {
 import { managesAttachments } from "./attachment/attachmentOptions";
 import { managesFees } from "./fees/feeOptions";
 import Avatar from "./Avatar";
+import { photoUrl } from "./profile/photo";
 import MaintenancePage from "./maintenance/MaintenancePage";
 import { useMaintenance } from "./maintenance/maintenanceOptions";
 
@@ -159,6 +160,7 @@ const menuSections: MenuSection[] = [
     title: "My Account",
     icon: KeyIcon,
     links: [
+      { to: "/portal/profile", label: "My Profile", roles: everyone },
       { to: "/portal/my-details", label: "My Details", roles: ["trainee"] },
       { to: "/portal/my-details", label: "My Trainees", roles: ["guardian"] },
       { to: "/portal/change-password", label: "Change Password", roles: everyone },
@@ -445,13 +447,13 @@ const PortalLayout = () => {
                 {unreadMessages > 0 && <span className="portal__bell-dot">{unreadMessages > 9 ? "9+" : unreadMessages}</span>}
               </Link>
 
-              <div className="portal__user">
-                <Avatar name={`${user.firstName} ${user.lastName}`} className="portal__avatar" />
+              <Link to="/portal/profile" className="portal__user" title="My Profile" aria-label="My Profile">
+                <Avatar name={`${user.firstName} ${user.lastName}`} className="portal__avatar" photoUrl={photoUrl(user.photo)} />
                 <span className="portal__user-name">
                   {user.firstName} {user.lastName}
                   <small>{roleLabel}</small>
                 </span>
-              </div>
+              </Link>
             </div>
           </header>
 

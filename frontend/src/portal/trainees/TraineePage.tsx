@@ -12,7 +12,8 @@ import AttachmentCard from "../attachment/AttachmentCard";
 import OfficialCard from "../cdacc/OfficialCard";
 import GuardiansCard from "./GuardiansCard";
 import LoginCard from "./LoginCard";
-import PhotoEditor from "./PhotoEditor";
+import PhotoEditor from "../profile/PhotoEditor";
+import { traineePhotoUrl } from "./traineePhoto";
 import TraineeDetails from "./TraineeDetails";
 import TraineeForm from "./TraineeForm";
 import { fullName } from "./traineeOptions";
@@ -87,7 +88,13 @@ const TraineePage = () => {
         <TraineeForm trainee={trainee} onSaved={handleSaved} onCancel={() => setEditing(false)} />
       ) : (
         <div className="portal-card profile-card">
-          <PhotoEditor trainee={trainee} canEdit={isAdmin} onChange={(photo) => setTrainee({ ...trainee, photo })} />
+          <PhotoEditor
+            name={fullName(trainee)}
+            photoUrl={traineePhotoUrl(trainee.photo)}
+            path={`/trainees/${trainee.id}/photo`}
+            canEdit={isAdmin}
+            onChange={(data: { photo?: string }) => setTrainee({ ...trainee, photo: data.photo })}
+          />
           <TraineeDetails trainee={trainee} />
         </div>
       )}

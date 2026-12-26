@@ -8,7 +8,8 @@ import { AUTH_COOKIE, createToken, requireAuth } from "../../middleware/auth.js"
 import { ApiError } from "../../utils/ApiError.js";
 import { auditEvent } from "../audit/audit.js";
 import { closedMessage, getMaintenance } from "../maintenance/maintenance.js";
-import { User, publicUser } from "../users/user.model.js";
+import { accountView } from "../profile/accountView.js";
+import { User } from "../users/user.model.js";
 import { emailPasswordLink, hashToken } from "./passwordLink.js";
 
 const router = Router();
@@ -73,7 +74,7 @@ router.post("/login", loginLimiter, async (req, res) => {
 
   auditEvent({ action: "login", area: "auth", user, details: { login }, ip: req.ip });
   setAuthCookie(res, user.id);
-  res.json({ user: publicUser(user) });
+  res.json({ user: await accountView(user) });
 });
 
 router.post("/logout", (_req, res) => {
@@ -81,8 +82,8 @@ router.post("/logout", (_req, res) => {
   res.json({ message: "Logged out." });
 });
 
-router.get("/me", requireAuth, (req, res) => {
-  res.json({ user: publicUser(req.user!) });
+router.get("/me", requireAuth, async (req, res) => {
+  res.json({ user: await accountView(req.user!) });
 });
 
 router.post("/change-password", requireAuth, async (req, res) => {
@@ -98,7 +99,7 @@ router.post("/change-password", requireAuth, async (req, res) => {
   user.mustChangePassword = false;
   await user.save();
 
-  res.json({ user: publicUser(user) });
+  res.json({ user: await accountView(user) });
 });
 
 // POST /api/auth/forgot-password { login } — email or admission number.

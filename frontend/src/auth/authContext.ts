@@ -19,6 +19,7 @@ export type User = {
   emailBouncedAt?: string;
   emailBounceReason?: string;
   createdAt: string;
+  photo?: string; // see photoUrl()
 };
 
 export type AuthState = {

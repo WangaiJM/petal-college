@@ -3,7 +3,6 @@
 import express, { Router } from "express";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
-import type { Types } from "mongoose";
 import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
@@ -36,7 +35,7 @@ import {
 } from "./trainee.model.js";
 import { importTrainees } from "./traineeImport.js";
 import { createLogin, emailTaken, linkExistingLogin } from "./traineeLogin.js";
-import { MAX_PHOTO_BYTES, TraineePhoto } from "./traineePhoto.model.js";
+import { MAX_PHOTO_BYTES, TraineePhoto, setTraineePhoto } from "./traineePhoto.model.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -361,23 +360,17 @@ async function findForPhoto(id: unknown, user: UserDoc) {
   return trainee;
 }
 
-async function setPhoto(traineeId: Types.ObjectId, photoId: Types.ObjectId | null) {
-  await Trainee.updateOne({ _id: traineeId }, photoId ? { $set: { photo: photoId } } : { $unset: { photo: 1 } });
-  await TraineePhoto.deleteMany({ trainee: traineeId, _id: { $ne: photoId } } as Record<string, unknown>);
-}
-
 router.post("/:id/photo", express.raw({ type: "image/jpeg", limit: MAX_PHOTO_BYTES }), async (req, res) => {
   const trainee = await findForPhoto(req.params.id, req.user!);
   if (!Buffer.isBuffer(req.body) || !looksLike("image/jpeg", req.body)) throw new ApiError(400, "Upload the photo as a JPG.");
-  const photo = await TraineePhoto.create({ trainee: trainee._id, data: req.body });
-  await setPhoto(trainee._id, photo._id);
+  const photo = await setTraineePhoto(trainee._id, req.body);
   res.locals.auditLabel = traineeLabel(trainee);
-  res.json({ photo: photo.id });
+  res.json({ photo });
 });
 
 router.delete("/:id/photo", async (req, res) => {
   const trainee = await findForPhoto(req.params.id, req.user!);
-  await setPhoto(trainee._id, null);
+  await setTraineePhoto(trainee._id, null);
   res.locals.auditLabel = traineeLabel(trainee);
   res.json({ message: "Photo removed." });
 });

@@ -7,8 +7,10 @@ import { isSuperAdmin, requireAuth, requireRole } from "../../middleware/auth.js
 import { ApiError } from "../../utils/ApiError.js";
 import { emailPasswordLink } from "../auth/passwordLink.js";
 import { removeFromTeaching } from "../cohorts/unitTrainer.model.js";
+import { accountView, accountViews } from "../profile/accountView.js";
+import { deleteUserPhoto } from "../profile/userPhoto.model.js";
 import { Trainee, hasLeft, removeGuardian } from "../trainees/trainee.model.js";
-import { ROLES, User, publicUser, type UserDoc } from "./user.model.js";
+import { ROLES, User, type UserDoc } from "./user.model.js";
 
 const router = Router();
 
@@ -124,12 +126,12 @@ router.get("/", async (req, res) => {
   }
 
   const users = await User.find(filter).sort({ role: 1, lastName: 1, firstName: 1 });
-  res.json({ users: users.map(publicUser) });
+  res.json({ users: await accountViews(users) });
 });
 
 router.get("/:id", async (req, res) => {
   const user = await findUserOr404(req.params.id, req.user!);
-  res.json({ user: publicUser(user) });
+  res.json({ user: await accountView(user) });
 });
 
 router.post("/", async (req, res) => {
@@ -156,7 +158,7 @@ router.post("/", async (req, res) => {
   if (data.sendLink) await emailPasswordLink(user, "welcome");
 
   res.locals.auditLabel = fullName(user);
-  res.status(201).json({ user: publicUser(user), linkSent: Boolean(data.sendLink) });
+  res.status(201).json({ user: await accountView(user), linkSent: Boolean(data.sendLink) });
 });
 
 router.patch("/:id", async (req, res) => {
@@ -211,7 +213,8 @@ router.patch("/:id", async (req, res) => {
   // Someone who is no longer staff can't keep units or cohorts.
   if (user.role !== "staff" && user.role !== "admin") await removeFromTeaching(user._id);
   if (user.role !== "guardian") await removeGuardian(user._id);
-  res.json({ user: publicUser(user) });
+  if (user.role === "trainee") await deleteUserPhoto(user._id); // a trainee's photo is on her record
+  res.json({ user: await accountView(user) });
 });
 
 router.post("/:id/reset-password", async (req, res) => {
@@ -239,6 +242,16 @@ router.post("/:id/password-link", async (req, res) => {
   res.json({ message: `A link to choose a password was emailed to ${user.email}.` });
 });
 
+// DELETE /api/users/:id/photo — takes off a photo that isn't suitable.
+router.delete("/:id/photo", async (req, res) => {
+  const user = await findUserOr404(req.params.id, req.user!);
+  checkCanManage(req.user!, user);
+  if (user.role === "trainee") throw new ApiError(400, "A trainee's photo is on her record. Change it there, on the Trainees page.");
+  res.locals.auditLabel = fullName(user);
+  await deleteUserPhoto(user._id);
+  res.json({ message: "Photo removed." });
+});
+
 router.delete("/:id", async (req, res) => {
   const user = await findUserOr404(req.params.id, req.user!);
   if (user.id === req.user!.id) throw new ApiError(400, "You cannot delete your own account.");
@@ -246,6 +259,7 @@ router.delete("/:id", async (req, res) => {
   res.locals.auditLabel = fullName(user);
 
   await user.deleteOne();
+  await deleteUserPhoto(user._id);
   await removeFromTeaching(user._id);
   await removeGuardian(user._id);
   await Trainee.updateOne({ user: user._id } as Record<string, unknown>, { $unset: { user: 1 } }); // her record stays

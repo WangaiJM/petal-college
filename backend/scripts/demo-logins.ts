@@ -31,6 +31,7 @@ import { Payment } from "../src/modules/fees/payment.model.js";
 import { deleteEvidence } from "../src/modules/portfolio/evidence.model.js";
 import { PortfolioSettings, loadSettings as loadPortfolioSettings } from "../src/modules/portfolio/settings.model.js";
 import { Verification } from "../src/modules/portfolio/verification.model.js";
+import { deleteUserPhoto } from "../src/modules/profile/userPhoto.model.js";
 import { Programme } from "../src/modules/programmes/programme.model.js";
 import { ProgressionRun } from "../src/modules/progression/progressionRun.model.js";
 import { unitsOf } from "../src/modules/programmes/unit.model.js";
@@ -97,6 +98,7 @@ if (process.argv.includes("--remove")) {
   for (const user of demoUsers) {
     await removeFromTeaching(user._id);
     await removeGuardian(user._id);
+    await deleteUserPhoto(user._id);
     await user.deleteOne();
   }
   await stop(`Removed ${demoUsers.length} demo logins and ${trainees.length} demo trainees.`, 0);
