@@ -1,24 +1,35 @@
 // Demo people to try the portal with: a login for each role, and a few trainees.
 //
 //   npm run demo-logins                add them (needs a cohort: see npm run sample-data)
-//   npm run demo-logins -- --remove    take them away again
+//   npm run demo-logins -- --remove    take them away again, with everything
+//                                      they did and what npm run demo-records added
 //
 // All use @example.com addresses and admission numbers starting DEMO/. The password is random and
 // printed once. Refuses to run on the live server.
 import bcrypt from "bcryptjs";
+import { isDeepStrictEqual } from "node:util";
 import mongoose from "mongoose";
 import { connectDatabase } from "../src/config/db.js";
 import { isProduction } from "../src/config/env.js";
+import { Announcement } from "../src/modules/announcements/announcement.model.js";
+import { Application } from "../src/modules/applications/application.model.js";
+import { ApplicationDocument, ApplicationFile } from "../src/modules/applications/document.model.js";
 import { Attempt } from "../src/modules/assessment/attempt.model.js";
+import { AssessmentRules, PLACEHOLDER as PLACEHOLDER_RULES, loadRules } from "../src/modules/assessment/rules.model.js";
+import { AttachmentSettings, PLACEHOLDER as PLACEHOLDER_ATTACHMENT, loadAttachmentSettings } from "../src/modules/attachments/attachmentSettings.model.js";
 import { Attachment, LogEntry } from "../src/modules/attachments/attachment.model.js";
 import { Register } from "../src/modules/attendance/register.model.js";
 import { Certificate } from "../src/modules/cdacc/certificate.model.js";
 import { Entry } from "../src/modules/cdacc/entry.model.js";
 import { Cohort, cohortName } from "../src/modules/cohorts/cohort.model.js";
 import { UnitTrainer, removeFromTeaching } from "../src/modules/cohorts/unitTrainer.model.js";
+import { ContactMessage } from "../src/modules/contact/contactMessage.model.js";
+import { CalendarEvent } from "../src/modules/events/event.model.js";
+import { FeeReminder } from "../src/modules/fees/feeReminder.model.js";
 import { Invoice } from "../src/modules/fees/invoice.model.js";
 import { Payment } from "../src/modules/fees/payment.model.js";
 import { deleteEvidence } from "../src/modules/portfolio/evidence.model.js";
+import { PortfolioSettings, loadSettings as loadPortfolioSettings } from "../src/modules/portfolio/settings.model.js";
 import { Verification } from "../src/modules/portfolio/verification.model.js";
 import { Programme } from "../src/modules/programmes/programme.model.js";
 import { ProgressionRun } from "../src/modules/progression/progressionRun.model.js";
@@ -62,6 +73,27 @@ if (process.argv.includes("--remove")) {
   await Register.deleteMany({ records: { $size: 0 } });
   await ProgressionRun.updateMany({}, { $pull: { entries: { trainee: { $in: trainees.map((t) => t._id) } } } });
   await Trainee.deleteMany({ admissionNo: DEMO_NUMBER });
+
+  // What isn't about a trainee
+  const people = demoUsers.map((u) => u._id);
+  await Announcement.deleteMany({ author: { $in: people } });
+  await CalendarEvent.deleteMany({ author: { $in: people } });
+  await FeeReminder.deleteMany({ sentBy: { $in: people } });
+  await ContactMessage.deleteMany({ email: /^demo-visitor\d+@example\.com$/ });
+  const applications = await Application.find({ email: /^demo-applicant\d+@example\.com$/ }).distinct("_id");
+  const documents = await ApplicationDocument.find({ application: { $in: applications } }).distinct("_id");
+  await ApplicationFile.deleteMany({ _id: { $in: documents } });
+  await ApplicationDocument.deleteMany({ _id: { $in: documents } });
+  await Payment.deleteMany({ application: { $in: applications } });
+  await Application.deleteMany({ _id: { $in: applications } });
+  // Settings demo-records saved become unconfirmed again, unless someone has changed them since.
+  if (isDeepStrictEqual((await loadRules()).rules, PLACEHOLDER_RULES)) await AssessmentRules.deleteMany({});
+  if (isDeepStrictEqual((await loadAttachmentSettings()).settings, PLACEHOLDER_ATTACHMENT)) await AttachmentSettings.deleteMany({});
+  const { limitMb, samplePercent } = new PortfolioSettings();
+  if (isDeepStrictEqual(await loadPortfolioSettings(), { traineeUploads: true, limitMb, samplePercent })) await PortfolioSettings.deleteMany({});
+  // With nothing left that has a number, receipts and applications start from 1 again.
+  if (!(await Payment.exists({})) && !(await Application.exists({}))) await mongoose.connection.collection("counters").deleteMany({});
+
   for (const user of demoUsers) {
     await removeFromTeaching(user._id);
     await removeGuardian(user._id);

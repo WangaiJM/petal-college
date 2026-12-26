@@ -25,7 +25,7 @@ export const AttachmentSettings = model("AttachmentSettings", settingsSchema);
 
 // Placeholders, NOT confirmed by CDACC. Results can't be released until an admin has checked and
 // saved the settings (`confirmed`).
-const PLACEHOLDER: Settings = {
+export const PLACEHOLDER: Settings = {
   weeks: 12,
   visits: 2,
   passMark: 50,

@@ -15,7 +15,7 @@ export const AssessmentRules = model("AssessmentRules", rulesSchema);
 
 // Placeholders, NOT confirmed by CDACC. Results can't be released until an admin has checked and
 // saved the rules (`confirmed`).
-const PLACEHOLDER: Rules = { passMark: 50, minPractical: 50, bands: [] };
+export const PLACEHOLDER: Rules = { passMark: 50, minPractical: 50, bands: [] };
 
 export async function loadRules(): Promise<{ rules: Rules; confirmed: boolean }> {
   const saved = await AssessmentRules.findOne().lean();
