@@ -1,34 +1,36 @@
-// Portal home page: figures for admins and staff, quick links, a small calendar, what is coming up, and the latest announcements.
-// The figures come from GET /api/dashboard/stats. Each later phase adds its own.
+// Portal home page: for admins and staff four figures, the fee summary and two graphs; for everyone
+// quick links, a small calendar, what is coming up, and the latest announcements.
+// The figures come from GET /api/dashboard/stats.
 import { useEffect, useState, type ComponentType, type SVGProps } from "react";
 import { Link } from "react-router";
 import { api } from "../api/client";
-import type { Announcement } from "../api/types";
+import type { Announcement, DashboardStats } from "../api/types";
 import { useAuth } from "../auth/authContext";
 import { formatDate } from "../utils/date";
 import Avatar from "./Avatar";
-import { AlertIcon, AwardIcon, BookIcon, BriefcaseIcon, CalendarIcon, CapIcon, CheckCircleIcon, FolderIcon, KeyIcon, MailIcon, MegaphoneIcon, PenIcon, StaffIcon, UserIcon, UsersIcon, WalletIcon } from "./icons";
+import { AlertIcon, AwardIcon, BookIcon, BriefcaseIcon, CalendarIcon, CapIcon, CheckCircleIcon, FolderIcon, KeyIcon, MailIcon, MegaphoneIcon, PenIcon, UserIcon, UsersIcon, WalletIcon } from "./icons";
 import ComingUp from "./calendar/ComingUp";
 import MiniCalendar from "./calendar/MiniCalendar";
+import FeeSummary from "./dashboard/FeeSummary";
+import FeesByMonth from "./dashboard/FeesByMonth";
+import TraineesByProgramme from "./dashboard/TraineesByProgramme";
 import { managesFees } from "./fees/feeOptions";
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 type Tile = { label: string; value: number; icon: Icon; colour: "lavender" | "green" | "blue" | "peach" };
 type QuickLink = { to: string; label: string; icon: Icon };
-// The last two are null for staff, who can't open them.
-type Stats = { staff: number; trainees: number; guardians: number; programmes: number; cohorts: number; unreadMessages: number | null; newApplications: number | null };
 
 const Dashboard = () => {
   const { user } = useAuth();
   const showStats = user?.role === "admin" || user?.role === "staff";
-  const [stats, setStats] = useState<Stats | null>(null);
+  const [stats, setStats] = useState<DashboardStats | null>(null);
   const [statsFailed, setStatsFailed] = useState(false);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [noticesFailed, setNoticesFailed] = useState(false);
 
   useEffect(() => {
     if (!showStats) return;
-    api<Stats>("/dashboard/stats").then(setStats).catch(() => setStatsFailed(true));
+    api<DashboardStats>("/dashboard/stats").then(setStats).catch(() => setStatsFailed(true));
   }, [showStats]);
 
   useEffect(() => {
@@ -43,14 +45,9 @@ const Dashboard = () => {
   if (stats) {
     tiles.push(
       { label: "Trainees", value: stats.trainees, icon: CapIcon, colour: "green" },
-      { label: "Staff", value: stats.staff, icon: StaffIcon, colour: "lavender" },
-      { label: "Guardians", value: stats.guardians, icon: UserIcon, colour: "blue" },
+      { label: "Running cohorts", value: stats.cohorts, icon: UsersIcon, colour: "lavender" },
       { label: "Programmes", value: stats.programmes, icon: BookIcon, colour: "peach" },
-      { label: "Running cohorts", value: stats.cohorts, icon: UsersIcon, colour: "green" },
     );
-    if (stats.unreadMessages !== null) {
-      tiles.push({ label: "Unread messages", value: stats.unreadMessages, icon: MailIcon, colour: "lavender" });
-    }
     if (stats.newApplications !== null) {
       tiles.push({ label: "New applications", value: stats.newApplications, icon: UserIcon, colour: "blue" });
     }
@@ -117,6 +114,14 @@ const Dashboard = () => {
                 <strong className="dash-tile__value">{value}</strong>
               </div>
             ))}
+          </div>
+        )}
+
+        {stats?.fees && <FeeSummary fees={stats.fees} />}
+        {stats && (
+          <div className="dash-charts">
+            {stats.fees && <FeesByMonth months={stats.fees.months} />}
+            <TraineesByProgramme programmes={stats.byProgramme} />
           </div>
         )}
 

@@ -1243,10 +1243,12 @@
   margin-bottom: 2rem;
 }
 
-// The dashboard has more tiles than the Email Log: rows of three. Small screens show pairs (below).
+// Some staff see three tiles, not four: they share the row. Small screens show pairs (below).
 @media (min-width: 901px) {
   .dash__main .dash-tiles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
   }
 }
 
@@ -1303,6 +1305,7 @@
 }
 
 .dash-tile__value {
+  margin-top: auto; // in line, even beside a label of two lines
   font-size: 2.6rem;
   font-weight: 700;
   color: var(--accent-color);
@@ -1348,6 +1351,181 @@
     color: var(--primary-color);
   }
 }
+// The graphs' colours: the light blue and violet of the tiles. The college's green is too dark for bars.
+.dash {
+  --graph-fees: #3a92e6;
+  --graph-trainees: #8580dc;
+}
+
+// The fee summary: four figures over a bar.
+.fee-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1.2rem 1.6rem;
+  margin: 0 0 1.6rem;
+
+  dt {
+    font-size: 1.3rem;
+    font-weight: 400;
+    color: #5d5a6b;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--accent-color);
+  }
+}
+
+.fee-meter {
+  height: 0.8rem;
+  margin-bottom: 1rem;
+  border-radius: 0.4rem;
+  background: #e3f0fb;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: 0.4rem;
+    background: var(--graph-fees);
+  }
+}
+
+// The dashboard's two graphs, side by side where there is room.
+.dash-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr));
+  gap: 0 2rem;
+}
+
+.columns,
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.columns {
+  display: flex;
+
+  li {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    border-radius: 6px;
+  }
+
+  li:hover .columns__bar,
+  li:focus-visible .columns__bar {
+    background: #1e7fd8;
+  }
+
+  li:hover .columns__tip,
+  li:focus-visible .columns__tip {
+    display: block;
+  }
+
+  // The tips of the outer columns stay inside the card.
+  li:nth-child(-n + 2) .columns__tip {
+    left: 0;
+    transform: none;
+  }
+
+  li:nth-child(n + 5) .columns__tip {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+}
+
+.columns__plot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 16rem;
+  padding-top: 2.2rem; // room for the number on the highest column
+  border-bottom: 1px solid var(--line-color);
+}
+
+.columns__value {
+  flex-shrink: 0;
+  height: 2.2rem;
+  font-size: 1.2rem;
+  color: #4a4760;
+}
+
+.columns__bar {
+  flex-shrink: 0;
+  width: 60%;
+  max-width: 2.4rem;
+  border-radius: 4px 4px 0 0;
+  background: var(--graph-fees);
+}
+
+.columns__name {
+  display: block;
+  padding-top: 0.6rem;
+  font-size: 1.2rem;
+  color: #5d5a6b;
+}
+
+.columns__tip {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  padding: 0.8rem 1.2rem;
+  border-radius: 8px;
+  background: var(--accent-color);
+  color: #fff;
+  font-size: 1.2rem;
+  text-align: left;
+  white-space: nowrap;
+
+  strong {
+    display: block;
+    font-size: 1.4rem;
+  }
+}
+
+.bars li {
+  margin-bottom: 1.2rem;
+}
+
+.bars__name {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 1.3rem;
+  line-height: 1.35;
+  color: #4a4760;
+}
+
+.bars__plot {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding-right: 3rem; // room for the number beside the longest bar
+}
+
+.bars__bar {
+  flex-shrink: 0;
+  height: 1.2rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--graph-trainees);
+}
+
+.bars__value {
+  margin-right: -3rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--accent-color);
+}
+
 // Quick links: small icon chips.
 .quick-links {
   display: flex;

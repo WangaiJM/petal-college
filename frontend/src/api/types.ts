@@ -791,3 +791,25 @@ export type CohortAttachmentsData = {
   trainees: { id: string; name: string; admissionNo: string; status: TraineeStatus; attachments: AttachmentRow[] }[];
 };
 export type MyAttachments = { id: string; name: string; admissionNo: string; attachments: Attachment[] }[];
+
+// ---------- Dashboard ----------
+
+// Amounts are whole shillings. months are the last six, "2027-01".
+export type DashboardFees = {
+  billed: number;
+  paid: number;
+  owed: number;
+  credit: number;
+  owing: number; // trainees with something to pay
+  months: { month: string; amount: number; payments: number }[];
+};
+
+// newApplications and fees are null for staff who can't open them.
+export type DashboardStats = {
+  trainees: number;
+  cohorts: number;
+  programmes: number;
+  newApplications: number | null;
+  byProgramme: { name: string; count: number }[];
+  fees: DashboardFees | null;
+};
