@@ -29,6 +29,8 @@ const TraineeForm = ({ trainee, onSaved, onCancel }: Props) => {
     cdaccRegNo: trainee?.cdaccRegNo ?? "",
     status: trainee?.status ?? "active",
     completedOn: trainee?.completedOn ?? "",
+    leftOn: trainee?.leftOn ?? "",
+    disability: trainee?.disability ?? "",
     statusNote: trainee?.statusNote ?? "",
     contactName: trainee?.contactName ?? "",
     contactPhone: trainee?.contactPhone ?? "",
@@ -128,6 +130,12 @@ const TraineeForm = ({ trainee, onSaved, onCancel }: Props) => {
           <input type="date" value={values.completedOn} onChange={(e) => update("completedOn", e.target.value)} />
         </label>
       )}
+      {values.status === "withdrawn" && (
+        <label className="portal-field">
+          Left on (blank means today)
+          <input type="date" value={values.leftOn} onChange={(e) => update("leftOn", e.target.value)} />
+        </label>
+      )}
       <label className="portal-field">
         Note on her status
         <input
@@ -167,6 +175,14 @@ const TraineeForm = ({ trainee, onSaved, onCancel }: Props) => {
           {kcseGrades.map((g) => (
             <option key={g} value={g}>{g}</option>
           ))}
+        </select>
+      </label>
+      <label className="portal-field">
+        Does she have a disability?
+        <select value={values.disability} onChange={(e) => update("disability", e.target.value)}>
+          <option value="">Not asked yet</option>
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
         </select>
       </label>
       <label className="portal-field">

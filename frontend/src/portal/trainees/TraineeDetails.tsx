@@ -11,6 +11,7 @@ const TraineeDetails = ({ trainee: t }: Props) => {
     ["Admission no.", t.admissionNo],
     ["Status", t.statusNote ? `${statusNames[t.status]} (${t.statusNote})` : statusNames[t.status]],
     ["Completed on", formatDate(t.completedOn)],
+    ["Left on", formatDate(t.leftOn)],
     ["Programme", t.programmeName],
     ["Cohort", t.cohortName ? `${t.cohortName}, module ${t.currentModule}, year ${t.yearOfStudy}` : "Not placed yet"],
     ["Admitted", formatDate(t.admissionDate)],
@@ -20,6 +21,7 @@ const TraineeDetails = ({ trainee: t }: Props) => {
     ["Date of birth", formatDate(t.dateOfBirth)],
     [t.idType ? idTypeNames[t.idType] : "ID", t.idNumber],
     ["KCSE mean grade", t.kcseGrade],
+    ["Disability", t.disability && (t.disability === "yes" ? "Yes" : "No")],
     ["Emergency contact", contact],
     ["Sponsor", t.sponsor],
   ];

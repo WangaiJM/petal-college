@@ -1,7 +1,7 @@
 // Wrap portal pages with this so only logged-in users (optionally with certain roles) can see them.
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router";
-import { useAuth, type Role } from "../auth/authContext";
+import { useAuth, type Role, type User } from "../auth/authContext";
 import { managesAttachments } from "./attachment/attachmentOptions";
 import { managesFees } from "./fees/feeOptions";
 
@@ -11,9 +11,10 @@ type Props = {
   superAdmin?: boolean; // only the super admin
   fees?: boolean; // only admins and the bursar
   hosts?: boolean; // only admins and the industrial liaison officer
+  allow?: (user: User) => boolean; // any other rule
 };
 
-const ProtectedRoute = ({ children, roles, superAdmin, fees, hosts }: Props) => {
+const ProtectedRoute = ({ children, roles, superAdmin, fees, hosts, allow }: Props) => {
   const { user, loading } = useAuth();
   const location = useLocation();
 
@@ -28,7 +29,8 @@ const ProtectedRoute = ({ children, roles, superAdmin, fees, hosts }: Props) => 
     return <Navigate to="/portal/change-password" replace />;
   }
 
-  if ((roles && !roles.includes(user.role)) || (superAdmin && !user.isSuperAdmin) || (fees && !managesFees(user)) || (hosts && !managesAttachments(user))) {
+  const refused = (roles && !roles.includes(user.role)) || (superAdmin && !user.isSuperAdmin) || (fees && !managesFees(user)) || (hosts && !managesAttachments(user)) || (allow && !allow(user));
+  if (refused) {
     return (
       <div className="portal-card">
         <h2>Not allowed</h2>

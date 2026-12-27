@@ -164,6 +164,7 @@ export type Trainee = {
   idType?: IdType; // the ID is only sent to admins and the trainee herself
   idNumber?: string;
   kcseGrade?: string;
+  disability?: "yes" | "no"; // sent to those who get the ID
   phone?: string;
   email?: string;
   cohortId?: string;
@@ -175,6 +176,7 @@ export type Trainee = {
   cdaccRegNo?: string;
   status: TraineeStatus;
   completedOn?: string; // only while her status is completed
+  leftOn?: string; // only while it is withdrawn
   statusNote?: string; // only sent to admins
   contactName?: string;
   contactPhone?: string;
@@ -860,4 +862,33 @@ export type PublicCourse = {
   description: string;
   picture: string;
   fees?: { title: string; lines: { name: string; amount: number }[]; total?: number };
+};
+
+// ---------- Reports ----------
+
+export type ReportTableData = {
+  id: string;
+  title: string;
+  note?: string;
+  first: string; // heading of the column of labels
+  columns: string[];
+  rows: { label: string; small?: string; cells: (string | number)[] }[];
+  total?: (string | number)[];
+};
+
+export type YearReport = { year: number; asOf: string; years: number[]; tables: ReportTableData[] };
+
+export type AnnualReturnData = YearReport & {
+  gaps: { text: string; people: { id: string; name: string }[] }[]; // trainees whose records need putting right
+  staffGaps: number;
+};
+
+export type StaffDetail = {
+  id: string;
+  name: string;
+  position: string;
+  trains: boolean; // has a unit to train
+  gender: "" | "female" | "male";
+  qualification: string;
+  disability: "" | "yes" | "no";
 };

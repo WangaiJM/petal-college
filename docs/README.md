@@ -15,7 +15,7 @@ The website of Petal Ladies VTC, a ladies-only college in Naivasha, Kenya, offer
 
 ## What is here today
 - **Public website:** Home (with news and upcoming events), About Us, Admissions, Programs, Gallery, Donate, Contacts with a message form, and an online application form with a private page for each applicant.
-- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, a profile page for everyone's own photo and phone number, applications with admission letters, trainee records with photos, departments, programmes with their modules and units, cohorts with a trainer for each unit, unit assessment with progress reports, portfolios of evidence with internal verification, CDACC registration lists with official results and certificates, progression to the next module, completion and transcripts, fees with invoices, receipts, balances and reminders, timetables for cohorts and trainers, attendance registers, industrial attachment with logbooks and visits, a calendar, website editing (pages, photo gallery and uploaded files), email log, audit log and maintenance mode.
+- **Portal** (not online yet): logins for admins, staff, trainees and guardians, announcements, website messages, user accounts, a profile page for everyone's own photo and phone number, applications with admission letters, trainee records with photos, departments, programmes with their modules and units, cohorts with a trainer for each unit, unit assessment with progress reports, portfolios of evidence with internal verification, CDACC registration lists with official results and certificates, progression to the next module, completion and transcripts, yearly reports with the figures for the government's annual return, fees with invoices, receipts, balances and reminders, timetables for cohorts and trainers, attendance registers, industrial attachment with logbooks and visits, a calendar, website editing (pages, photo gallery and uploaded files), email log, audit log and maintenance mode.
 
 ## What is coming
 Going live: hosting the backend, then opening the portal to staff and trainees.
@@ -59,6 +59,7 @@ Going live: hosting the backend, then opening the portal to staff and trainees.
 | Logbook | What a trainee did and learned on attachment, written week by week. Her assessor accepts a week, or returns it with a comment |
 | Industrial liaison officer | The staff member who places trainees and keeps the list of host organisations |
 | Calendar event | A term date, meeting, activity, holiday or similar, with who should see it: staff, trainees, guardians or everyone on the website |
+| Annual return | The figures the government asks every college for each year: trainees enrolled, completed and left, by programme, age and disability, and staff by qualification. The portal works them out; someone copies them into the government's form |
 | Guardian | Optional: a parent or other person who may follow a trainee in the portal |
 
 ## Changing the website

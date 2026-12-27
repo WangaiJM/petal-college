@@ -9,6 +9,7 @@ import { emailPasswordLink } from "../auth/passwordLink.js";
 import { removeFromTeaching } from "../cohorts/unitTrainer.model.js";
 import { accountView, accountViews } from "../profile/accountView.js";
 import { deleteUserPhoto } from "../profile/userPhoto.model.js";
+import { StaffDetail } from "../reports/staffDetail.model.js";
 import { Trainee, hasLeft, removeGuardian } from "../trainees/trainee.model.js";
 import { ROLES, User, type UserDoc } from "./user.model.js";
 
@@ -260,6 +261,7 @@ router.delete("/:id", async (req, res) => {
 
   await user.deleteOne();
   await deleteUserPhoto(user._id);
+  await StaffDetail.deleteOne({ user: user._id });
   await removeFromTeaching(user._id);
   await removeGuardian(user._id);
   await Trainee.updateOne({ user: user._id } as Record<string, unknown>, { $unset: { user: 1 } }); // her record stays

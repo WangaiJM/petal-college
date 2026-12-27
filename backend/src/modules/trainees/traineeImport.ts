@@ -6,7 +6,7 @@
 // is in the answer once and stored nowhere.
 //
 // Columns: admission_no, first_name, last_name are required. Optional: middle_name, cohort (its name on
-// the Cohorts page), date_of_birth, id_type, id_number, kcse_grade, phone, email, admission_date,
+// the Cohorts page), date_of_birth, id_type, id_number, kcse_grade, disability, phone, email, admission_date,
 // cdacc_reg_no, contact_name, contact_phone, sponsor
 import { z } from "zod";
 import { ApiError } from "../../utils/ApiError.js";
@@ -124,6 +124,8 @@ export async function importTrainees(csv: string, createLogins: boolean, dryRun:
     if (!idType) error(`ID type "${text("id_type")}" should be National ID, Birth certificate or Passport.`);
     const kcseGrade = KCSE_GRADES.find((grade) => grade === text("kcse_grade").toUpperCase());
     if (text("kcse_grade") && !kcseGrade) error(`KCSE grade "${text("kcse_grade")}" is not a grade from A to E.`);
+    const disability = text("disability").toLowerCase();
+    if (disability && disability !== "yes" && disability !== "no") error(`Disability "${text("disability")}" should be Yes, No or empty.`);
     const email = text("email").toLowerCase();
     if (email && !z.email().safeParse(email).success) error(`Email "${email}" is not valid.`);
     const loginRole = roleByNumber.get(admissionNo);
@@ -142,6 +144,7 @@ export async function importTrainees(csv: string, createLogins: boolean, dryRun:
         idType: text("id_number") ? idType : undefined,
         idNumber: text("id_number") || undefined,
         kcseGrade,
+        disability: disability || undefined,
         phone: fixPhone(text("phone")) || undefined,
         email: email || undefined,
         cdaccRegNo: text("cdacc_reg_no") || undefined,

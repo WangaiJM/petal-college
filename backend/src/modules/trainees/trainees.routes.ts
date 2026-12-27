@@ -23,6 +23,7 @@ import { Verification } from "../portfolio/verification.model.js";
 import { ProgressionRun } from "../progression/progressionRun.model.js";
 import { User, type UserDoc } from "../users/user.model.js";
 import {
+  DISABILITY,
   ID_TYPES,
   KCSE_GRADES,
   TRAINEE_STATUSES,
@@ -60,6 +61,8 @@ const traineeSchema = z
     cdaccRegNo: optionalText(40),
     status: z.enum(TRAINEE_STATUSES),
     completedOn: z.iso.date("Enter a valid completion date").or(z.literal("")).optional(), // left out means no change
+    leftOn: z.iso.date("Enter a valid leaving date").or(z.literal("")).optional(),
+    disability: z.enum(DISABILITY).or(z.literal("")).optional(),
     statusNote: optionalText(300),
     contactName: optionalText(100),
     contactPhone: optionalText(30),
@@ -70,6 +73,7 @@ const traineeSchema = z
     path: ["dateOfBirth"],
   })
   .refine((data) => !data.completedOn || data.completedOn <= today(), { message: "The completion date can't be in the future", path: ["completedOn"] })
+  .refine((data) => !data.leftOn || data.leftOn <= today(), { message: "The leaving date can't be in the future", path: ["leftOn"] })
   .refine((data) => !data.idNumber || data.idType, { message: "Pick what kind of ID the number is from", path: ["idType"] });
 
 const importSchema = z.object({
@@ -106,14 +110,17 @@ async function checkAdmissionNoFree(admissionNo: string, exceptId?: string) {
 }
 
 // What is saved, from what the form sent. Empty texts become undefined, which removes the field.
-async function fieldsFrom(data: z.infer<typeof traineeSchema>, before?: { status: string; completedOn?: string | null }) {
-  const { cohortId, status, completedOn, ...texts } = data;
+async function fieldsFrom(data: z.infer<typeof traineeSchema>, before?: { status: string; completedOn?: string | null; leftOn?: string | null }) {
+  const { cohortId, status, completedOn, leftOn, ...texts } = data;
   if (!texts.idNumber) texts.idType = "";
   const fields: Record<string, unknown> = { status, cohort: undefined };
   for (const [key, value] of Object.entries(texts)) fields[key] = value || undefined;
   // The day she completed: as typed, or today when she has only just been marked as completed.
   if (status === "completed") fields.completedOn = completedOn || (before?.status === "completed" ? before.completedOn : today()) || undefined;
   else fields.completedOn = undefined;
+  // The day she left, in the same way.
+  if (status === "withdrawn") fields.leftOn = leftOn || (before?.status === "withdrawn" ? before.leftOn : today()) || undefined;
+  else fields.leftOn = undefined;
   if (cohortId) {
     const cohort = await Cohort.findById(cohortId).catch(() => null);
     if (!cohort) throw new ApiError(400, "That cohort no longer exists.");

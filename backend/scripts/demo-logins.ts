@@ -37,6 +37,7 @@ import { ProgressionRun } from "../src/modules/progression/progressionRun.model.
 import { unitsOf } from "../src/modules/programmes/unit.model.js";
 import { Trainee, removeGuardian } from "../src/modules/trainees/trainee.model.js";
 import { TraineePhoto } from "../src/modules/trainees/traineePhoto.model.js";
+import { StaffDetail } from "../src/modules/reports/staffDetail.model.js";
 import { User, type Role } from "../src/modules/users/user.model.js";
 import { temporaryPassword } from "../src/utils/password.js";
 
@@ -95,6 +96,7 @@ if (process.argv.includes("--remove")) {
   // With nothing left that has a number, receipts and applications start from 1 again.
   if (!(await Payment.exists({})) && !(await Application.exists({}))) await mongoose.connection.collection("counters").deleteMany({});
 
+  await StaffDetail.deleteMany({ user: { $in: people } });
   for (const user of demoUsers) {
     await removeFromTeaching(user._id);
     await removeGuardian(user._id);

@@ -80,6 +80,11 @@ All are in `.env` and explained in `.env.example`. While `SMTP_HOST` is empty, e
 | Add calendar events for staff and trainees | ✓ | ✓ | ✓ | | |
 | Add calendar events for guardians and the website | ✓ | ✓ | Principal only | | |
 | Edit the website: pages, gallery, uploaded files | ✓ | ✓ | | | |
+| Reports: enrolment, results, attendance, attachment | ✓ | ✓ | Principal only | | |
+| Reports: fees | ✓ | ✓ | Bursar only | | |
+| The annual return | ✓ | ✓ | Principal only | | |
+| Fill in staff details for the annual return | ✓ | ✓ | | | |
+| See whether a trainee has a disability | ✓ | ✓ | | Own | |
 | Website messages, user accounts | ✓ | ✓ | | | |
 | Change admin accounts, email log, audit log, maintenance mode | ✓ | | | | |
 
@@ -118,6 +123,7 @@ All start with `/api`.
 | `/contact` | Website contact form (no login) and the admin inbox |
 | `/email-log` | Emails sent, waiting, failed and bounced |
 | `/dashboard/stats` | Figures on the dashboard; the fee summary only for admins and the bursar |
+| `/reports` | The figures of a year by programme, the annual return with what is missing from it, both as PDFs, and the staff details it needs |
 | `/audit` | Every change and login |
 | `/maintenance` | Closes the portal to all but the super admin |
 | `/health` | Says the API is running |
@@ -131,6 +137,7 @@ All start with `/api`.
 ## Things to know
 - **What can't be deleted:** a department with programmes, a programme with cohorts or applications, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks, evidence, attendance registers or a CDACC entry, a trainee with a certificate, a trainee or cohort with fee records or an attachment, a host organisation with attachments, an attachment that has been worked on, an assessment series with entries, an application that was admitted or has a payment, and an uploaded file that a page (or the version kept for undo) or a programme uses. Deleting a programme deletes its units and fee structures.
 - **An account that is deleted or stops being staff** loses its units and cohorts (`removeFromTeaching`).
+- **A year's figures use the days she came and left** (`reports/figures.ts`): her admission date or the start of her intake, until `completedOn` or `leftOn`. A trainee without those days isn't counted, and the annual return lists her as something to put right.
 - **A trainee's login follows her record.** Names, admission number, phone and email are changed on the record, not on the Users page. Completed and withdrawn switch the login off; active and deferred switch it on.
 - **Temporary passwords** made for trainees are random, different for each, sent in the answer once and never stored or logged. Admission numbers are easy to guess, so never give everyone the same one.
 - **The CSV imports** have a preview (`dryRun`). Those for units and trainees never change what is already there. The one for marks replaces unreleased marks where a cell is filled in. Columns are listed in `unitImport.ts`, `traineeImport.ts` and `markSheet.ts`.

@@ -9,8 +9,8 @@ import { csvValue, downloadFile } from "../../utils/files";
 
 // The template's header row and an example row. Keep in step with backend traineeImport.ts.
 const templateCsv = [
-  "admission_no,first_name,middle_name,last_name,cohort,date_of_birth,id_type,id_number,kcse_grade,phone,email,admission_date,cdacc_reg_no,contact_name,contact_phone,sponsor",
-  "EXAMPLE/001,Jane,Wanjiru,Kamau,ICT6 Jan 2027,25/03/2006,National ID,12345678,C-,0712345678,jane@example.com,11/01/2027,,Mary Kamau,0722345678,",
+  "admission_no,first_name,middle_name,last_name,cohort,date_of_birth,id_type,id_number,kcse_grade,disability,phone,email,admission_date,cdacc_reg_no,contact_name,contact_phone,sponsor",
+  "EXAMPLE/001,Jane,Wanjiru,Kamau,ICT6 Jan 2027,25/03/2006,National ID,12345678,C-,No,0712345678,jane@example.com,11/01/2027,,Mary Kamau,0722345678,",
 ].join("\r\n");
 
 const actionNames = { create: "Add", skip: "Skip", error: "Problem" };

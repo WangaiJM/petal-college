@@ -30,6 +30,7 @@ import progressionRoutes from "./modules/progression/progression.routes.js";
 import departmentRoutes from "./modules/programmes/departments.routes.js";
 import programmeRoutes from "./modules/programmes/programmes.routes.js";
 import unitRoutes from "./modules/programmes/units.routes.js";
+import reportRoutes from "./modules/reports/reports.routes.js";
 import mediaRoutes from "./modules/site/media.routes.js";
 import siteRoutes from "./modules/site/site.routes.js";
 import timetableRoutes from "./modules/timetable/timetable.routes.js";
@@ -83,6 +84,7 @@ app.use("/api/contact", contactRoutes);
 app.use("/api/announcements", announcementRoutes);
 app.use("/api/email-log", emailRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/reports", reportRoutes);
 app.use("/api/audit", auditRoutes);
 
 app.use(notFound);
