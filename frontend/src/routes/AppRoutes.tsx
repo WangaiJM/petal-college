@@ -88,6 +88,7 @@ const EditSitePage = lazy(() => import("../portal/site/EditSitePage"));
 const MediaLibrary = lazy(() => import("../portal/site/MediaLibrary"));
 const GalleryAlbums = lazy(() => import("../portal/site/GalleryAlbums"));
 const GalleryAlbumEdit = lazy(() => import("../portal/site/GalleryAlbumEdit"));
+const CollegeCertificates = lazy(() => import("../portal/certificates/CollegeCertificates"));
 const Reports = lazy(() => import("../portal/reports/Reports"));
 const AnnualReturn = lazy(() => import("../portal/reports/AnnualReturn"));
 const StaffDetails = lazy(() => import("../portal/reports/StaffDetails"));
@@ -186,6 +187,7 @@ const AppRoutes = () => {
           <Route path="attachments/:id" element={<ProtectedRoute roles={["admin", "staff"]}><AttachmentPage /></ProtectedRoute>} />
           <Route path="cohorts/:id/attachments" element={<ProtectedRoute roles={["admin", "staff"]}><CohortAttachments /></ProtectedRoute>} />
           <Route path="my-attachment" element={<ProtectedRoute roles={["trainee", "guardian"]}><MyAttachment /></ProtectedRoute>} />
+          <Route path="short-certificates" element={<ProtectedRoute roles={["admin"]}><CollegeCertificates /></ProtectedRoute>} />
           <Route path="reports" element={<ProtectedRoute allow={seesReports}><Reports /></ProtectedRoute>} />
           <Route path="reports/return" element={<ProtectedRoute allow={seesReturn}><AnnualReturn /></ProtectedRoute>} />
           <Route path="reports/staff" element={<ProtectedRoute roles={["admin"]}><StaffDetails /></ProtectedRoute>} />

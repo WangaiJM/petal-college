@@ -21,6 +21,7 @@ import { Attachment, LogEntry } from "../src/modules/attachments/attachment.mode
 import { Register } from "../src/modules/attendance/register.model.js";
 import { Certificate } from "../src/modules/cdacc/certificate.model.js";
 import { Entry } from "../src/modules/cdacc/entry.model.js";
+import { CollegeCertificate } from "../src/modules/certificates/collegeCertificate.model.js";
 import { Cohort, cohortName } from "../src/modules/cohorts/cohort.model.js";
 import { UnitTrainer, removeFromTeaching } from "../src/modules/cohorts/unitTrainer.model.js";
 import { ContactMessage } from "../src/modules/contact/contactMessage.model.js";
@@ -64,6 +65,7 @@ if (process.argv.includes("--remove")) {
   await Attempt.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
   await Entry.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
   await Certificate.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
+  await CollegeCertificate.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
   await deleteEvidence({ trainee: { $in: trainees.map((t) => t._id) } });
   await Verification.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
   await Invoice.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
@@ -93,8 +95,8 @@ if (process.argv.includes("--remove")) {
   if (isDeepStrictEqual((await loadAttachmentSettings()).settings, PLACEHOLDER_ATTACHMENT)) await AttachmentSettings.deleteMany({});
   const { limitMb, samplePercent } = new PortfolioSettings();
   if (isDeepStrictEqual(await loadPortfolioSettings(), { traineeUploads: true, limitMb, samplePercent })) await PortfolioSettings.deleteMany({});
-  // With nothing left that has a number, receipts and applications start from 1 again.
-  if (!(await Payment.exists({})) && !(await Application.exists({}))) await mongoose.connection.collection("counters").deleteMany({});
+  // With nothing left that has a number, receipts, applications and certificates start from 1 again.
+  if (!(await Payment.exists({})) && !(await Application.exists({})) && !(await CollegeCertificate.exists({}))) await mongoose.connection.collection("counters").deleteMany({});
 
   await StaffDetail.deleteMany({ user: { $in: people } });
   for (const user of demoUsers) {

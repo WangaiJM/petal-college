@@ -15,6 +15,7 @@ import { Register } from "../attendance/register.model.js";
 import { emailPasswordLink } from "../auth/passwordLink.js";
 import { Certificate } from "../cdacc/certificate.model.js";
 import { Entry } from "../cdacc/entry.model.js";
+import { CollegeCertificate, holdsCertificate } from "../certificates/collegeCertificate.model.js";
 import { Cohort } from "../cohorts/cohort.model.js";
 import { Invoice } from "../fees/invoice.model.js";
 import { Payment } from "../fees/payment.model.js";
@@ -215,6 +216,9 @@ router.patch("/:id", requireRole("admin"), async (req, res) => {
   const data = traineeSchema.parse(req.body);
   const trainee = await findTrainee(req.params.id);
   await checkAdmissionNoFree(data.admissionNo, trainee.id);
+  if (trainee.status === "completed" && data.status !== "completed" && (await holdsCertificate([trainee._id]))) {
+    throw new ApiError(400, "She has a short-course certificate, so she stays completed. Cancel the certificate first.");
+  }
   const fields = await fieldsFrom(data, trainee);
 
   const user = trainee.user ? await User.findById(trainee.user) : null;
@@ -263,6 +267,9 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
   }
   if ((await Entry.exists({ trainee: trainee._id })) || (await Certificate.exists({ trainee: trainee._id }))) {
     throw new ApiError(400, "This trainee has a CDACC registration or certificate, so her record cannot be deleted. Set her status to Withdrawn instead.");
+  }
+  if (await CollegeCertificate.exists({ trainee: trainee._id })) {
+    throw new ApiError(400, "This trainee was given a short-course certificate, so her record cannot be deleted.");
   }
   if ((await Invoice.exists({ trainee: trainee._id })) || (await Payment.exists({ trainee: trainee._id }))) {
     throw new ApiError(400, "This trainee has fee invoices or payments, so her record cannot be deleted. Set her status to Withdrawn instead.");

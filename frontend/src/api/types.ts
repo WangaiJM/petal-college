@@ -892,3 +892,26 @@ export type StaffDetail = {
   qualification: string;
   disability: "" | "yes" | "no";
 };
+
+// ---------- The college's own certificates ----------
+
+export type CollegeCertificate = {
+  id: string;
+  number: string; // "PLV-C-00012"
+  traineeId: string;
+  name: string; // as printed on it
+  admissionNo: string;
+  course: string;
+  completedOn: string;
+  issuedOn: string;
+  collectedOn?: string;
+  collectedBy?: string;
+  cancelled: boolean;
+  cancelReason?: string;
+};
+
+export type CollegeCertificatesData = {
+  today: string;
+  ready: { traineeId: string; name: string; admissionNo: string; course: string; completedOn?: string }[];
+  issued: CollegeCertificate[];
+};

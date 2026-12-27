@@ -241,6 +241,9 @@ async function main() {
   await as(bursar, "POST", "/fees/reminders", { minBalance: 1000 });
 
   await as(admin, "POST", `/progression/cohorts/${computingId}/complete`, { traineeIds: computingTrainees.map((t) => t.id as string), completedOn: day(-10), finishCohort: true });
+  // Their certificates: one collected, one waiting, and the rest not issued yet.
+  const { ids } = await as<{ ids: string[] }>(admin, "POST", "/certificates", { traineeIds: computingTrainees.slice(0, 2).map((t) => t.id as string), issuedOn: day(-5) });
+  await as(admin, "PUT", `/certificates/${ids[0]}/collected`, { collectedOn: day(-2), collectedBy: "" });
 
   // ---------- Portfolio of evidence ----------
 

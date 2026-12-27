@@ -62,6 +62,7 @@ All are in `.env` and explained in `.env.example`. While `SMTP_HOST` is empty, e
 | See a trainee's CDACC registrations, results and certificates | ✓ | ✓ | Her cohort's coordinator, and the Principal | Own | Linked |
 | Move a cohort to its next module, mark trainees as completed, undo | ✓ | ✓ | | | |
 | See a cohort's progression, print transcripts | ✓ | ✓ | Its coordinator, and the Principal | | |
+| Issue, print and cancel short-course certificates | ✓ | ✓ | | | |
 | Read applications, decide on them, application settings | ✓ | ✓ | | | |
 | See who applied for what, record the application fee | ✓ | ✓ | Bursar only | | |
 | Fees: structures, billing, payments, bursaries, balances, reminders | ✓ | ✓ | Bursar only | | |
@@ -111,6 +112,7 @@ All start with `/api`.
 | `/portfolio` | Evidence checklists, files, accepting and returning, the verifier's sample and sign-off, space used; `/portfolio/mine` is what trainees and guardians see |
 | `/cdacc` | Assessment series, readiness, registration lists and their download, official results, certificates; `/cdacc/mine` is what trainees and guardians see |
 | `/progression` | Each cohort's outstanding units, moving to the next module, completion, the log with undo, and PDF transcripts |
+| `/certificates` | The college's own certificates for short courses: who can get one, issuing, the PDFs, collecting, cancelling |
 | `/fees` | Fee structures, billing a term, invoices, payments, balances, reminders, and PDF receipts and statements; `/fees/mine` is what trainees and guardians see |
 | `/applications` | The website's application form (no login), an applicant's own page (`/applications/mine`, opened with her key), and the office's part: documents, the fee, decisions, admission letters, settings |
 | `/timetable` | Periods and rooms, each cohort's lessons, clashes, and timetables as PDFs; `/timetable/mine` is the logged-in person's own |
@@ -135,9 +137,10 @@ All start with `/api`.
 4. Set `res.locals.auditLabel` on changes, so the audit log names the item.
 
 ## Things to know
-- **What can't be deleted:** a department with programmes, a programme with cohorts or applications, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks, evidence, attendance registers or a CDACC entry, a trainee with a certificate, a trainee or cohort with fee records or an attachment, a host organisation with attachments, an attachment that has been worked on, an assessment series with entries, an application that was admitted or has a payment, and an uploaded file that a page (or the version kept for undo) or a programme uses. Deleting a programme deletes its units and fee structures.
+- **What can't be deleted:** a department with programmes, a programme with cohorts or applications, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks, evidence, attendance registers or a CDACC entry, a trainee with a certificate from CDACC or the college, a trainee or cohort with fee records or an attachment, a host organisation with attachments, an attachment that has been worked on, an assessment series with entries, an application that was admitted or has a payment, and an uploaded file that a page (or the version kept for undo) or a programme uses. Deleting a programme deletes its units and fee structures.
 - **An account that is deleted or stops being staff** loses its units and cohorts (`removeFromTeaching`).
 - **A year's figures use the days she came and left** (`reports/figures.ts`): her admission date or the start of her intake, until `completedOn` or `leftOn`. A trainee without those days isn't counted, and the annual return lists her as something to put right.
+- **A short-course certificate is a copy** of the name, course and units on the day it was issued. One with a mistake is cancelled, never changed or deleted, and its number isn't used again. While she holds a valid one, she stays completed.
 - **A trainee's login follows her record.** Names, admission number, phone and email are changed on the record, not on the Users page. Completed and withdrawn switch the login off; active and deferred switch it on.
 - **Temporary passwords** made for trainees are random, different for each, sent in the answer once and never stored or logged. Admission numbers are easy to guess, so never give everyone the same one.
 - **The CSV imports** have a preview (`dryRun`). Those for units and trainees never change what is already there. The one for marks replaces unreleased marks where a cell is filled in. Columns are listed in `unitImport.ts`, `traineeImport.ts` and `markSheet.ts`.

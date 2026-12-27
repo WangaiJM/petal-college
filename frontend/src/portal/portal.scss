@@ -3725,3 +3725,34 @@ a.portal-button {
   border: 1px solid var(--border-color);
   border-radius: 6px;
 }
+
+// ---------- Short-course certificates ----------
+.certificate-issue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin: 1.5rem 0 1rem;
+
+  .portal-field {
+    margin: 0;
+  }
+}
+
+.certificate-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  min-width: 26rem;
+
+  input {
+    font: inherit;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+  }
+
+  button {
+    margin: 0;
+  }
+}
