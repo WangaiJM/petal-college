@@ -364,6 +364,22 @@ async function main() {
     }
   }
 
+  // ---------- Tools and materials ----------
+
+  const addItem = async (item: object, count: number, cost: number) => {
+    const { id } = await as(admin, "POST", "/store/items", { place: "Sample shelf", minimum: 0, note: "", isActive: true, ...item });
+    await as(admin, "POST", `/store/items/${id}/moves`, { kind: "received", quantity: count, date: day(-30), supplier: "Sample Supplies", cost, reference: "SAMPLE-INV", note: "" });
+    return id;
+  };
+  const giveOut = (id: string, quantity: number, date: string, dueOn: string) =>
+    as(admin, "POST", `/store/items/${id}/moves`, { kind: "issued", quantity, date, person: "Demo Trainer", cohortId: hairId, dueOn, note: "" });
+  const dryer = await addItem({ name: "Sample hair dryer", kind: "tool", unit: "pieces" }, 8, 24000);
+  await giveOut(dryer, 3, day(-10), day(-3));
+  await giveOut(dryer, 2, day(-1), day(6));
+  await addItem({ name: "Sample roller set", kind: "tool", unit: "sets" }, 12, 6000);
+  const shampoo = await addItem({ name: "Sample shampoo", kind: "material", unit: "litres", minimum: 5 }, 10, 4500);
+  await giveOut(shampoo, 6.5, day(-8), "");
+
   // ---------- Applications ----------
 
   // The form must be open to apply; afterwards it is as the college left it.

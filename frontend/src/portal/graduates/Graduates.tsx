@@ -77,7 +77,7 @@ const Graduates = () => {
                   <td className="nowrap">{formatDate(g.completedOn) || "–"}</td>
                   <td className="nowrap">{g.phone ? <a href={`tel:${g.phone.replace(/\s/g, "")}`}>{g.phone}</a> : "–"}</td>
                   <td>{g.latest ? situationNames[g.latest.situation] : "Not known yet"}{g.latest && <><br /><small className="portal-muted">{workText(g.latest)}</small></>}</td>
-                  <td>{formatDate(g.lastTry) || "Never"}{g.due && <><br /><span className="portal-status portal-status--scheduled">Time to ask</span></>}</td>
+                  <td>{formatDate(g.lastTry) || "Never"}{g.due && <><br /><span className="portal-status portal-status--scheduled nowrap">Time to ask</span></>}</td>
                 </tr>
               ))}
             </tbody>

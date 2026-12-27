@@ -79,6 +79,8 @@ All are in `.env` and explained in `.env.example`. While `SMTP_HOST` is empty, e
 | See an attachment | ✓ | ✓ | Her assessor, her cohort's coordinator, the liaison officer and the Principal | Own, without visit reports | Linked: progress and released result only |
 | See graduates and what they do now | ✓ | ✓ | Liaison officer, and the Principal | | |
 | Record what a graduate does now | ✓ | ✓ | Liaison officer only | | |
+| See what is in the store | ✓ | ✓ | ✓ | | |
+| Keep the store: items, what comes in and goes out, tools that are out | ✓ | ✓ | Storekeeper only | | |
 | See the calendar | ✓ | ✓ | ✓ | Addressed to trainees | Addressed to guardians |
 | Add calendar events for staff and trainees | ✓ | ✓ | ✓ | | |
 | Add calendar events for guardians and the website | ✓ | ✓ | Principal only | | |
@@ -93,7 +95,7 @@ All are in `.env` and explained in `.env.example`. While `SMTP_HOST` is empty, e
 
 An applicant has no login: her page opens with a private link.
 
-The Principal and the Bursar are staff whose position, on the Users page, is exactly that word. The liaison officer is staff whose position contains the word "liaison", e.g. Industrial Liaison Officer.
+The Principal and the Bursar are staff whose position, on the Users page, is exactly that word. The liaison officer is staff whose position contains the word "liaison", e.g. Industrial Liaison Officer. The storekeeper is staff whose position has a word starting with "store", e.g. Storekeeper.
 
 The super admin's account is hidden from other admins: it isn't in the Users list or the list of trainers, and its address answers "not found".
 
@@ -121,6 +123,7 @@ All start with `/api`.
 | `/attendance` | The day's sessions, registers, and attendance by cohort, unit and trainee; `/attendance/mine` is what trainees and guardians see |
 | `/attachments` | Host organisations, placements, logbooks, visits, marks and results, settings, and the letter and logbook as PDFs; `/attachments/mine` is what trainees and guardians see |
 | `/graduates` | Those who completed, and what each said she does now over the years |
+| `/store` | Tools and materials: what there is, everything that came in and went out, and tools that are out |
 | `/events` | The calendar, with CDACC's dates; `/events/public` needs no login |
 | `/site` | What admins changed on each public page, with one undo; `/site/pages/:page` and `/site/courses` need no login |
 | `/media` | Pictures and PDFs uploaded for the website; a file can be opened without a login |
@@ -140,10 +143,11 @@ All start with `/api`.
 4. Set `res.locals.auditLabel` on changes, so the audit log names the item.
 
 ## Things to know
-- **What can't be deleted:** a department with programmes, a programme with cohorts or applications, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks, evidence, attendance registers or a CDACC entry, a trainee with a certificate from CDACC or the college, a graduate who was followed up, a trainee or cohort with fee records or an attachment, a host organisation with attachments, an attachment that has been worked on, an assessment series with entries, an application that was admitted or has a payment, and an uploaded file that a page (or the version kept for undo) or a programme uses. Deleting a programme deletes its units and fee structures.
+- **What can't be deleted:** a department with programmes, a programme with cohorts or applications, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks, evidence, attendance registers or a CDACC entry, a trainee with a certificate from CDACC or the college, a graduate who was followed up, a trainee or cohort with fee records or an attachment, a host organisation with attachments, an item of the store that was moved in or out, a cohort that was given something from the store, an attachment that has been worked on, an assessment series with entries, an application that was admitted or has a payment, and an uploaded file that a page (or the version kept for undo) or a programme uses. Deleting a programme deletes its units and fee structures.
 - **An account that is deleted or stops being staff** loses its units and cohorts (`removeFromTeaching`).
 - **A year's figures use the days she came and left** (`reports/figures.ts`): her admission date or the start of her intake, until `completedOn` or `leftOn`. A trainee without those days isn't counted, and the annual return lists her as something to put right.
 - **A short-course certificate is a copy** of the name, course and units on the day it was issued. One with a mistake is cancelled, never changed or deleted, and its number isn't used again. While she holds a valid one, she stays completed.
+- **How many are in the store is never saved.** `store/stock.ts` works it out from the moves. Each save looks again afterwards and is taken back if the store would go below nothing. A mistake is cancelled, not deleted.
 - **A trainee's login follows her record.** Names, admission number, phone and email are changed on the record, not on the Users page. Completed and withdrawn switch the login off; active and deferred switch it on.
 - **Temporary passwords** made for trainees are random, different for each, sent in the answer once and never stored or logged. Admission numbers are easy to guess, so never give everyone the same one.
 - **The CSV imports** have a preview (`dryRun`). Those for units and trainees never change what is already there. The one for marks replaces unreleased marks where a cell is filled in. Columns are listed in `unitImport.ts`, `traineeImport.ts` and `markSheet.ts`.

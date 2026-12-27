@@ -3756,3 +3756,13 @@ a.portal-button {
     margin: 0;
   }
 }
+
+// ---------- Store ----------
+.store-stock strong {
+  font-size: 2rem;
+  color: var(--accent-color);
+}
+
+.store-cancelled td {
+  color: #777;
+}

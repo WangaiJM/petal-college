@@ -14,6 +14,7 @@ import { Programme } from "../programmes/programme.model.js";
 import { ProgressionRun } from "../progression/progressionRun.model.js";
 import { Unit, unitView, unitsOf } from "../programmes/unit.model.js";
 import { Lesson } from "../timetable/lesson.model.js";
+import { StoreMove } from "../store/storeMove.model.js";
 import { Trainee } from "../trainees/trainee.model.js";
 import { User } from "../users/user.model.js";
 import { Cohort, INTAKE_MONTHS, cohortName } from "./cohort.model.js";
@@ -268,6 +269,9 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
   }
   if (await Attachment.exists({ cohort: cohort._id })) {
     throw new ApiError(400, "Trainees went on attachment from this cohort, so it cannot be deleted. Mark it as finished instead.");
+  }
+  if (await StoreMove.exists({ cohort: cohort._id })) {
+    throw new ApiError(400, "Things from the store were given out for this cohort, so it cannot be deleted. Mark it as finished instead.");
   }
   const programme = await Programme.findById(cohort.programme);
   await Lesson.deleteMany({ cohort: cohort._id });

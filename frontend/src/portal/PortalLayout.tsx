@@ -12,6 +12,7 @@ import {
   AwardIcon,
   BellIcon,
   BookIcon,
+  BoxIcon,
   BriefcaseIcon,
   CalendarIcon,
   CapIcon,
@@ -142,6 +143,11 @@ const menuSections: MenuSection[] = [
       { to: "/portal/my-fees", label: "My Fees", roles: ["trainee"] },
       { to: "/portal/my-fees", label: "Fees", roles: ["guardian"] },
     ],
+  },
+  {
+    title: "Store",
+    icon: BoxIcon,
+    links: [{ to: "/portal/store", label: "Tools and Materials", roles: ["admin", "staff"] }],
   },
   {
     title: "Reports",

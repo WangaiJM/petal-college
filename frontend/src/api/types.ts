@@ -946,3 +946,46 @@ export type Graduate = {
 };
 
 export type GraduateData = { today: string; canManage: boolean; graduate: Graduate; entries: FollowUp[] };
+
+// ---------- Store ----------
+
+export type StoreItem = {
+  id: string;
+  name: string;
+  kind: "tool" | "material"; // lent and brought back, or used up
+  unit: string; // "pieces", "kg"
+  place?: string;
+  minimum: number;
+  note?: string;
+  isActive: boolean;
+  inStore: number;
+  out: number; // tools only
+  low: boolean; // below the minimum
+};
+
+export type StoreMove = {
+  id: string;
+  kind: "received" | "issued" | "returned" | "lost" | "count";
+  quantity: number; // below 0 only for a count
+  date: string;
+  issueId?: string; // returned and lost: which issue
+  person?: string;
+  cohortName?: string;
+  dueOn?: string;
+  supplier?: string;
+  cost?: number;
+  reference?: string;
+  note?: string;
+  recordedByName?: string;
+  cancelled: boolean;
+  cancelReason?: string;
+  stillOut: number; // issued only
+};
+
+// out: the tools that are lent, only for those who manage the store
+export type StoreData = {
+  canManage: boolean;
+  items: StoreItem[];
+  out: { id: string; itemId: string; itemName: string; unit: string; quantity: number; person?: string; cohortName?: string; date: string; dueOn?: string; late: boolean }[];
+};
+export type StoreItemData = { today: string; item: StoreItem; moves: StoreMove[] };
