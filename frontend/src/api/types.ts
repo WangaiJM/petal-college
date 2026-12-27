@@ -915,3 +915,34 @@ export type CollegeCertificatesData = {
   ready: { traineeId: string; name: string; admissionNo: string; course: string; completedOn?: string }[];
   issued: CollegeCertificate[];
 };
+
+// ---------- Graduates ----------
+
+export type GraduateSituation = "employed" | "self-employed" | "studying" | "looking" | "not-looking" | "not-reached";
+
+export type FollowUp = {
+  id: string;
+  date: string;
+  situation: GraduateSituation;
+  place?: string; // where she works or studies
+  work?: string;
+  related?: "yes" | "no"; // does it use what she learned here?
+  note?: string;
+  recordedByName?: string;
+};
+
+export type Graduate = {
+  id: string; // her trainee record's
+  name: string;
+  admissionNo: string;
+  phone?: string;
+  email?: string;
+  programmeName?: string;
+  cohortName?: string;
+  completedOn?: string;
+  latest?: FollowUp; // the last time she was reached
+  lastTry?: string;
+  due: boolean; // time to ask her again
+};
+
+export type GraduateData = { today: string; canManage: boolean; graduate: Graduate; entries: FollowUp[] };

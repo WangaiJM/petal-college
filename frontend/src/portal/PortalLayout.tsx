@@ -33,6 +33,7 @@ import {
 import { managesAttachments } from "./attachment/attachmentOptions";
 import { managesFees } from "./fees/feeOptions";
 import Avatar from "./Avatar";
+import { seesGraduates } from "./graduates/graduateOptions";
 import { seesReports, seesReturn } from "./reports/reportOptions";
 import { photoUrl } from "./profile/photo";
 import MaintenancePage from "./maintenance/MaintenancePage";
@@ -54,6 +55,7 @@ const menuSections: MenuSection[] = [
     links: [
       { to: "/portal/trainees", label: "All Trainees", roles: ["admin", "staff"] },
       { to: "/portal/trainees/import", label: "Import Trainees", roles: ["admin"] },
+      { to: "/portal/graduates", label: "Graduates", roles: [], allow: seesGraduates },
       { to: "/portal/applications", label: "Applications", roles: [], fees: true },
       { to: "/portal/applications/settings", label: "Application Settings", roles: ["admin"] },
     ],

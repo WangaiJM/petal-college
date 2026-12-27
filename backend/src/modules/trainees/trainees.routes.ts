@@ -19,6 +19,7 @@ import { CollegeCertificate, holdsCertificate } from "../certificates/collegeCer
 import { Cohort } from "../cohorts/cohort.model.js";
 import { Invoice } from "../fees/invoice.model.js";
 import { Payment } from "../fees/payment.model.js";
+import { FollowUp } from "../graduates/followUp.model.js";
 import { Evidence } from "../portfolio/evidence.model.js";
 import { Verification } from "../portfolio/verification.model.js";
 import { ProgressionRun } from "../progression/progressionRun.model.js";
@@ -279,6 +280,9 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
   }
   if (await Attachment.exists({ trainee: trainee._id })) {
     throw new ApiError(400, "This trainee has an industrial attachment, so her record cannot be deleted. Set her status to Withdrawn instead.");
+  }
+  if (await FollowUp.exists({ trainee: trainee._id })) {
+    throw new ApiError(400, "This graduate has been followed up, so her record cannot be deleted.");
   }
   await Verification.deleteMany({ trainee: trainee._id });
   await TraineePhoto.deleteMany({ trainee: trainee._id });

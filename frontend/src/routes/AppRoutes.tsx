@@ -9,6 +9,7 @@ import Gallery from "../pages/Gallery/Gallery";
 import AlbumPage from "../pages/Gallery/AlbumPage";
 import Programs from "../pages/Programs/Programs";
 import Donate from "../pages/Donate/Donate";
+import { seesGraduates } from "../portal/graduates/graduateOptions";
 import { seesReports, seesReturn } from "../portal/reports/reportOptions";
 import ProtectedRoute from "../portal/ProtectedRoute";
 
@@ -89,6 +90,8 @@ const MediaLibrary = lazy(() => import("../portal/site/MediaLibrary"));
 const GalleryAlbums = lazy(() => import("../portal/site/GalleryAlbums"));
 const GalleryAlbumEdit = lazy(() => import("../portal/site/GalleryAlbumEdit"));
 const CollegeCertificates = lazy(() => import("../portal/certificates/CollegeCertificates"));
+const Graduates = lazy(() => import("../portal/graduates/Graduates"));
+const GraduatePage = lazy(() => import("../portal/graduates/GraduatePage"));
 const Reports = lazy(() => import("../portal/reports/Reports"));
 const AnnualReturn = lazy(() => import("../portal/reports/AnnualReturn"));
 const StaffDetails = lazy(() => import("../portal/reports/StaffDetails"));
@@ -188,6 +191,8 @@ const AppRoutes = () => {
           <Route path="cohorts/:id/attachments" element={<ProtectedRoute roles={["admin", "staff"]}><CohortAttachments /></ProtectedRoute>} />
           <Route path="my-attachment" element={<ProtectedRoute roles={["trainee", "guardian"]}><MyAttachment /></ProtectedRoute>} />
           <Route path="short-certificates" element={<ProtectedRoute roles={["admin"]}><CollegeCertificates /></ProtectedRoute>} />
+          <Route path="graduates" element={<ProtectedRoute allow={seesGraduates}><Graduates /></ProtectedRoute>} />
+          <Route path="graduates/:id" element={<ProtectedRoute allow={seesGraduates}><GraduatePage /></ProtectedRoute>} />
           <Route path="reports" element={<ProtectedRoute allow={seesReports}><Reports /></ProtectedRoute>} />
           <Route path="reports/return" element={<ProtectedRoute allow={seesReturn}><AnnualReturn /></ProtectedRoute>} />
           <Route path="reports/staff" element={<ProtectedRoute roles={["admin"]}><StaffDetails /></ProtectedRoute>} />

@@ -241,6 +241,9 @@ async function main() {
   await as(bursar, "POST", "/fees/reminders", { minBalance: 1000 });
 
   await as(admin, "POST", `/progression/cohorts/${computingId}/complete`, { traineeIds: computingTrainees.map((t) => t.id as string), completedOn: day(-10), finishCohort: true });
+  const graduate = (n: number, body: object) => as(liaison, "POST", `/graduates/${computingTrainees[n].id}/follow-ups`, { date: day(-1), place: "", work: "", related: "", note: "", ...body });
+  await graduate(0, { situation: "employed", place: "Sample Cyber Cafe", work: "Attendant", related: "yes" });
+  await graduate(1, { situation: "not-reached", note: "Phone switched off" });
   // Their certificates: one collected, one waiting, and the rest not issued yet.
   const { ids } = await as<{ ids: string[] }>(admin, "POST", "/certificates", { traineeIds: computingTrainees.slice(0, 2).map((t) => t.id as string), issuedOn: day(-5) });
   await as(admin, "PUT", `/certificates/${ids[0]}/collected`, { collectedOn: day(-2), collectedBy: "" });

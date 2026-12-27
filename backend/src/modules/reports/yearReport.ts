@@ -9,6 +9,8 @@ import { Cohort } from "../cohorts/cohort.model.js";
 import { UnitTrainer } from "../cohorts/unitTrainer.model.js";
 import { Invoice } from "../fees/invoice.model.js";
 import { Payment } from "../fees/payment.model.js";
+import { findFollowUps } from "../graduates/followUp.model.js";
+import { latestKnown } from "../graduates/situation.js";
 import { Programme } from "../programmes/programme.model.js";
 import { Trainee } from "../trainees/trainee.model.js";
 import { User } from "../users/user.model.js";
@@ -137,6 +139,26 @@ const attachmentTable = (rows: ReportRow[]): ReportTable => ({
   total: totalOf(rows),
 });
 
+// What became of those who completed in the year, as far as the college knows today.
+async function yearGraduates(programmes: Programmes, trainees: YearTrainee[], year: number, asOf: string): Promise<ReportTable> {
+  const graduates = trainees.filter((t) => t.status === "completed" && endedIn(t.stay, year, asOf));
+  const entries = await findFollowUps({ trainee: { $in: graduates.map((t) => t._id) } });
+  const situationOf = new Map(graduates.map((t) => [String(t._id), latestKnown(entries.filter((e) => String(e.trainee) === String(t._id)))?.situation]));
+  const cells = (id: string) => {
+    const own = graduates.filter((t) => t.programme === id).map((t) => situationOf.get(String(t._id)));
+    const count = (...wanted: string[]) => own.filter((s) => s && wanted.includes(s)).length;
+    return [own.length, own.filter(Boolean).length, count("employed"), count("self-employed"), count("studying"), count("looking", "not-looking")];
+  };
+  return {
+    id: "graduates",
+    title: "What graduates do now",
+    note: "Those who completed in the year, by what they last told the college. The share is of those who were reached.",
+    first: "Programme",
+    columns: ["Completed", "Reached", "Employed", "Own business", "Studying", "None of these", "Working or studying"],
+    ...withShare(byProgramme(programmes, cells), ([, reached, employed, own, studying]) => [employed + own + studying, reached]),
+  };
+}
+
 // Application fees are not part of anyone's fees, so they are left out.
 async function yearFees(programmes: Programmes, trainees: YearTrainee[], year: number): Promise<ReportTable> {
   const [invoices, payments] = await Promise.all([
@@ -171,8 +193,12 @@ export async function yearReport(year: number, today: string, sees: { training: 
   const asOf = lastDayOf(year, today);
   const programmes = await loadProgrammes();
   const trainees = await loadTrainees(programmes);
-  const [activity, fees] = await Promise.all([sees.training ? yearActivity(programmes, year, asOf) : [], sees.fees ? yearFees(programmes, trainees, year) : undefined]);
-  return { year, asOf, tables: [...(sees.training ? [enrolment(programmes, trainees, year, asOf), ...activity] : []), ...(fees ? [fees] : [])] };
+  const [activity, graduates, fees] = await Promise.all([
+    sees.training ? yearActivity(programmes, year, asOf) : [],
+    sees.training ? yearGraduates(programmes, trainees, year, asOf) : [],
+    sees.fees ? yearFees(programmes, trainees, year) : [],
+  ]);
+  return { year, asOf, tables: (sees.training ? [enrolment(programmes, trainees, year, asOf)] : []).concat(activity, graduates, fees) };
 }
 
 // The years that can be picked: from the first trainee or cohort to this one.

@@ -38,6 +38,7 @@ import { ProgressionRun } from "../src/modules/progression/progressionRun.model.
 import { unitsOf } from "../src/modules/programmes/unit.model.js";
 import { Trainee, removeGuardian } from "../src/modules/trainees/trainee.model.js";
 import { TraineePhoto } from "../src/modules/trainees/traineePhoto.model.js";
+import { FollowUp } from "../src/modules/graduates/followUp.model.js";
 import { StaffDetail } from "../src/modules/reports/staffDetail.model.js";
 import { User, type Role } from "../src/modules/users/user.model.js";
 import { temporaryPassword } from "../src/utils/password.js";
@@ -66,6 +67,7 @@ if (process.argv.includes("--remove")) {
   await Entry.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
   await Certificate.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
   await CollegeCertificate.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
+  await FollowUp.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
   await deleteEvidence({ trainee: { $in: trainees.map((t) => t._id) } });
   await Verification.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
   await Invoice.deleteMany({ trainee: { $in: trainees.map((t) => t._id) } });
