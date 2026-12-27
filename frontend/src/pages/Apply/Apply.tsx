@@ -4,7 +4,7 @@ import NavBar from "../../components/navbar/NavBar";
 import Footer from "../../components/footer/Footer";
 import { api } from "../../api/client";
 import type { ApplicationFormData } from "../../api/types";
-import { COLLEGE_PHONE, COLLEGE_PHONE_LINK } from "../../utils/college";
+import OfficePhone from "../../components/OfficePhone";
 import ApplyForm from "./ApplyForm";
 import "./Apply.scss";
 
@@ -18,7 +18,7 @@ const Apply = () => {
       .catch((err) => setFailed(err instanceof Error ? err.message : "The form could not be loaded."));
   }, []);
 
-  const call = <>Please call <a href={COLLEGE_PHONE_LINK}>{COLLEGE_PHONE}</a> or visit the college.</>;
+  const call = <>Please call <OfficePhone /> or visit the college.</>;
   return (
     <div>
       <NavBar />

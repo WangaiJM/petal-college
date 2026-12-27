@@ -21,6 +21,7 @@ npm run dev              # http://localhost:5100
 | `npm run sample-data` | Fills an empty portal with made-up programmes, units, fees, cohorts, rooms, timetables and host organisations, to try it out. If the real courses are in already, `-- --fill` adds samples to those without units or cohorts, and `-- --remove` takes them away. Not for the live server |
 | `npm run demo-logins` | Adds a demo login for each role and a few trainees, and prints their password; `-- --remove` takes them away. Not for the live server |
 | `npm run demo-records` | After those two: fills every section with made-up records of the demo people. Removing the demo logins removes these too. Not for the live server |
+| `npm run website-courses` | Gives programmes without a website description or picture those of the old website. Never replaces anything |
 | `npm run superadmin -- <email> [first] [last]` | Makes an account the super admin; also `--remove <email>` and `--list` |
 | `npm run reset-password -- <email or admission no.>` | Emergency reset: prints a temporary password |
 
@@ -78,6 +79,7 @@ All are in `.env` and explained in `.env.example`. While `SMTP_HOST` is empty, e
 | See the calendar | ✓ | ✓ | ✓ | Addressed to trainees | Addressed to guardians |
 | Add calendar events for staff and trainees | ✓ | ✓ | ✓ | | |
 | Add calendar events for guardians and the website | ✓ | ✓ | Principal only | | |
+| Edit the website: pages, gallery, uploaded files | ✓ | ✓ | | | |
 | Website messages, user accounts | ✓ | ✓ | | | |
 | Change admin accounts, email log, audit log, maintenance mode | ✓ | | | | |
 
@@ -110,6 +112,9 @@ All start with `/api`.
 | `/attendance` | The day's sessions, registers, and attendance by cohort, unit and trainee; `/attendance/mine` is what trainees and guardians see |
 | `/attachments` | Host organisations, placements, logbooks, visits, marks and results, settings, and the letter and logbook as PDFs; `/attachments/mine` is what trainees and guardians see |
 | `/events` | The calendar, with CDACC's dates; `/events/public` needs no login |
+| `/site` | What admins changed on each public page, with one undo; `/site/pages/:page` and `/site/courses` need no login |
+| `/media` | Pictures and PDFs uploaded for the website; a file can be opened without a login |
+| `/gallery` | Photo albums; published ones need no login |
 | `/contact` | Website contact form (no login) and the admin inbox |
 | `/email-log` | Emails sent, waiting, failed and bounced |
 | `/dashboard/stats` | Figures on the dashboard; the fee summary only for admins and the bursar |
@@ -124,7 +129,7 @@ All start with `/api`.
 4. Set `res.locals.auditLabel` on changes, so the audit log names the item.
 
 ## Things to know
-- **What can't be deleted:** a department with programmes, a programme with cohorts or applications, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks, evidence, attendance registers or a CDACC entry, a trainee with a certificate, a trainee or cohort with fee records or an attachment, a host organisation with attachments, an attachment that has been worked on, an assessment series with entries, and an application that was admitted or has a payment. Deleting a programme deletes its units and fee structures.
+- **What can't be deleted:** a department with programmes, a programme with cohorts or applications, a cohort with trainees, a module that has units or a cohort in it, and a unit, trainee or cohort with marks, evidence, attendance registers or a CDACC entry, a trainee with a certificate, a trainee or cohort with fee records or an attachment, a host organisation with attachments, an attachment that has been worked on, an assessment series with entries, an application that was admitted or has a payment, and an uploaded file that a page (or the version kept for undo) or a programme uses. Deleting a programme deletes its units and fee structures.
 - **An account that is deleted or stops being staff** loses its units and cohorts (`removeFromTeaching`).
 - **A trainee's login follows her record.** Names, admission number, phone and email are changed on the record, not on the Users page. Completed and withdrawn switch the login off; active and deferred switch it on.
 - **Temporary passwords** made for trainees are random, different for each, sent in the answer once and never stored or logged. Admission numbers are easy to guess, so never give everyone the same one.
@@ -157,6 +162,10 @@ All start with `/api`.
 - **Attachment marks and pass mark are placeholders** until an admin saves Attachment Settings; nothing can be released before that. The host's supervisor has no login: the assessor types in their marks.
 - **Attachment blocks nothing.** The completion list only mentions trainees without a Competent one. On registers, those away that day start unmarked.
 - **CDACC dates in the calendar come from the assessment series**, so they are entered once. The registration deadline is shown to staff only.
+- **The website's text lives in the frontend.** `PageContent` holds only what an admin changed, and the version before it for undo.
+- **Course cards are worked out, not typed:** offered programmes with "Show it on the Programs page" on, and the fees of the newest year entered for the first year of study (`site/courseFees.ts`). A yearly total is given only when all three terms are entered.
+- **Uploads are checked by their content**, not just their name: pictures (JPG, PNG, WebP, GIF) up to 5 MB and PDFs up to 10 MB. Website files and gallery photos are kept in the database.
+- **Addresses the public website reads must be in `OPEN_FOR_READING`** (`maintenance/maintenance.ts`), or the website loses them during maintenance.
 - **M-Pesa is left out for now**: no payment type and no automatic link.
 - **All PDFs are drawn with `services/pdf.ts`** (letterhead, tables, signature line, page numbers).
 - Imports end in `.js` even though the files are `.ts`; Node needs this.

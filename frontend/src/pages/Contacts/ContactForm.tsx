@@ -2,11 +2,13 @@
 // by email to the college office. If sending fails, the visitor keeps her text and is given the phone number.
 import { useState, type FormEvent } from "react";
 import { api, ApiRequestError } from "../../api/client";
-import { COLLEGE_EMAIL, COLLEGE_PHONE, COLLEGE_PHONE_LINK } from "../../utils/college";
+import OfficePhone from "../../components/OfficePhone";
+import { useSite } from "../../siteContent/usePageContent";
 
 const empty = { name: "", phone: "", email: "", subject: "", message: "" };
 
 const ContactForm = () => {
+  const { email } = useSite();
   const [values, setValues] = useState(empty);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -73,8 +75,8 @@ const ContactForm = () => {
             <p key={error}>{error}</p>
           ))}
           <p>
-            You can also call <a href={COLLEGE_PHONE_LINK}>{COLLEGE_PHONE}</a> or write to{" "}
-            <a href={`mailto:${COLLEGE_EMAIL}`}>{COLLEGE_EMAIL}</a>.
+            You can also call <OfficePhone /> or write to{" "}
+            <a href={`mailto:${email}`}>{email}</a>.
           </p>
         </div>
       )}

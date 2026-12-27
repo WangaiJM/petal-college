@@ -102,6 +102,10 @@ export type Programme = {
   durationMonths?: number;
   modules: string[]; // names in order; a blank one is just "Module 1"
   isActive: boolean;
+  // On the website's Programs page
+  onWebsite: boolean;
+  description: string;
+  picture: string; // "media:<id>" or empty
 };
 // In the list of programmes
 export type ProgrammeRow = Programme & { unitCount: number; cohortCount: number };
@@ -812,4 +816,48 @@ export type DashboardStats = {
   newApplications: number | null;
   byProgramme: { name: string; count: number }[];
   fees: DashboardFees | null;
+};
+
+// ---------- Website ----------
+
+// A picture or PDF uploaded for the website
+export type MediaFile = {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  createdAt: string;
+  uploadedByName?: string;
+  usedOn: string[]; // website page ids, e.g. "home", and the names of programmes
+};
+
+export type SitePageStatus = {
+  page: string;
+  changedFields: number;
+  canUndo: boolean;
+  updatedAt?: string;
+  updatedByName?: string;
+};
+
+export type GalleryAlbum = {
+  id: string;
+  title: string;
+  description: string;
+  date: string; // "YYYY-MM-DD"
+  published: boolean;
+  photoCount: number;
+  coverId?: string; // the chosen cover, or the first photo
+};
+
+export type GalleryPhoto = { id: string; caption: string; width: number; height: number; size: number };
+
+// A course on the website's Programs page
+export type PublicCourse = {
+  id: string;
+  name: string;
+  level?: number;
+  duration?: string; // "2 years"
+  description: string;
+  picture: string;
+  fees?: { title: string; lines: { name: string; amount: number }[]; total?: number };
 };

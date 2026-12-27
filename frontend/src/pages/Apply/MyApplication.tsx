@@ -6,7 +6,7 @@ import NavBar from "../../components/navbar/NavBar";
 import Footer from "../../components/footer/Footer";
 import { api } from "../../api/client";
 import type { MyApplicationData } from "../../api/types";
-import { COLLEGE_PHONE, COLLEGE_PHONE_LINK } from "../../utils/college";
+import OfficePhone from "../../components/OfficePhone";
 import { formatDate } from "../../utils/date";
 import { errorText } from "../../utils/errors";
 import DocumentUploads from "./DocumentUploads";
@@ -43,7 +43,7 @@ const MyApplication = () => {
           <>
             <h2>Your application</h2>
             {error ? (
-              <p className="apply__error" role="alert">{error} Phone: <a href={COLLEGE_PHONE_LINK}>{COLLEGE_PHONE}</a></p>
+              <p className="apply__error" role="alert">{error} Phone: <OfficePhone /></p>
             ) : (
               <p>Loading your application…</p>
             )}

@@ -18,6 +18,11 @@ const programmeSchema = new Schema(
     modules: { type: [String], required: true },
     // Switched off when the college stops offering it. Existing cohorts carry on.
     isActive: { type: Boolean, default: true },
+
+    // The public Programs page shows offered programmes, unless this is off.
+    onWebsite: { type: Boolean, default: true },
+    description: { type: String, trim: true },
+    picture: { type: String }, // an uploaded file, "media:<id>"
   },
   { timestamps: true },
 );

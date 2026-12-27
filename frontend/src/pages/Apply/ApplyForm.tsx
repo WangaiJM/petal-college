@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { api, ApiRequestError } from "../../api/client";
 import type { ApplicationFormData } from "../../api/types";
-import { COLLEGE_PHONE, COLLEGE_PHONE_LINK } from "../../utils/college";
+import OfficePhone from "../../components/OfficePhone";
 import { idTypeNames, idTypes, kcseGrades } from "../../portal/trainees/traineeOptions";
 
 type Props = { form: ApplicationFormData };
@@ -145,7 +145,7 @@ const ApplyForm = ({ form }: Props) => {
         <div className="apply__error apply__wide" role="alert">
           <p>Your application was not sent.</p>
           {errors.map((error) => <p key={error}>{error}</p>)}
-          <p>You can also call <a href={COLLEGE_PHONE_LINK}>{COLLEGE_PHONE}</a>.</p>
+          <p>You can also call <OfficePhone />.</p>
         </div>
       )}
       <button type="submit" className="apply__button" disabled={sending}>{sending ? "Sending…" : "Send application"}</button>

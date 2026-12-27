@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The public pages, for search engines. Add a line when the website gets a new page. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://petalladiesvtc.ac.ke/</loc></url>
+  <url><loc>https://petalladiesvtc.ac.ke/about</loc></url>
+  <url><loc>https://petalladiesvtc.ac.ke/programs</loc></url>
+  <url><loc>https://petalladiesvtc.ac.ke/admissions</loc></url>
+  <url><loc>https://petalladiesvtc.ac.ke/gallery</loc></url>
+  <url><loc>https://petalladiesvtc.ac.ke/apply</loc></url>
+  <url><loc>https://petalladiesvtc.ac.ke/donate</loc></url>
+  <url><loc>https://petalladiesvtc.ac.ke/contacts</loc></url>
+</urlset>

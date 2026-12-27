@@ -1,4 +1,7 @@
 import ButtonTop from "../buttonTop/ButtonTop";
+import OfficePhone from "../OfficePhone";
+import { contactHref, safeHref, splitLines } from "../../siteContent/contentHelpers";
+import { useSite } from "../../siteContent/usePageContent";
 
 import { FaFacebookF } from "react-icons/fa";
 import { FaTwitter } from "react-icons/fa";
@@ -7,21 +10,31 @@ import { FaYoutube } from "react-icons/fa";
 
 import "./Footer.scss";
 const Footer = () => {
+  const site = useSite();
+  // Only the ones the college has a page on.
+  const socials = [
+    { name: "Facebook", href: safeHref(site.facebook), Icon: FaFacebookF },
+    { name: "Twitter", href: safeHref(site.twitter), Icon: FaTwitter },
+    { name: "Instagram", href: safeHref(site.instagram), Icon: FaInstagram },
+    { name: "YouTube", href: safeHref(site.youtube), Icon: FaYoutube },
+  ].filter((social) => social.href);
+
   return (
     <div className="footer">
-      <h2 className="footer__title">Petal Ladies Vocational Training Center</h2>
+      <h2 className="footer__title">{site.collegeName}</h2>
       <div className="container">
         <div className="footer__info">
           <div className="footer__address">
-            <p>P.O Box 659 - 20117 </p>
-            <p>Naivasha, Kenya</p>
+            {splitLines(site.address).map((line) => (
+              <p key={line}>{line}</p>
+            ))}
           </div>
           <div className="footer__contacts">
             <p>
-              <strong>Phone: </strong>+254 768 455 739
+              <strong>Phone: </strong><OfficePhone />
             </p>
             <p>
-              <strong>Email: </strong>petalvtc@gmail.com
+              <strong>Email: </strong><a href={contactHref(site.email)}>{site.email}</a>
             </p>
           </div>
         </div>
@@ -29,10 +42,10 @@ const Footer = () => {
           <h2 className="footer__links-title">Useful Links</h2>
           <ul className="footer__items">
             <li className="footer__item">
-              <a href="/About">About Us</a>
+              <a href="/about">About Us</a>
             </li>
             <li className="footer__item">
-              <a href="/Admissions">Admissions</a>
+              <a href="/admissions">Admissions</a>
             </li>
             <li className="footer__item">
               <a href="/programs">Our Courses</a>
@@ -42,42 +55,27 @@ const Footer = () => {
         <div className="footer__dept">
           <h2 className="footer__dept-title">Departments</h2>
           <ul className="footer__items">
-            <li className="footer__item">
-              <a href="">ICT</a>
-            </li>
-            <li className="footer__item">
-              <a href="">Business</a>
-            </li>
-            <li className="footer__item">
-              <a href="">Technical</a>
-            </li>
+            {splitLines(site.departments).map((name) => (
+              <li key={name} className="footer__item">
+                <a href="/programs">{name}</a>
+              </li>
+            ))}
           </ul>
         </div>
-        <div className="footer__socials">
-          <h2 className="footer__socials-title">Socials</h2>
-          <ul className="footer__socials-items">
-            <li className="footer__socials-item">
-              <a href="">
-                <FaFacebookF />
-              </a>
-            </li>
-            <li className="footer__socials-item">
-              <a href="">
-                <FaTwitter />
-              </a>
-            </li>
-            <li className="footer__socials-item">
-              <a href="">
-                <FaInstagram />
-              </a>
-            </li>
-            <li className="footer__socials-item">
-              <a href="">
-                <FaYoutube />
-              </a>
-            </li>
-          </ul>
-        </div>
+        {socials.length > 0 && (
+          <div className="footer__socials">
+            <h2 className="footer__socials-title">Socials</h2>
+            <ul className="footer__socials-items">
+              {socials.map(({ name, href, Icon }) => (
+                <li key={name} className="footer__socials-item">
+                  <a href={href} target="_blank" rel="noopener" aria-label={name}>
+                    <Icon />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
       <div className="footer__copyright">
         <p>Copyright &copy; {new Date().getFullYear()}</p>

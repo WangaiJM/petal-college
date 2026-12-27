@@ -19,6 +19,7 @@ import {
   CloseIcon,
   DashboardIcon,
   FolderIcon,
+  GlobeIcon,
   KeyIcon,
   LogoutIcon,
   MegaphoneIcon,
@@ -145,6 +146,15 @@ const menuSections: MenuSection[] = [
       { to: "/portal/announcements/manage", label: "Manage Announcements", roles: ["admin", "staff"] },
       { to: "/portal/messages", label: "Website Messages", roles: ["admin"] },
       { to: "/portal/email-log", label: "Email Log", roles: [], superAdmin: true },
+    ],
+  },
+  {
+    title: "Website",
+    icon: GlobeIcon,
+    links: [
+      { to: "/portal/site", label: "Website Pages", roles: ["admin"] },
+      { to: "/portal/gallery", label: "Gallery", roles: ["admin"] },
+      { to: "/portal/media", label: "Media Library", roles: ["admin"] },
     ],
   },
   {

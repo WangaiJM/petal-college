@@ -3,6 +3,7 @@ import { useLocation } from "react-router";
 
 import AuthProvider from "./auth/AuthProvider";
 import AppRoutes from "./routes/AppRoutes";
+import PageSeo from "./components/PageSeo/PageSeo";
 import { isPublicPage } from "./protect";
 
 const App = () => {
@@ -15,6 +16,7 @@ const App = () => {
 
   return (
     <AuthProvider>
+      <PageSeo />
       <AppRoutes />
     </AuthProvider>
   );

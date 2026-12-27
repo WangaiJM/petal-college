@@ -3,6 +3,8 @@ import { useState, type FormEvent } from "react";
 import { api } from "../../api/client";
 import type { Department, Programme, ProgrammeType } from "../../api/types";
 import { errorText } from "../../utils/errors";
+import { mediaUrl } from "../../siteContent/contentHelpers";
+import MediaPicker from "../site/MediaPicker";
 import { cdaccLevels, maxModules, programmeTypes } from "./programmeOptions";
 
 type Props = {
@@ -21,6 +23,10 @@ const ProgrammeForm = ({ programme, departments, onSaved, onCancel }: Props) => 
   const [months, setMonths] = useState(String(programme?.durationMonths ?? ""));
   const [modules, setModules] = useState<string[]>(programme?.modules ?? [""]);
   const [isActive, setIsActive] = useState(programme?.isActive ?? true);
+  const [onWebsite, setOnWebsite] = useState(programme?.onWebsite ?? true);
+  const [description, setDescription] = useState(programme?.description ?? "");
+  const [picture, setPicture] = useState(programme?.picture ?? "");
+  const [picking, setPicking] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -38,6 +44,9 @@ const ProgrammeForm = ({ programme, departments, onSaved, onCancel }: Props) => 
         durationMonths: months ? Number(months) : undefined,
         modules,
         isActive,
+        onWebsite,
+        description,
+        picture,
       };
       const path = programme ? `/programmes/${programme.id}` : "/programmes";
       const data = await api<{ message: string }>(path, { method: programme ? "PATCH" : "POST", body });
@@ -124,6 +133,42 @@ const ProgrammeForm = ({ programme, departments, onSaved, onCancel }: Props) => 
       <label className="portal-field portal-field--inline portal-form__note">
         <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
         The college offers this programme now
+      </label>
+
+      <h3>On the website</h3>
+      <p className="portal-muted portal-form__note">
+        The Programs page shows the programmes offered now. Their fees come from Fees → Fee Structures.
+      </p>
+      <label className="portal-field portal-form__note">
+        Description
+        <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} maxLength={350} />
+      </label>
+      <div className="portal-field portal-form__note">
+        <span>Picture</span>
+        <div className="media-input">
+          {picture ? <img className="media-input__preview" src={mediaUrl(picture)} alt="" /> : <span className="portal-muted">None chosen</span>}
+          {picking ? (
+            <MediaPicker
+              kind="image"
+              onChoose={(chosen) => {
+                setPicture(chosen);
+                setPicking(false);
+              }}
+              onClose={() => setPicking(false)}
+            />
+          ) : (
+            <div className="portal-form__actions">
+              <button type="button" className="portal-button portal-button--light" onClick={() => setPicking(true)}>
+                {picture ? "Change picture" : "Choose a picture"}
+              </button>
+              {picture && <button type="button" className="link-button" onClick={() => setPicture("")}>Remove</button>}
+            </div>
+          )}
+        </div>
+      </div>
+      <label className="portal-field portal-field--inline portal-form__note">
+        <input type="checkbox" checked={onWebsite} onChange={(e) => setOnWebsite(e.target.checked)} />
+        Show it on the Programs page
       </label>
 
       {error && <p className="portal-error portal-form__note" role="alert">{error}</p>}

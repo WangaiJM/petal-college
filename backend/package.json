@@ -13,7 +13,8 @@
     "reset-password": "tsx scripts/reset-password.ts",
     "sample-data": "tsx scripts/sample-data.ts",
     "demo-logins": "tsx scripts/demo-logins.ts",
-    "demo-records": "tsx scripts/demo-records.ts"
+    "demo-records": "tsx scripts/demo-records.ts",
+    "website-courses": "tsx scripts/website-courses.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
