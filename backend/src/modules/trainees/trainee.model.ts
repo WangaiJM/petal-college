@@ -10,6 +10,8 @@ export const hasLeft = (status: string) => status === "completed" || status === 
 
 export const ID_TYPES = ["national-id", "birth-certificate", "passport"] as const;
 
+export const DISABILITY = ["yes", "no"] as const;
+
 export const KCSE_GRADES = ["A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "E"] as const;
 
 // The college's record of a trainee. Her login (if any) is a separate User, linked through `user`,
@@ -24,6 +26,8 @@ const traineeSchema = new Schema(
     idType: { type: String, enum: ID_TYPES },
     idNumber: { type: String, trim: true },
     kcseGrade: { type: String, enum: KCSE_GRADES },
+    // The government's annual return counts trainees with a disability. Empty means not asked yet.
+    disability: { type: String, enum: DISABILITY },
     phone: { type: String, trim: true },
     email: { type: String, trim: true, lowercase: true },
 
@@ -32,6 +36,7 @@ const traineeSchema = new Schema(
     cdaccRegNo: { type: String, trim: true, uppercase: true },
     status: { type: String, enum: TRAINEE_STATUSES, default: "active" },
     completedOn: { type: String }, // only while her status is completed
+    leftOn: { type: String }, // only while it is withdrawn
     statusNote: { type: String, trim: true }, // e.g. why she deferred and when she is due back
 
     // Who to call in an emergency, and who pays if not her or her family.
@@ -67,6 +72,7 @@ export type TraineeRecord = {
   idType?: string;
   idNumber?: string;
   kcseGrade?: string;
+  disability?: string;
   phone?: string;
   email?: string;
   cohort?: {
@@ -82,6 +88,7 @@ export type TraineeRecord = {
   cdaccRegNo?: string;
   status: TraineeStatus;
   completedOn?: string;
+  leftOn?: string;
   statusNote?: string;
   contactName?: string;
   contactPhone?: string;
@@ -98,8 +105,8 @@ export const traineePopulate = [
   { path: "guardians", select: "firstName lastName email phone" },
 ];
 
-// What each viewer gets. Only admins and the trainee herself see her ID number, and only admins see
-// the note on her status.
+// What each viewer gets. Only admins and the trainee herself see her ID number and whether
+// she has a disability, and only admins see the note on her status.
 export function traineeView(t: TraineeRecord, viewer: "admin" | "self" | "other") {
   const seesId = viewer !== "other";
   return {
@@ -112,6 +119,7 @@ export function traineeView(t: TraineeRecord, viewer: "admin" | "self" | "other"
     idType: seesId ? t.idType : undefined,
     idNumber: seesId ? t.idNumber : undefined,
     kcseGrade: t.kcseGrade,
+    disability: seesId ? t.disability : undefined,
     phone: t.phone,
     email: t.email,
     cohortId: t.cohort ? String(t.cohort._id) : undefined,
@@ -123,6 +131,7 @@ export function traineeView(t: TraineeRecord, viewer: "admin" | "self" | "other"
     cdaccRegNo: t.cdaccRegNo,
     status: t.status,
     completedOn: t.completedOn,
+    leftOn: t.leftOn,
     statusNote: viewer === "admin" ? t.statusNote : undefined,
     contactName: t.contactName,
     contactPhone: t.contactPhone,

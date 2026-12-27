@@ -241,6 +241,12 @@ async function main() {
   await as(bursar, "POST", "/fees/reminders", { minBalance: 1000 });
 
   await as(admin, "POST", `/progression/cohorts/${computingId}/complete`, { traineeIds: computingTrainees.map((t) => t.id as string), completedOn: day(-10), finishCohort: true });
+  const graduate = (n: number, body: object) => as(liaison, "POST", `/graduates/${computingTrainees[n].id}/follow-ups`, { date: day(-1), place: "", work: "", related: "", note: "", ...body });
+  await graduate(0, { situation: "employed", place: "Sample Cyber Cafe", work: "Attendant", related: "yes" });
+  await graduate(1, { situation: "not-reached", note: "Phone switched off" });
+  // Their certificates: one collected, one waiting, and the rest not issued yet.
+  const { ids } = await as<{ ids: string[] }>(admin, "POST", "/certificates", { traineeIds: computingTrainees.slice(0, 2).map((t) => t.id as string), issuedOn: day(-5) });
+  await as(admin, "PUT", `/certificates/${ids[0]}/collected`, { collectedOn: day(-2), collectedBy: "" });
 
   // ---------- Portfolio of evidence ----------
 
@@ -357,6 +363,22 @@ async function main() {
       if (records.length > 0) await as(trainer, "PUT", "/attendance/register", { ...session, end: period.end, records });
     }
   }
+
+  // ---------- Tools and materials ----------
+
+  const addItem = async (item: object, count: number, cost: number) => {
+    const { id } = await as(admin, "POST", "/store/items", { place: "Sample shelf", minimum: 0, note: "", isActive: true, ...item });
+    await as(admin, "POST", `/store/items/${id}/moves`, { kind: "received", quantity: count, date: day(-30), supplier: "Sample Supplies", cost, reference: "SAMPLE-INV", note: "" });
+    return id;
+  };
+  const giveOut = (id: string, quantity: number, date: string, dueOn: string) =>
+    as(admin, "POST", `/store/items/${id}/moves`, { kind: "issued", quantity, date, person: "Demo Trainer", cohortId: hairId, dueOn, note: "" });
+  const dryer = await addItem({ name: "Sample hair dryer", kind: "tool", unit: "pieces" }, 8, 24000);
+  await giveOut(dryer, 3, day(-10), day(-3));
+  await giveOut(dryer, 2, day(-1), day(6));
+  await addItem({ name: "Sample roller set", kind: "tool", unit: "sets" }, 12, 6000);
+  const shampoo = await addItem({ name: "Sample shampoo", kind: "material", unit: "litres", minimum: 5 }, 10, 4500);
+  await giveOut(shampoo, 6.5, day(-8), "");
 
   // ---------- Applications ----------
 

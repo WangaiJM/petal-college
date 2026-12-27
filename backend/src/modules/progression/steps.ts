@@ -1,6 +1,7 @@
 // The three things that change records: moving a cohort to its next module, marking trainees as
 // completed, and undoing either.
 import { ApiError } from "../../utils/ApiError.js";
+import { holdsCertificate } from "../certificates/collegeCertificate.model.js";
 import { Cohort } from "../cohorts/cohort.model.js";
 import { Trainee } from "../trainees/trainee.model.js";
 import { User } from "../users/user.model.js";
@@ -88,6 +89,10 @@ export async function undoRun(run: RunRecord, cohort: CohortLike, undoneBy: unkn
     if (back.matchedCount === 0) throw new ApiError(400, "The cohort was edited after this step, so it can't be undone here. Correct the cohort with Edit cohort instead.");
     await markUndone();
     return `Undone: the cohort is back in module ${run.fromModule}.`;
+  }
+
+  if (await holdsCertificate(run.entries.map((e) => e.trainee))) {
+    throw new ApiError(400, "Some of them have a short-course certificate. Cancel the certificates first, under Short Course Certificates.");
   }
 
   // Someone whose status was changed by hand since then is left as she is.

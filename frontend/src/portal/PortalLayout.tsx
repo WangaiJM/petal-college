@@ -7,14 +7,16 @@ import "./portal.scss";
 import { useEffect, useRef, useState, type ComponentType, type FormEvent, type SVGProps } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { api } from "../api/client";
-import { useAuth, type Role } from "../auth/authContext";
+import { useAuth, type Role, type User } from "../auth/authContext";
 import {
   AwardIcon,
   BellIcon,
   BookIcon,
+  BoxIcon,
   BriefcaseIcon,
   CalendarIcon,
   CapIcon,
+  ChartIcon,
   ChevronDownIcon,
   CloseIcon,
   DashboardIcon,
@@ -32,13 +34,15 @@ import {
 import { managesAttachments } from "./attachment/attachmentOptions";
 import { managesFees } from "./fees/feeOptions";
 import Avatar from "./Avatar";
+import { seesGraduates } from "./graduates/graduateOptions";
+import { seesReports, seesReturn } from "./reports/reportOptions";
 import { photoUrl } from "./profile/photo";
 import MaintenancePage from "./maintenance/MaintenancePage";
 import { useMaintenance } from "./maintenance/maintenanceOptions";
 
 // superAdmin: shown only to the super admin. fees: to admins and the bursar. hosts: to admins
-// and the industrial liaison officer.
-type MenuLink = { to: string; label: string; roles: Role[]; superAdmin?: boolean; fees?: boolean; hosts?: boolean };
+// and the industrial liaison officer. allow: any other rule.
+type MenuLink = { to: string; label: string; roles: Role[]; superAdmin?: boolean; fees?: boolean; hosts?: boolean; allow?: (user: User) => boolean };
 type MenuSection = { title: string; icon: ComponentType<SVGProps<SVGSVGElement>>; links: MenuLink[] };
 
 const everyone: Role[] = ["admin", "staff", "trainee", "guardian"];
@@ -52,6 +56,7 @@ const menuSections: MenuSection[] = [
     links: [
       { to: "/portal/trainees", label: "All Trainees", roles: ["admin", "staff"] },
       { to: "/portal/trainees/import", label: "Import Trainees", roles: ["admin"] },
+      { to: "/portal/graduates", label: "Graduates", roles: [], allow: seesGraduates },
       { to: "/portal/applications", label: "Applications", roles: [], fees: true },
       { to: "/portal/applications/settings", label: "Application Settings", roles: ["admin"] },
     ],
@@ -63,6 +68,7 @@ const menuSections: MenuSection[] = [
       { to: "/portal/my-units", label: "My Units", roles: ["admin", "staff"] },
       { to: "/portal/cohorts", label: "Cohorts", roles: ["admin", "staff"] },
       { to: "/portal/progression", label: "Progression", roles: ["admin"] },
+      { to: "/portal/short-certificates", label: "Short Course Certificates", roles: ["admin"] },
       { to: "/portal/programmes", label: "Programmes", roles: ["admin", "staff"] },
       { to: "/portal/programmes/import", label: "Import Units", roles: ["admin"] },
       { to: "/portal/departments", label: "Departments", roles: ["admin"] },
@@ -136,6 +142,20 @@ const menuSections: MenuSection[] = [
       { to: "/portal/fees/structures", label: "Fee Structures", roles: [], fees: true },
       { to: "/portal/my-fees", label: "My Fees", roles: ["trainee"] },
       { to: "/portal/my-fees", label: "Fees", roles: ["guardian"] },
+    ],
+  },
+  {
+    title: "Store",
+    icon: BoxIcon,
+    links: [{ to: "/portal/store", label: "Tools and Materials", roles: ["admin", "staff"] }],
+  },
+  {
+    title: "Reports",
+    icon: ChartIcon,
+    links: [
+      { to: "/portal/reports", label: "Reports", roles: [], allow: seesReports },
+      { to: "/portal/reports/return", label: "Annual Return", roles: [], allow: seesReturn },
+      { to: "/portal/reports/staff", label: "Staff Details", roles: ["admin"] },
     ],
   },
   {
@@ -261,7 +281,7 @@ const PortalLayout = () => {
     .map((section) => ({
       ...section,
       links: section.links.filter((link) =>
-        link.superAdmin ? Boolean(user.isSuperAdmin) : link.fees ? managesFees(user) : link.hosts ? managesAttachments(user) : link.roles.includes(user.role),
+        link.superAdmin ? Boolean(user.isSuperAdmin) : link.fees ? managesFees(user) : link.hosts ? managesAttachments(user) : link.allow ? link.allow(user) : link.roles.includes(user.role),
       ),
     }))
     .filter((section) => section.links.length > 0);

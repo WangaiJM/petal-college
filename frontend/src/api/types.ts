@@ -164,6 +164,7 @@ export type Trainee = {
   idType?: IdType; // the ID is only sent to admins and the trainee herself
   idNumber?: string;
   kcseGrade?: string;
+  disability?: "yes" | "no"; // sent to those who get the ID
   phone?: string;
   email?: string;
   cohortId?: string;
@@ -175,6 +176,7 @@ export type Trainee = {
   cdaccRegNo?: string;
   status: TraineeStatus;
   completedOn?: string; // only while her status is completed
+  leftOn?: string; // only while it is withdrawn
   statusNote?: string; // only sent to admins
   contactName?: string;
   contactPhone?: string;
@@ -861,3 +863,129 @@ export type PublicCourse = {
   picture: string;
   fees?: { title: string; lines: { name: string; amount: number }[]; total?: number };
 };
+
+// ---------- Reports ----------
+
+export type ReportTableData = {
+  id: string;
+  title: string;
+  note?: string;
+  first: string; // heading of the column of labels
+  columns: string[];
+  rows: { label: string; small?: string; cells: (string | number)[] }[];
+  total?: (string | number)[];
+};
+
+export type YearReport = { year: number; asOf: string; years: number[]; tables: ReportTableData[] };
+
+export type AnnualReturnData = YearReport & {
+  gaps: { text: string; people: { id: string; name: string }[] }[]; // trainees whose records need putting right
+  staffGaps: number;
+};
+
+export type StaffDetail = {
+  id: string;
+  name: string;
+  position: string;
+  trains: boolean; // has a unit to train
+  gender: "" | "female" | "male";
+  qualification: string;
+  disability: "" | "yes" | "no";
+};
+
+// ---------- The college's own certificates ----------
+
+export type CollegeCertificate = {
+  id: string;
+  number: string; // "PLV-C-00012"
+  traineeId: string;
+  name: string; // as printed on it
+  admissionNo: string;
+  course: string;
+  completedOn: string;
+  issuedOn: string;
+  collectedOn?: string;
+  collectedBy?: string;
+  cancelled: boolean;
+  cancelReason?: string;
+};
+
+export type CollegeCertificatesData = {
+  today: string;
+  ready: { traineeId: string; name: string; admissionNo: string; course: string; completedOn?: string }[];
+  issued: CollegeCertificate[];
+};
+
+// ---------- Graduates ----------
+
+export type GraduateSituation = "employed" | "self-employed" | "studying" | "looking" | "not-looking" | "not-reached";
+
+export type FollowUp = {
+  id: string;
+  date: string;
+  situation: GraduateSituation;
+  place?: string; // where she works or studies
+  work?: string;
+  related?: "yes" | "no"; // does it use what she learned here?
+  note?: string;
+  recordedByName?: string;
+};
+
+export type Graduate = {
+  id: string; // her trainee record's
+  name: string;
+  admissionNo: string;
+  phone?: string;
+  email?: string;
+  programmeName?: string;
+  cohortName?: string;
+  completedOn?: string;
+  latest?: FollowUp; // the last time she was reached
+  lastTry?: string;
+  due: boolean; // time to ask her again
+};
+
+export type GraduateData = { today: string; canManage: boolean; graduate: Graduate; entries: FollowUp[] };
+
+// ---------- Store ----------
+
+export type StoreItem = {
+  id: string;
+  name: string;
+  kind: "tool" | "material"; // lent and brought back, or used up
+  unit: string; // "pieces", "kg"
+  place?: string;
+  minimum: number;
+  note?: string;
+  isActive: boolean;
+  inStore: number;
+  out: number; // tools only
+  low: boolean; // below the minimum
+};
+
+export type StoreMove = {
+  id: string;
+  kind: "received" | "issued" | "returned" | "lost" | "count";
+  quantity: number; // below 0 only for a count
+  date: string;
+  issueId?: string; // returned and lost: which issue
+  person?: string;
+  cohortName?: string;
+  dueOn?: string;
+  supplier?: string;
+  cost?: number;
+  reference?: string;
+  note?: string;
+  recordedByName?: string;
+  cancelled: boolean;
+  cancelReason?: string;
+  stillOut: number; // issued only
+};
+
+// out: the tools that are lent, only for those who manage the store
+export type StoreData = {
+  canManage: boolean;
+  items: StoreItem[];
+  out: { id: string; itemId: string; itemName: string; unit: string; quantity: number; person?: string; cohortName?: string; date: string; dueOn?: string; late: boolean }[];
+};
+export type StoreItemData = { today: string; item: StoreItem; moves: StoreMove[] };

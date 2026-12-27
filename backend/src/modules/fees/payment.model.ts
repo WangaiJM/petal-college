@@ -56,10 +56,10 @@ export type PaymentRecord = {
   cancelReason?: string;
 };
 
-// Receipt and application numbers come from counters, so they never repeat.
+// Receipt, application and certificate numbers come from counters, so they never repeat.
 const Counter = model("Counter", new Schema({ _id: { type: String, required: true }, seq: { type: Number, default: 0 } }));
 
-export async function nextNumber(name: "receipt" | "application") {
+export async function nextNumber(name: "receipt" | "application" | "certificate") {
   const counter = await Counter.findOneAndUpdate({ _id: name }, { $inc: { seq: 1 } }, { upsert: true, returnDocument: "after" });
   return String(counter!.seq).padStart(5, "0");
 }
